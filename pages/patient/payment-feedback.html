@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Feedback | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/patient.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- HEADER -->
+      <header class="patient-header">
+        <a href="dashboard.html" class="patient-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <nav class="patient-nav">
+          <a href="dashboard.html">Dashboard</a>
+          <a href="book-appointment.html" class="active">Book Appointment</a>
+          <a href="profile.html">Profile</a>
+        </nav>
+
+        <div class="patient-header-actions">
+          <a href="profile.html" class="patient-user">
+            <div class="patient-avatar" id="headerAvatar">PR</div>
+
+            <div>
+              <div class="patient-user-name" id="headerName">
+                Patricia Reyes
+              </div>
+              <div class="patient-user-role">Patient</div>
+            </div>
+          </a>
+
+          <a href="login.html" class="btn btn-outline btn-sm">Log Out</a>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="patient-container narrow">
+        <!-- STEPPER -->
+        <div class="stepper">
+          <div class="step done">
+            <span class="step-number">✓</span>
+            <span class="step-text">Book</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step done">
+            <span class="step-number">✓</span>
+            <span class="step-text">Confirmation</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step done">
+            <span class="step-number">✓</span>
+            <span class="step-text">Payment</span>
+          </div>
+        </div>
+
+        <!-- FEEDBACK PANEL -->
+        <section class="card status-panel" id="feedbackPanel">
+          <div class="status-icon success" id="fbIcon">✓</div>
+
+          <h1 id="fbTitle">Payment</h1>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

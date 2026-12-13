@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="schedule" data-owner-base="../">
+
+<div class="page-container">
+
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <section class="dashboard-heading">
+            <div>
+                <h1>Schedule</h1>
+                <p>Your week at a glance. Clinic hours: Monday to Saturday, 9:00 AM – 5:00 PM.</p>
+            </div>
+
+            <div class="week-nav">
+                <button type="button" class="btn btn-outline btn-sm" id="prevWeek">← Prev</button>
+                <span class="week-label" id="weekLabel"></span>
+                <button type="button" class="btn btn-outline btn-sm" id="nextWeek">Next →</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="thisWeek">This Week</button>
+            </div>
+        </section>
+
+        <section class="dashboard-grid">
+
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="section-title">Weekly Calendar</h2>
+                        <p class="section-description" id="weekSummary"></p>
+                    </div>
+                </div>
+                <div class="week-wrap">
+                    <div class="week-grid" id="weekGrid"></div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="section-title">Closed Dates</h2>
+                        <p class="section-description">Holidays or days off. Patients can't be booked on these dates by the clinic.</p>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <form id="blockForm" novalidate>
+                        <div class="form-group" id="blockDateGroup">
+                            <label class="form-label required" for="blockDate">Date</label>
+                            <input type="date" id="blockDate" class="form-control">
+                            <span class="form-error">Please choose a date.</span>
+                        </div>
+
+                        <div class="form-group mt-12">
+                            <label class="form-label" for="blockReason">Reason</label>
+                            <input type="text" id="blockReason" class="form-control" placeholder="e.g. Holiday" maxlength="40">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block mt-20">Close This Date</button>
+                    </form>
+                </div>
+
+                <div id="blockedList"></div>
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/schedule.js"></script>
+
+</body>
+</html>

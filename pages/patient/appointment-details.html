@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Appointment Details | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/patient.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- HEADER -->
+      <header class="patient-header">
+        <a href="dashboard.html" class="patient-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <nav class="patient-nav">
+          <a href="dashboard.html" class="active">Dashboard</a>
+          <a href="book-appointment.html">Book Appointment</a>
+          <a href="profile.html">Profile</a>
+        </nav>
+
+        <div class="patient-header-actions">
+          <a href="profile.html" class="patient-user">
+            <div class="patient-avatar" id="headerAvatar">PR</div>
+
+            <div>
+              <div class="patient-user-name" id="headerName">
+                Patricia Reyes
+              </div>
+              <div class="patient-user-role">Patient</div>
+            </div>
+          </a>
+
+          <a href="login.html" class="btn btn-outline btn-sm">Log Out</a>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="patient-container">
+        <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+
+        <!-- DETAILS -->
+        <div id="detailsView">
+          <section class="details-header">
+            <div>
+              <h1
+                class="section-title"
+                style="font-size: 25px"
+                id="dtProcedureTitle"
+              >
+                Appointment
+              </h1>
+              <p class="section-description" id="dtIdLine">—</p>
+            </div>
+
+            <div class="appt-actions">
+              <span class="badge" id="dtStatusBadge">—</span>
+              <span class="badge" id="dtPaymentBadge">—</span>
+            </div>
+          </section>
+
+          <!-- REQUEST STATUS NOTICE -->
+          <div
+            class="alert alert-info hidden"
+            id="requestNotice"
+            style="margin-bottom: 20px"
+          >
+            <span>ⓘ</span>
+            <span id="requestNoticeText"></span>
+          </div>
+
+          <section class="patient-grid">
+            <!-- LEFT COLUMN -->
+            <div class="stack">
+              <section class="card">
+                <div class="card-header">
+                  <h2 class="section-title">Appointment Information</h2>
+                </div>
+
+                <div class="card-body">
+                  <div class="detail-grid">
+                    <div class="detail-item">
+                      <span class="label">Procedure</span>
+                      <span class="value" id="dtProcedure">—</span>
+                    </div>
+
+                    <div class="detail-item">
+                      <span class="label">Dentist</span>
+                      <span class="value">Dr. Michelle Tan</span>
+                    </div>
+
+                    <div class="detail-item">
+                      <span class="label">Date</span>
+                      <span class="value" id="dtDate">—</span>
+                    </div>
+
+                    <div class="detail-item">
+                      <span class="label">Time</span>
+                      <span class="value" id="dtTime">—</span>
+                    </div>
+
+                    <div class="detail-item">
+                      <span class="label">Consultation Fee</span>
+                      <span class="value" id="dtFee">—</span>
+                    </div>
+
+                    <div class="detail-item">
+                      <span class="label">Payment Status</span>
+                      <span class="value" id="dtPaymentText">—</span>
+                    </div>
+
+                    <div class="detail-item" style="grid-column: 1 / -1">
+                      <span class="label">Your Notes</span>
+                      <span class="value" id="dtNotes">—</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card" id="actionsCard">
+                <div class="card-header">
+                  <div>
+                    <h2 class="section-title">Manage Appointment</h2>
+                    <p class="section-description" id="actionsHint">
+                      Need to make changes? Send a request to the clinic.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="card-body">
+                  <div
+                    class="btn-group"
+                    style="justify-content: flex-start; margin-top: 0"
+                  >
+                    <a
+                      href="payment.html"
+                      class="btn btn-primary hidden"
+                      id="payBtn"
+                      >Pay Consultation Fee</a
+                    >
+
+                    <button
+                      type="button"
+                      class="btn btn-outline"
+                      id="rescheduleBtn"
+                    >
+                      Request Reschedule
+                    </button>
+
+                    <button type="button" class="btn btn-danger" id="cancelBtn">
+                      Request Cancellation
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="stack">
+              <section class="card">
+                <div class="card-header">
+                  <h2 class="section-title">Progress</h2>
+                </div>
+
+                <div class="card-body">
+                  <div class="timeline" id="timeline"></div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <h2 class="section-title">Before Your Visit</h2>
+                </div>
+
+                <div class="card-body">
+                  <ul class="reminder-list">
+                    <li>Arrive 10 minutes before your appointment.</li>
+                    <li>Bring a valid ID and any previous dental records.</li>
+                    <li>
+                      Reschedule requests must be sent at least 24 hours ahead.
+                    </li>
+                  </ul>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+
+        <!-- FALLBACK (appointment not found) -->
+        <section class="card hidden" id="notFound">
+          <div class="empty-state">
+            <p>We couldn't find that appointment.</p>
+            <a href="dashboard.html" class="btn btn-primary mt-20">
+              Back to Dashboard
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- CONFIRM MODAL -->
+    <div class="modal-overlay" id="requestModal">
+      <div class="modal">
+        <h3 id="modalTitle">Confirm Request</h3>
+        <p id="modalText"></p>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="modalCancel">
+            Go Back
+          </button>
+          <button type="button" class="btn btn-primary" id="modalConfirm">
+            Send Request
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var STATUS_BADGES = {
+          pending: { cls: "badge-warning", label: "Pending Approval" },
+          confirmed: { cls: "badge-success", label: "Confirmed" },
+          completed: { cls: "badge-info", label: "Completed" },
+          cancelled: { cls: "badge-danger", label: "Cancelled" },
+        };
+
+        var PAYMENT_BADGES = {
+          unpaid: { cls: "badge-warning", label: "Payment Due" },
+          "for-verification": { cls: "badge-info", label: "Verifying Payment" },
+          paid: { cls: "badge-success", label: "Paid" },
+        };
+
+        var appointments = [];
+        var appointment = null;
+        var pendingRequestType = "";
+
+        /* ---------- helpers ---------- */
+
+        function load(key, fallback) {
+          try {
+            var raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch (e) {
+            return fallback;
+          }
+        }
+
+        function save(key, value) {
+          try {
+            localStorage.setItem(key, JSON.stringify(value));
+          } catch (e) {
+            /* storage unavailable: mockup keeps working */
+          }
+        }
+
+        function el(id) {
+          return document.getElementById(id);
+        }
+
+        function initials(name) {
+          return name
+            .split(" ")
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(function (part) {
+              return part.charAt(0).toUpperCase();
+            })
+            .join("");
+        }
+
+        function parseDate(isoDate) {
+          var parts = isoDate.split("-");
+          return new Date(
+            Number(parts[0]),
+            Number(parts[1]) - 1,
+            Number(parts[2]),
+          );
+        }
+
+        function formatLongDate(isoDate) {
+          return parseDate(isoDate).toLocaleDateString("en-US", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          });
+        }
+
+        function formatPeso(amount) {
+          return (
+            "₱" +
+            Number(amount).toLocaleString("en-PH", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })
+          );
+        }
+
+        /* "02:00 PM" + ISO date -> Date */
+        function appointmentDateTime(appt) {
+          var date = parseDate(appt.date);
+          var match = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(appt.time || "");
+
+          if (match) {
+            var hours = Number(match[1]) % 12;
+            if (match[3].toUpperCase() === "PM") hours += 12;
+            date.setHours(hours, Number(match[2]), 0, 0);
+          }
+
+          return date;
+        }
+
+        function hoursUntil(appt) {
+          return (appointmentDateTime(appt) - new Date()) / (1000 * 60 * 60);
+        }
+
+        function showToast(message) {
+          var toast = el("toast");
+          toast.textContent = message;
+          toast.classList.add("show");
+          setTimeout(function () {
+            toast.classList.remove("show");
+          }, 2600);
+        }
+
+        function setBadge(id, badge) {
+          var node = el(id);
+          node.className = "badge " + badge.cls;
+          node.textContent = badge.label;
+        }
+
+        /* ---------- timeline ---------- */
+
+        function timelineItem(state, title, text) {
+          return (
+            '<div class="timeline-item ' +
+            state +
+            '">' +
+            '<div class="timeline-title"></div>' +
+            '<div class="timeline-time"></div>' +
+            "</div>"
+          );
+        }
+
+        function buildTimeline(appt) {
+          var items = [];
+          var created = appt.createdAt
+            ? new Date(appt.createdAt).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })
+            : "Booking received";
+
+          items.push({
+            state: "done",
+            title: "Booking submitted",
+            text: created,
+          });
+
+          if (appt.status === "cancelled") {
+            items.push({
+              state: "done",
+              title: "Appointment cancelled",
+              text: "This appointment is no longer active.",
+            });
+            return items;
+          }
+
+          /* payment step */
+          if (appt.paymentStatus === "paid") {
+            items.push({
+              state: "done",
+              title: "Payment verified",
+              text: "Consultation fee received.",
+            });
+          } else if (appt.paymentStatus === "for-verification") {
+            items.push({
+              state: "current",
+              title: "Payment under review",
+              text: "The clinic is checking your proof of payment.",
+            });
+          } else {
+            items.push({
+              state: "current",
+              title: "Awaiting payment",
+              text: "Pay the consultation fee to secure your slot.",
+            });
+          }
+
+          /* confirmation step */
+          if (appt.status === "confirmed" || appt.status === "completed") {
+            items.push({
+              state: "done",
+              title: "Appointment confirmed",
+              text: "Your slot is reserved.",
+            });
+          } else {
+            items.push({
+              state: appt.paymentStatus === "paid" ? "current" : "",
+              title: "Clinic confirmation",
+              text: "The clinic will confirm after payment is verified.",
+            });
+          }
+
+          /* visit step */
+          if (appt.status === "completed") {
+            items.push({
+              state: "done",
+              title: "Visit completed",
+              text: formatLongDate(appt.date),
+            });
+          } else {
+            items.push({
+              state: appt.status === "confirmed" ? "current" : "",
+              title: "Dental visit",
+              text: formatLongDate(appt.date) + " · " + appt.time,
+            });
+          }
+
+          return items;
+        }
+
+        function renderTimeline(appt) {
+          var container = el("timeline");
+          container.innerHTML = "";
+
+          buildTimeline(appt).forEach(function (item) {
+            var row = document.createElement("div");
+            row.className = "timeline-item " + item.state;
+
+            var title = document.createElement("div");
+            title.className = "timeline-title";
+            title.textContent = item.title;
+
+            var time = document.createElement("div");
+            time.className = "timeline-time";
+            time.textContent = item.text;
+
+            row.appendChild(title);
+            row.appendChild(time);
+            container.appendChild(row);
+          });
+        }
+
+        /* ---------- actions ---------- */
+
+        function renderActions(appt) {
+          var active = appt.status === "pending" || appt.status === "confirmed";
+          var needsPayment =
+            appt.paymentStatus === "unpaid" && appt.status !== "cancelled";
+          var hasRequest = Boolean(appt.request);
+
+          el("payBtn").classList.toggle("hidden", !needsPayment);
+
+          var rescheduleBtn = el("rescheduleBtn");
+          var cancelBtn = el("cancelBtn");
+          var hint = el("actionsHint");
+
+          if (!active) {
+            el("actionsCard").classList.add("hidden");
+            return;
+          }
+
+          rescheduleBtn.classList.toggle("hidden", hasRequest);
+          cancelBtn.classList.toggle("hidden", hasRequest);
+
+          if (hasRequest) {
+            hint.textContent =
+              "Your request is waiting for the clinic's decision.";
+            return;
+          }
+
+          if (hoursUntil(appt) < 24) {
+            rescheduleBtn.disabled = true;
+            rescheduleBtn.title =
+              "Reschedule requests must be sent at least 24 hours ahead.";
+            hint.textContent =
+              "Reschedule requests need at least 24 hours' notice.";
+          }
+        }
+
+        function renderRequestNotice(appt) {
+          var notice = el("requestNotice");
+
+          if (!appt.request) {
+            notice.classList.add("hidden");
+            return;
+          }
+
+          el("requestNoticeText").textContent =
+            appt.request.type === "cancel"
+              ? "Your cancellation request has been sent. The clinic will review it shortly."
+              : "Your reschedule request has been sent. The clinic will contact you with new schedule options.";
+
+          notice.classList.remove("hidden");
+        }
+
+        function openModal(type) {
+          pendingRequestType = type;
+
+          if (type === "cancel") {
+            el("modalTitle").textContent = "Request cancellation?";
+            el("modalText").textContent =
+              "The clinic will review your request before the appointment is cancelled.";
+          } else {
+            el("modalTitle").textContent = "Request a reschedule?";
+            el("modalText").textContent =
+              "The clinic will review your request and get back to you with a new schedule.";
+          }
+
+          el("requestModal").classList.add("show");
+        }
+
+        function closeModal() {
+          el("requestModal").classList.remove("show");
+        }
+
+        function sendRequest() {
+          appointment.request = {
+            type: pendingRequestType,
+            requestedAt: new Date().toISOString(),
+          };
+
+          save("tandemAppointments", appointments);
+          closeModal();
+
+          renderActions(appointment);
+          renderRequestNotice(appointment);
+          showToast(
+            pendingRequestType === "cancel"
+              ? "Cancellation request sent."
+              : "Reschedule request sent.",
+          );
+        }
+
+        /* ---------- init ---------- */
+
+        document.addEventListener("DOMContentLoaded", function () {
+          /* header */
+          var patient = load("tandemPatient", null);
+          if (patient) {
+            el("headerName").textContent = patient.name;
+            el("headerAvatar").textContent = initials(patient.name);
+          }
+
+          /* find appointment */
+          var selectedId = load("tandemSelectedAppointment", null);
+          appointments = load("tandemAppointments", []);
+
+          appointment = appointments.filter(function (a) {
+            return a.id === selectedId;
+          })[0];
+
+          if (!appointment) {
+            el("detailsView").classList.add("hidden");
+            el("notFound").classList.remove("hidden");
+            return;
+          }
+
+          /* fill details */
+          var status =
+            STATUS_BADGES[appointment.status] || STATUS_BADGES.pending;
+          var payment =
+            PAYMENT_BADGES[appointment.paymentStatus] || PAYMENT_BADGES.unpaid;
+
+          el("dtProcedureTitle").textContent = appointment.procedure;
+          el("dtIdLine").textContent = "Appointment ID: " + appointment.id;
+          setBadge("dtStatusBadge", status);
+          setBadge("dtPaymentBadge", payment);
+
+          el("dtProcedure").textContent = appointment.procedure;
+          el("dtDate").textContent = formatLongDate(appointment.date);
+          el("dtTime").textContent = appointment.time;
+          el("dtFee").textContent = formatPeso(appointment.fee);
+          el("dtPaymentText").textContent = payment.label;
+          el("dtNotes").textContent = appointment.notes
+            ? appointment.notes
+            : "No notes added.";
+
+          renderTimeline(appointment);
+          renderActions(appointment);
+          renderRequestNotice(appointment);
+
+          /* events */
+          el("rescheduleBtn").addEventListener("click", function () {
+            openModal("reschedule");
+          });
+
+          el("cancelBtn").addEventListener("click", function () {
+            openModal("cancel");
+          });
+
+          el("modalCancel").addEventListener("click", closeModal);
+          el("modalConfirm").addEventListener("click", sendRequest);
+
+          el("requestModal").addEventListener("click", function (event) {
+            if (event.target === el("requestModal")) closeModal();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

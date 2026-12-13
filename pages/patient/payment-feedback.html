@@ -65,9 +65,244 @@
         <section class="card status-panel" id="feedbackPanel">
           <div class="status-icon success" id="fbIcon">✓</div>
 
-          <h1 id="fbTitle">Payment</h1>
+          <h1 id="fbTitle">Payment Submitted!</h1>
+          <p id="fbText">
+            Thank you. The clinic will verify your proof of payment shortly.
+          </p>
+
+          <div class="status-details">
+            <div class="info-row">
+              <span class="label">Appointment ID</span>
+              <span class="value" id="fbId">—</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Procedure</span>
+              <span class="value" id="fbProcedure">—</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Schedule</span>
+              <span class="value" id="fbSchedule">—</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Amount</span>
+              <span class="value" id="fbAmount">—</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Payment Method</span>
+              <span class="value" id="fbMethod">—</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Reference No.</span>
+              <span class="value" id="fbReference">—</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Submitted</span>
+              <span class="value" id="fbSubmitted">—</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Payment Status</span>
+              <span class="value">
+                <span class="badge" id="fbBadge">—</span>
+              </span>
+            </div>
+          </div>
+
+          <div
+            class="alert alert-info mt-20"
+            id="fbAlert"
+            style="text-align: left"
+          >
+            <span>ⓘ</span>
+            <span id="fbAlertText"></span>
+          </div>
+
+          <div class="btn-group">
+            <a href="dashboard.html" class="btn btn-primary btn-lg">
+              Back to Dashboard
+            </a>
+            <a href="appointment-details.html" class="btn btn-outline btn-lg">
+              View Appointment
+            </a>
+          </div>
+        </section>
+
+        <!-- FALLBACK (nothing to show) -->
+        <section class="card hidden" id="noPayment">
+          <div class="empty-state">
+            <p>We couldn't find a recent payment.</p>
+            <a href="dashboard.html" class="btn btn-primary mt-20">
+              Back to Dashboard
+            </a>
+          </div>
         </section>
       </main>
     </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* Feedback copy for each payment status */
+        var FEEDBACK = {
+          "for-verification": {
+            icon: "success",
+            symbol: "✓",
+            title: "Payment Submitted!",
+            text: "Thank you. The clinic will verify your proof of payment shortly.",
+            badge: { cls: "badge-info", label: "Verifying Payment" },
+            alert: {
+              cls: "alert-info",
+              text: "Verification usually takes a short while. Your slot is confirmed once the clinic approves your payment, and you'll see the update on your dashboard.",
+            },
+          },
+          paid: {
+            icon: "success",
+            symbol: "✓",
+            title: "Payment Verified",
+            text: "The clinic has received your consultation fee. See you at your visit!",
+            badge: { cls: "badge-success", label: "Paid" },
+            alert: {
+              cls: "alert-success",
+              text: "Your payment is complete. Please arrive 10 minutes before your appointment.",
+            },
+          },
+          unpaid: {
+            icon: "warning",
+            symbol: "!",
+            title: "No Payment Received",
+            text: "We haven't received a payment for this appointment yet.",
+            badge: { cls: "badge-warning", label: "Payment Due" },
+            alert: {
+              cls: "alert-warning",
+              text: "Your slot is not confirmed until the consultation fee is paid and verified.",
+            },
+          },
+        };
+
+        /* ---------- helpers ---------- */
+
+        function load(key, fallback) {
+          try {
+            var raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch (e) {
+            return fallback;
+          }
+        }
+
+        function el(id) {
+          return document.getElementById(id);
+        }
+
+        function initials(name) {
+          return name
+            .split(" ")
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(function (part) {
+              return part.charAt(0).toUpperCase();
+            })
+            .join("");
+        }
+
+        function parseDate(isoDate) {
+          var parts = isoDate.split("-");
+          return new Date(
+            Number(parts[0]),
+            Number(parts[1]) - 1,
+            Number(parts[2]),
+          );
+        }
+
+        function formatLongDate(isoDate) {
+          return parseDate(isoDate).toLocaleDateString("en-US", {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          });
+        }
+
+        function formatPeso(amount) {
+          return (
+            "₱" +
+            Number(amount).toLocaleString("en-PH", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })
+          );
+        }
+
+        function formatDateTime(isoString) {
+          return new Date(isoString).toLocaleString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+          });
+        }
+
+        /* ---------- init ---------- */
+
+        document.addEventListener("DOMContentLoaded", function () {
+          /* header */
+          var patient = load("tandemPatient", null);
+          if (patient) {
+            el("headerName").textContent = patient.name;
+            el("headerAvatar").textContent = initials(patient.name);
+          }
+
+          /* find the appointment that was just paid for */
+          var selectedId = load("tandemSelectedAppointment", null);
+          var appointments = load("tandemAppointments", []);
+
+          var appointment = appointments.filter(function (a) {
+            return a.id === selectedId;
+          })[0];
+
+          if (!appointment) {
+            el("feedbackPanel").classList.add("hidden");
+            el("noPayment").classList.remove("hidden");
+            return;
+          }
+
+          /* status-specific copy */
+          var feedback = FEEDBACK[appointment.paymentStatus] || FEEDBACK.unpaid;
+
+          el("fbIcon").className = "status-icon " + feedback.icon;
+          el("fbIcon").textContent = feedback.symbol;
+          el("fbTitle").textContent = feedback.title;
+          el("fbText").textContent = feedback.text;
+
+          el("fbBadge").className = "badge " + feedback.badge.cls;
+          el("fbBadge").textContent = feedback.badge.label;
+
+          el("fbAlert").className = "alert mt-20 " + feedback.alert.cls;
+          el("fbAlertText").textContent = feedback.alert.text;
+
+          /* details */
+          var payment = appointment.payment || {};
+
+          el("fbId").textContent = appointment.id;
+          el("fbProcedure").textContent = appointment.procedure;
+          el("fbSchedule").textContent =
+            formatLongDate(appointment.date) + " · " + appointment.time;
+          el("fbAmount").textContent = formatPeso(appointment.fee);
+          el("fbMethod").textContent = payment.method || "—";
+          el("fbReference").textContent = payment.reference || "—";
+          el("fbSubmitted").textContent = payment.submittedAt
+            ? formatDateTime(payment.submittedAt)
+            : "—";
+        });
+      })();
+    </script>
   </body>
 </html>

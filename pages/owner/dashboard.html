@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/owner.css">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <!-- HEADER -->
+    <header class="owner-header">
+
+        <a href="dashboard.html" class="owner-brand">
+            <img src="../../assets/images/logo.png" alt="TanDEM Logo">
+            <span>TanDEM</span>
+        </a>
+
+        <nav class="owner-nav">
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="appointments/appointments.html">Appointments</a>
+            <a href="schedule/schedule.html">Schedule</a>
+            <a href="patients/patients.html">Patients</a>
+        </nav>
+
+        <div class="owner-header-actions">
+
+            <button class="notification-button" aria-label="Notifications">
+                ♧
+                <span class="notification-dot"></span>
+            </button>
+
+            <button class="owner-profile">
+                <div class="owner-avatar">MT</div>
+
+                <div>
+                    <div class="owner-profile-name">Dr. Michelle Tan</div>
+                    <div class="owner-profile-role">Clinic Owner</div>
+                </div>
+
+                <span>⌄</span>
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="content-container">
+
+        <!-- DASHBOARD TITLE -->
+        <section class="dashboard-heading">
+
+            <div>
+                <h1>Owner Dashboard</h1>
+                <p>Welcome back, Dr. Tan. Here's what's happening at your clinic.</p>
+            </div>
+
+            <button class="btn btn-primary"
+                onclick="showNewAppointmentMessage()">
+                + New Appointment
+            </button>
+
+        </section>
+
+
+        <!-- SUMMARY CARDS -->
+        <section class="stats-grid">
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Pending Bookings</div>
+                    <div class="stat-value">4</div>
+                    <div class="stat-caption">Awaiting review</div>
+                </div>
+                <div class="icon-box icon-green">▣</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Pending Requests</div>
+                    <div class="stat-value">2</div>
+                    <div class="stat-caption">Rescheduling / Cancellation</div>
+                </div>
+                <div class="icon-box icon-orange">↻</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Today's Appointments</div>
+                    <div class="stat-value">8</div>
+                    <div class="stat-caption">Scheduled for today</div>
+                </div>
+                <div class="icon-box icon-blue">▦</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Payments to Verify</div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-caption">Proof submitted</div>
+                </div>
+                <div class="icon-box icon-red">₱</div>
+            </div>
+
+        </section>
+
+
+        <!-- DASHBOARD CONTENT -->
+        <section class="dashboard-grid">
+
+            <!-- LEFT COLUMN -->
+            <div class="dashboard-main">
+
+                <!-- TODAY'S APPOINTMENTS -->
+                <section class="card">
+
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title">Today's Appointments</h2>
+                            <p class="section-description">
+                                Overview of your scheduled patients.
+                            </p>
+                        </div>
+
+                        <a href="appointments/appointments.html"
+                           class="text-link">
+                            View All →
+                        </a>
+                    </div>
+
+                    <div class="appointment-toolbar">
+
+                        <div class="appointment-filters">
+                            <button class="filter-button active"
+                                data-filter="all">All</button>
+
+                            <button class="filter-button"
+                                data-filter="confirmed">Confirmed</button>
+
+                            <button class="filter-button"
+                                data-filter="completed">Completed</button>
+
+                            <button class="filter-button"
+                                data-filter="missed">Missed</button>
+                        </div>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>TIME</th>
+                                    <th>PATIENT</th>
+                                    <th>PROCEDURE</th>
+                                    <th>STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="appointmentsTable">
+
+                                <tr data-status="confirmed">
+                                    <td>08:30 AM</td>
+                                    <td>
+                                        <span class="table-patient">Sarah Jennings</span>
+                                        <span class="table-subtext">TD-2026-001</span>
+                                    </td>
+                                    <td>Dental Cleaning</td>
+                                    <td><span class="badge badge-success">Confirmed</span></td>
+                                    <td>
+                                        <a href="appointments/appointment-details.html"
+                                           class="text-link">View</a>
+                                    </td>
+                                </tr>
+
+                                <tr data-status="confirmed">
+                                    <td>09:30 AM</td>
+                                    <td>
+                                        <span class="table-patient">David Miller</span>
+                                        <span class="table-subtext">TD-2026-002</span>
+                                    </td>
+                                    <td>Tooth Extraction</td>
+                                    <td><span class="badge badge-success">Confirmed</span></td>
+                                    <td>
+                                        <a href="appointments/appointment-details.html"
+                                           class="text-link">View</a>
+                                    </td>
+                                </tr>
+
+                                <tr data-status="completed">
+                                    <td>10:30 AM</td>
+                                    <td>
+                                        <span class="table-patient">Maya Lim</span>
+                                        <span class="table-subtext">TD-2026-003</span>
+                                    </td>
+                                    <td>Dental Consultation</td>
+                                    <td><span class="badge badge-info">Completed</span></td>
+                                    <td>
+                                        <a href="appointments/appointment-details.html"
+                                           class="text-link">View</a>
+                                    </td>
+                                </tr>
+
+                                <tr data-status="confirmed">
+                                    <td>01:00 PM</td>
+                                    <td>
+                                        <span class="table-patient">Marcus Brown</span>
+                                        <span class="table-subtext">TD-2026-004</span>
+                                    </td>
+                                    <td>Dental Filling</td>
+                                    <td><span class="badge badge-success">Confirmed</span></td>
+                                    <td>
+                                        <a href="appointments/appointment-details.html"
+                                           class="text-link">View</a>
+                                    </td>
+                                </tr>
+
+                                <tr data-status="missed">
+                                    <td>02:30 PM</td>
+                                    <td>
+                                        <span class="table-patient">Elena Rodriguez</span>
+                                        <span class="table-subtext">TD-2026-005</span>
+                                    </td>
+                                    <td>Dental Cleaning</td>
+                                    <td><span class="badge badge-danger">Missed</span></td>
+                                    <td>
+                                        <a href="appointments/appointment-details.html"
+                                           class="text-link">View</a>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- UPCOMING APPOINTMENTS -->
+                <section class="card">
+
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title">Upcoming Appointments</h2>
+                            <p class="section-description">
+                                Your next scheduled appointments.
+                            </p>
+                        </div>
+
+                        <a href="schedule/schedule.html"
+                           class="text-link">
+                            View Schedule →
+                        </a>
+                    </div>
+
+                    <div class="card-body">
+
+                        <p class="section-description">
+                            Your upcoming schedule will appear here.
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- RIGHT COLUMN -->
+            <div class="dashboard-side">
+
+                <!-- ACTION REQUIRED -->
+                <section class="card">
+
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title">Action Required</h2>
+                            <p class="section-description">
+                                Items that need your attention.
+                            </p>
+                        </div>
+
+                        <span class="badge badge-warning">3 Pending</span>
+                    </div>
+
+
+                    <div class="action-item">
+
+                        <div class="action-top">
+                            <span class="action-name">New Booking</span>
+                            <span class="badge badge-warning">Pending</span>
+                        </div>
+
+                        <p class="action-description">
+                            Sarah Williams · Dental Cleaning
+                            <br>
+                            Dec 16, 2026 · 09:00 AM
+                        </p>
+
+                        <div class="action-buttons">
+                            <a href="appointments/appointments.html"
+                               class="btn btn-primary btn-sm">
+                                Review Booking
+                            </a>
+                        </div>
+
+                    </div>
+
+
+                    <div class="action-item">
+
+                        <div class="action-top">
+                            <span class="action-name">Payment Verification</span>
+                            <span class="badge badge-info">For Review</span>
+                        </div>
+
+                        <p class="action-description">
+                            James Carter submitted payment proof.
+                        </p>
+
+                        <div class="action-buttons">
+                            <a href="appointments/payment-verification.html"
+                               class="btn btn-primary btn-sm">
+                                Verify Payment
+                            </a>
+                        </div>
+
+                    </div>
+
+
+                    <div class="action-item">
+
+                        <div class="action-top">
+                            <span class="action-name">Rescheduling Request</span>
+                            <span class="badge badge-warning">Pending</span>
+                        </div>
+
+                        <p class="action-description">
+                            Maria Santos requested a new appointment schedule.
+                        </p>
+
+                        <div class="action-buttons">
+                            <a href="requests/rescheduling-requests.html"
+                               class="btn btn-primary btn-sm">
+                                Review Request
+                            </a>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- NOTIFICATIONS -->
+                <section class="card">
+
+                    <div class="card-header">
+                        <h2 class="section-title">Notifications</h2>
+
+                        <a href="#" class="text-link">View All</a>
+                    </div>
+
+
+                    <div class="notification-item">
+
+                        <div class="notification-icon">▣</div>
+
+                        <div>
+                            <p class="notification-text">
+                                <strong>New booking request</strong>
+                                received from Sarah Williams.
+                            </p>
+                            <p class="notification-time">10 minutes ago</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="notification-item">
+
+                        <div class="notification-icon">₱</div>
+
+                        <div>
+                            <p class="notification-text">
+                                <strong>Payment proof submitted</strong>
+                                for appointment TD-2026-006.
+                            </p>
+                            <p class="notification-time">30 minutes ago</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="notification-item">
+
+                        <div class="notification-icon">↻</div>
+
+                        <div>
+                            <p class="notification-text">
+                                <strong>Rescheduling request</strong>
+                                submitted by Maria Santos.
+                            </p>
+                            <p class="notification-time">1 hour ago</p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="../../js/owner/dashboard.js"></script>
+
+</body>
+</html>

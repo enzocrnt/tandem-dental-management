@@ -1,0 +1,362 @@
+
+/* =====================================
+   TanDEM - OWNER DASHBOARD
+===================================== */
+
+/* TOP NAVIGATION */
+
+.owner-header {
+    height: 68px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 36px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.owner-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 750;
+    color: var(--primary-dark);
+}
+
+.owner-brand img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+.owner-nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    height: 100%;
+}
+
+.owner-nav a {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+    padding-top: 3px;
+}
+
+.owner-nav a:hover,
+.owner-nav a.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+.owner-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.notification-button {
+    position: relative;
+    border: none;
+    background: transparent;
+    font-size: 19px;
+    color: var(--text-secondary);
+}
+
+.notification-dot {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    width: 7px;
+    height: 7px;
+    background: var(--danger);
+    border-radius: 50%;
+}
+
+.owner-profile {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border: none;
+    background: transparent;
+    text-align: left;
+}
+
+.owner-avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.owner-profile-name {
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.owner-profile-role {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+/* DASHBOARD HEADER */
+
+.dashboard-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.dashboard-heading h1 {
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.dashboard-heading p {
+    color: var(--text-secondary);
+    margin-top: 5px;
+}
+
+/* SUMMARY CARDS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.stat-value {
+    font-size: 27px;
+    font-weight: 750;
+    margin-top: 5px;
+}
+
+.stat-caption {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+}
+
+/* MAIN DASHBOARD GRID */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.dashboard-main,
+.dashboard-side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* APPOINTMENT TABLE */
+
+.appointment-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+}
+
+.appointment-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.filter-button {
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 7px;
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.filter-button.active {
+    background: var(--primary-light);
+    border-color: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+.table-patient {
+    font-weight: 650;
+    color: var(--text-primary);
+}
+
+.table-subtext {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+/* ACTION REQUIRED */
+
+.action-item {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.action-item:last-child {
+    border-bottom: none;
+}
+
+.action-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.action-name {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.action-description {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 5px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+/* NOTIFICATIONS */
+
+.notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-text {
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.notification-time {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 3px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .owner-header {
+        padding: 0 16px;
+        height: auto;
+        min-height: 65px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .owner-nav {
+        order: 3;
+        width: 100%;
+        height: 42px;
+        gap: 20px;
+        overflow-x: auto;
+    }
+
+    .owner-header-actions {
+        gap: 12px;
+    }
+
+    .owner-profile-name,
+    .owner-profile-role {
+        display: none;
+    }
+
+    .dashboard-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .stats-grid {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 13px;
+    }
+
+    .stat-value {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 450px) {
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}

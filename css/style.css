@@ -1,0 +1,125 @@
+
+/* =====================================
+   TanDEM - GLOBAL STYLES
+===================================== */
+
+:root {
+    --primary: #258b78;
+    --primary-dark: #176b5c;
+    --primary-light: #e8f5f1;
+
+    --secondary: #f2a65a;
+    --secondary-light: #fff3e5;
+
+    --background: #f7f9f8;
+    --surface: #ffffff;
+
+    --text-primary: #263b38;
+    --text-secondary: #788783;
+    --text-muted: #a1aca8;
+
+    --border: #e7eeeb;
+
+    --success: #299d70;
+    --success-light: #e8f7ef;
+
+    --warning: #d99a35;
+    --warning-light: #fff5df;
+
+    --danger: #d95d5d;
+    --danger-light: #fff0ef;
+
+    --info: #4e91c9;
+    --info-light: #edf5fc;
+
+    --shadow: 0 3px 12px rgba(35, 73, 64, 0.06);
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+}
+
+/* RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+ul {
+    list-style: none;
+}
+
+/* GENERAL LAYOUT */
+
+.page-container {
+    width: 100%;
+    min-height: 100vh;
+}
+
+.content-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 28px 36px;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 650;
+    color: var(--text-primary);
+}
+
+.section-description {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd8d3;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .content-container {
+        padding: 20px 16px;
+    }
+}

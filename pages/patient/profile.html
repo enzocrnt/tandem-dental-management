@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Profile | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/patient.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- HEADER -->
+      <header class="patient-header">
+        <a href="dashboard.html" class="patient-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <nav class="patient-nav">
+          <a href="dashboard.html">Dashboard</a>
+          <a href="book-appointment.html">Book Appointment</a>
+          <a href="profile.html" class="active">Profile</a>
+        </nav>
+
+        <div class="patient-header-actions">
+          <a href="profile.html" class="patient-user">
+            <div class="patient-avatar" id="headerAvatar">PR</div>
+
+            <div>
+              <div class="patient-user-name" id="headerName">
+                Patricia Reyes
+              </div>
+              <div class="patient-user-role">Patient</div>
+            </div>
+          </a>
+
+          <a href="login.html" class="btn btn-outline btn-sm">Log Out</a>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="patient-container">
+        <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+
+        <section class="page-heading">
+          <h1>My Profile</h1>
+          <p>View and update your personal details.</p>
+        </section>
+
+        <section class="profile-layout">
+          <!-- LEFT: SUMMARY -->
+          <div class="stack">
+            <section class="card profile-summary">
+              <div class="profile-avatar-lg" id="profileAvatar">PR</div>
+              <h2 id="profileName">Patricia Reyes</h2>
+              <p id="profileEmail">patricia.reyes@email.com</p>
+              <p id="profilePhone">0917 123 4567</p>
+
+              <a
+                href="book-appointment.html"
+                class="btn btn-primary btn-block mt-20"
+              >
+                + Book Appointment
+              </a>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h2 class="section-title">My Appointments</h2>
+              </div>
+
+              <div class="card-body">
+                <div class="info-row">
+                  <span class="label">Upcoming</span>
+                  <span class="value" id="statUpcoming">0</span>
+                </div>
+
+                <div class="info-row">
+                  <span class="label">Completed</span>
+                  <span class="value" id="statCompleted">0</span>
+                </div>
+
+                <div class="info-row">
+                  <span class="label">Total Booked</span>
+                  <span class="value" id="statTotal">0</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- RIGHT: DETAILS FORM -->
+          <div class="stack">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="section-title">Personal Information</h2>
+                  <p class="section-description">
+                    These details are used for your appointments.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  id="editBtn"
+                >
+                  Edit Profile
+                </button>
+              </div>
+
+              <div class="card-body">
+                <form id="profileForm" novalidate>
+                  <div class="form-grid">
+                    <div class="form-group full" id="nameGroup">
+                      <label class="form-label required" for="fullName">
+                        Full Name
+                      </label>
+                      <input
+                        type="text"
+                        id="fullName"
+                        class="form-control"
+                        autocomplete="name"
+                        readonly
+                      />
+                      <span class="form-error" id="nameError">
+                        Please enter your full name.
+                      </span>
+                    </div>
+
+                    <div class="form-group" id="emailGroup">
+                      <label class="form-label" for="email"
+                        >Email Address</label
+                      >
+                      <input
+                        type="email"
+                        id="email"
+                        class="form-control"
+                        autocomplete="email"
+                        readonly
+                      />
+                      <span class="form-hint">
+                        Your email is used to log in and can't be changed here.
+                      </span>
+                    </div>
+
+                    <div class="form-group" id="phoneGroup">
+                      <label class="form-label required" for="phone">
+                        Mobile Number
+                      </label>
+                      <input
+                        type="tel"
+                        id="phone"
+                        class="form-control"
+                        placeholder="0917 123 4567"
+                        autocomplete="tel"
+                        readonly
+                      />
+                      <span class="form-error" id="phoneError">
+                        Please enter a valid mobile number.
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="form-actions hidden" id="formActions">
+                    <button
+                      type="button"
+                      class="btn btn-outline"
+                      id="cancelBtn"
+                    >
+                      Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                      Save Changes
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h2 class="section-title">Clinic Information</h2>
+              </div>
+
+              <div class="card-body">
+                <div class="info-row">
+                  <span class="label">Dentist</span>
+                  <span class="value">Dr. Michelle Tan</span>
+                </div>
+
+                <div class="info-row">
+                  <span class="label">Clinic Hours</span>
+                  <span class="value">Mon – Sat<br />9:00 AM – 5:00 PM</span>
+                </div>
+
+                <div class="info-row">
+                  <span class="label">Consultation Fee</span>
+                  <span class="value">₱500.00</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="../../js/patient/profile.js"></script>
+  </body>
+</html>

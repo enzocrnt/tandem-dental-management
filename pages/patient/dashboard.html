@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/patient.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- HEADER -->
+      <header class="patient-header">
+        <a href="dashboard.html" class="patient-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <nav class="patient-nav">
+          <a href="dashboard.html" class="active">Dashboard</a>
+          <a href="book-appointment.html">Book Appointment</a>
+          <a href="profile.html">Profile</a>
+        </nav>
+
+        <div class="patient-header-actions">
+          <a href="profile.html" class="patient-user">
+            <div class="patient-avatar" id="headerAvatar">PR</div>
+
+            <div>
+              <div class="patient-user-name" id="headerName">
+                Patricia Reyes
+              </div>
+              <div class="patient-user-role">Patient</div>
+            </div>
+          </a>
+
+          <a href="login.html" class="btn btn-outline btn-sm">Log Out</a>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="patient-container">
+        <!-- WELCOME BANNER -->
+        <section class="welcome-banner">
+          <div>
+            <h1>Welcome back, <span id="welcomeName">Patricia</span>!</h1>
+            <p>Manage your dental appointments and payments in one place.</p>
+          </div>
+
+          <a href="book-appointment.html" class="btn btn-light btn-lg">
+            + Book Appointment
+          </a>
+        </section>
+
+        <!-- PAYMENT DUE ALERT (shown by JS when needed) -->
+        <div
+          class="alert alert-warning hidden"
+          id="paymentAlert"
+          style="margin-bottom: 22px"
+        >
+          <span>₱</span>
+          <span>
+            You have an appointment waiting for its consultation fee.
+            <a href="#" class="text-link" id="paymentAlertLink">Pay now →</a>
+          </span>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <section class="quick-actions">
+          <a href="book-appointment.html" class="card quick-action">
+            <div class="icon-box icon-green">▣</div>
+            <div>
+              <strong>Book Appointment</strong>
+              <span>Choose a procedure and schedule</span>
+            </div>
+          </a>
+
+          <a href="#" class="card quick-action" id="quickPay">
+            <div class="icon-box icon-orange">₱</div>
+            <div>
+              <strong>Pay Consultation Fee</strong>
+              <span>Upload your proof of payment</span>
+            </div>
+          </a>
+
+          <a href="profile.html" class="card quick-action">
+            <div class="icon-box icon-blue">☺</div>
+            <div>
+              <strong>My Profile</strong>
+              <span>View and update your details</span>
+            </div>
+          </a>
+        </section>
+
+        <!-- DASHBOARD CONTENT -->
+        <section class="patient-grid">
+          <!-- LEFT COLUMN -->
+          <div class="stack">
+            <!-- UPCOMING APPOINTMENTS -->
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="section-title">Upcoming Appointments</h2>
+                  <p class="section-description">Your next scheduled visits.</p>
+                </div>
+
+                <a href="book-appointment.html" class="text-link">
+                  Book New →
+                </a>
+              </div>
+
+              <div id="upcomingList">
+                <div class="empty-state">
+                  <p>No upcoming appointments yet.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- PAST APPOINTMENTS -->
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="section-title">Past Appointments</h2>
+                  <p class="section-description">Your visit history.</p>
+                </div>
+              </div>
+
+              <div id="pastList">
+                <div class="empty-state">
+                  <p>No past appointments.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- RIGHT COLUMN -->
+          <div class="stack">
+            <!-- CLINIC INFORMATION -->
+            <section class="card">
+              <div class="card-header">
+                <h2 class="section-title">Clinic Information</h2>
+              </div>
+
+              <div class="card-body">
+                <div class="info-row">
+                  <span class="label">Dentist</span>
+                  <span class="value">Dr. Michelle Tan</span>
+                </div>
+
+                <div class="info-row">
+                  <span class="label">Clinic Hours</span>
+                  <span class="value">Mon – Sat<br />9:00 AM – 5:00 PM</span>
+                </div>
+
+                <div class="info-row">
+                  <span class="label">Consultation Fee</span>
+                  <span class="value">₱500.00</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- REMINDERS -->
+            <section class="card">
+              <div class="card-header">
+                <h2 class="section-title">Before Your Visit</h2>
+              </div>
+
+              <div class="card-body">
+                <ul class="reminder-list">
+                  <li>Pay the consultation fee to confirm your slot.</li>
+                  <li>Arrive 10 minutes before your appointment.</li>
+                  <li>Bring a valid ID and any previous dental records.</li>
+                  <li>Request a reschedule at least 24 hours ahead.</li>
+                </ul>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="../../js/patient/dashboard.js"></script>
+  </body>
+</html>

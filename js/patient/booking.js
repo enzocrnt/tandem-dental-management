@@ -1,0 +1,307 @@
+/* =====================================
+   TanDEM - BOOK APPOINTMENT (P6)
+   Saves the new booking to localStorage and
+   redirects to the confirmation page.
+===================================== */
+
+(function () {
+  "use strict";
+
+  var KEYS = {
+    patient: "tandemPatient",
+    appointments: "tandemAppointments",
+    selected: "tandemSelectedAppointment",
+  };
+
+  var CONSULTATION_FEE = 500;
+
+  var TIME_SLOTS = [
+    "09:00 AM",
+    "10:00 AM",
+    "11:00 AM",
+    "01:00 PM",
+    "02:00 PM",
+    "03:00 PM",
+    "04:00 PM",
+  ];
+
+  var selectedTime = "";
+
+  /* ---------- storage helpers ---------- */
+
+  function load(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function save(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {
+      /* storage unavailable: mockup keeps working */
+    }
+  }
+
+  /* ---------- date helpers ---------- */
+
+  function pad(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
+
+  function toIso(date) {
+    return (
+      date.getFullYear() +
+      "-" +
+      pad(date.getMonth() + 1) +
+      "-" +
+      pad(date.getDate())
+    );
+  }
+
+  function parseDate(isoDate) {
+    var parts = isoDate.split("-");
+    return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  }
+
+  function formatLongDate(isoDate) {
+    return parseDate(isoDate).toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
+  function initials(name) {
+    return name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(function (part) {
+        return part.charAt(0).toUpperCase();
+      })
+      .join("");
+  }
+
+  /* ---------- DOM refs ---------- */
+
+  var form, dateInput, slotsBox, timeHint;
+  var sumProcedure, sumDate, sumTime;
+
+  function getProcedure() {
+    var checked = document.querySelector('input[name="procedure"]:checked');
+    return checked ? checked.value : "";
+  }
+
+  /* ---------- summary ---------- */
+
+  function updateSummary() {
+    sumProcedure.textContent = getProcedure() || "—";
+    sumDate.textContent = dateInput.value
+      ? formatLongDate(dateInput.value)
+      : "—";
+    sumTime.textContent = selectedTime || "—";
+  }
+
+  /* ---------- validation ---------- */
+
+  function setInvalid(groupId, invalid) {
+    var group = document.getElementById(groupId);
+    if (group) group.classList.toggle("invalid", invalid);
+  }
+
+  function validateDate() {
+    var errorBox = document.getElementById("dateError");
+
+    if (!dateInput.value) {
+      errorBox.textContent = "Please choose a date.";
+      setInvalid("dateGroup", true);
+      return false;
+    }
+
+    var chosen = parseDate(dateInput.value);
+
+    if (chosen.getDay() === 0) {
+      errorBox.textContent =
+        "The clinic is closed on Sundays. Please pick another day.";
+      setInvalid("dateGroup", true);
+      return false;
+    }
+
+    setInvalid("dateGroup", false);
+    return true;
+  }
+
+  /* ---------- time slots ---------- */
+
+  function takenTimes(isoDate) {
+    var appointments = load(KEYS.appointments, []);
+    return appointments
+      .filter(function (a) {
+        return a.date === isoDate && a.status !== "cancelled";
+      })
+      .map(function (a) {
+        return a.time;
+      });
+  }
+
+  function renderSlots() {
+    slotsBox.innerHTML = "";
+    selectedTime = "";
+    setInvalid("timeGroup", false);
+
+    var validDate =
+      dateInput.value && parseDate(dateInput.value).getDay() !== 0;
+
+    if (!validDate) {
+      timeHint.textContent = "Select a date to see available times.";
+      updateSummary();
+      return;
+    }
+
+    var taken = takenTimes(dateInput.value);
+    var availableCount = 0;
+
+    TIME_SLOTS.forEach(function (time) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "time-slot";
+      button.textContent = time;
+      button.setAttribute("data-time", time);
+
+      if (taken.indexOf(time) !== -1) {
+        button.disabled = true;
+        button.title = "Already booked";
+      } else {
+        availableCount++;
+        button.addEventListener("click", function () {
+          selectedTime = time;
+          slotsBox.querySelectorAll(".time-slot").forEach(function (slot) {
+            slot.classList.toggle("selected", slot === button);
+          });
+          setInvalid("timeGroup", false);
+          updateSummary();
+        });
+      }
+
+      slotsBox.appendChild(button);
+    });
+
+    timeHint.textContent = availableCount
+      ? availableCount +
+        " slot" +
+        (availableCount === 1 ? "" : "s") +
+        " available."
+      : "No slots available on this date. Please choose another day.";
+
+    updateSummary();
+  }
+
+  /* ---------- booking ---------- */
+
+  function nextAppointmentId(appointments) {
+    var highest = 100;
+
+    appointments.forEach(function (a) {
+      var number = parseInt(String(a.id).split("-").pop(), 10);
+      if (!isNaN(number) && number > highest) highest = number;
+    });
+
+    return "TD-" + new Date().getFullYear() + "-" + (highest + 1);
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    var procedure = getProcedure();
+    var dateOk = validateDate();
+    var timeOk = Boolean(selectedTime);
+
+    setInvalid("procedureGroup", !procedure);
+    setInvalid("timeGroup", dateOk && !timeOk);
+
+    if (!procedure || !dateOk || !timeOk) {
+      var firstError = document.querySelector(".form-group.invalid");
+      if (firstError) {
+        firstError.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
+    }
+
+    var appointments = load(KEYS.appointments, []);
+    var notes = document.getElementById("notes").value.trim();
+
+    var appointment = {
+      id: nextAppointmentId(appointments),
+      procedure: procedure,
+      date: dateInput.value,
+      time: selectedTime,
+      notes: notes,
+      status: "pending",
+      paymentStatus: "unpaid",
+      fee: CONSULTATION_FEE,
+      createdAt: new Date().toISOString(),
+    };
+
+    appointments.push(appointment);
+    save(KEYS.appointments, appointments);
+    save(KEYS.selected, appointment.id);
+
+    window.location.href = "booking-confirmation.html";
+  }
+
+  /* ---------- init ---------- */
+
+  document.addEventListener("DOMContentLoaded", function () {
+    form = document.getElementById("bookingForm");
+    dateInput = document.getElementById("appointmentDate");
+    slotsBox = document.getElementById("timeSlots");
+    timeHint = document.getElementById("timeHint");
+    sumProcedure = document.getElementById("sumProcedure");
+    sumDate = document.getElementById("sumDate");
+    sumTime = document.getElementById("sumTime");
+
+    /* header */
+    var patient = load(KEYS.patient, null);
+    if (patient) {
+      document.getElementById("headerName").textContent = patient.name;
+      document.getElementById("headerAvatar").textContent = initials(
+        patient.name,
+      );
+    }
+
+    /* earliest bookable date = tomorrow */
+    var tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    dateInput.min = toIso(tomorrow);
+
+    /* events */
+    document
+      .querySelectorAll('input[name="procedure"]')
+      .forEach(function (radio) {
+        radio.addEventListener("change", function () {
+          setInvalid("procedureGroup", false);
+          updateSummary();
+        });
+      });
+
+    dateInput.addEventListener("change", function () {
+      if (validateDate()) {
+        renderSlots();
+      } else {
+        slotsBox.innerHTML = "";
+        selectedTime = "";
+        timeHint.textContent = "Select a date to see available times.";
+        updateSummary();
+      }
+    });
+
+    form.addEventListener("submit", handleSubmit);
+
+    updateSummary();
+  });
+})();

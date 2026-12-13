@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pay Consultation Fee | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/patient.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- HEADER -->
+      <header class="patient-header">
+        <a href="dashboard.html" class="patient-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <nav class="patient-nav">
+          <a href="dashboard.html">Dashboard</a>
+          <a href="book-appointment.html" class="active">Book Appointment</a>
+          <a href="profile.html">Profile</a>
+        </nav>
+
+        <div class="patient-header-actions">
+          <a href="profile.html" class="patient-user">
+            <div class="patient-avatar" id="headerAvatar">PR</div>
+
+            <div>
+              <div class="patient-user-name" id="headerName">
+                Patricia Reyes
+              </div>
+              <div class="patient-user-role">Patient</div>
+            </div>
+          </a>
+
+          <a href="login.html" class="btn btn-outline btn-sm">Log Out</a>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="patient-container">
+        <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+
+        <!-- PAYMENT VIEW -->
+        <div id="payView">
+          <section class="page-heading">
+            <h1>Pay Consultation Fee</h1>
+            <p>
+              Send the payment, then upload your proof so the clinic can verify
+              it.
+            </p>
+          </section>
+
+          <!-- STEPPER -->
+          <div class="stepper">
+            <div class="step done">
+              <span class="step-number">✓</span>
+              <span class="step-text">Book</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step done">
+              <span class="step-number">✓</span>
+              <span class="step-text">Confirmation</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step active">
+              <span class="step-number">3</span>
+              <span class="step-text">Payment</span>
+            </div>
+          </div>
+
+          <form id="paymentForm" novalidate>
+            <section class="patient-grid">
+              <!-- LEFT COLUMN -->
+              <div class="stack">
+                <!-- PAYMENT METHOD -->
+                <section class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="section-title">1. Choose Payment Method</h2>
+                      <p class="section-description">
+                        Pick how you'll send the consultation fee.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="card-body">
+                    <div class="form-group" id="methodGroup">
+                      <div class="option-grid">
+                        <label class="option-card">
+                          <input
+                            type="radio"
+                            name="method"
+                            value="gcash"
+                            checked
+                          />
+                          <div class="option-card-body">
+                            <div class="icon-box icon-blue">₱</div>
+                            <div>
+                              <div class="option-title">GCash</div>
+                              <div class="option-desc">Scan QR or send</div>
+                            </div>
+                          </div>
+                        </label>
+
+                        <label class="option-card">
+                          <input type="radio" name="method" value="maya" />
+                          <div class="option-card-body">
+                            <div class="icon-box icon-green">₱</div>
+                            <div>
+                              <div class="option-title">Maya</div>
+                              <div class="option-desc">Scan QR or send</div>
+                            </div>
+                          </div>
+                        </label>
+
+                        <label class="option-card">
+                          <input type="radio" name="method" value="bank" />
+                          <div class="option-card-body">
+                            <div class="icon-box icon-orange">▤</div>
+                            <div>
+                              <div class="option-title">Bank Transfer</div>
+                              <div class="option-desc">
+                                Send to bank account
+                              </div>
+                            </div>
+                          </div>
+                        </label>
+                      </div>
+
+                      <span class="form-error">
+                        Please choose a payment method.
+                      </span>
+                    </div>
+
+                    <div class="qr-box mt-20">
+                      <div class="qr-placeholder" aria-hidden="true"></div>
+                      <strong id="payTitle">GCash</strong>
+                      <span id="payAccountName">Tan Dental Clinic</span>
+                      <span class="section-title" id="payAccountNumber">
+                        0917 000 1234
+                      </span>
+                      <span class="form-hint" id="payNote">
+                        Send exactly ₱500.00 and keep your receipt.
+                      </span>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- PAYMENT DETAILS -->
+                <section class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="section-title">2. Payment Details</h2>
+                      <p class="section-description">
+                        Enter the reference number from your receipt.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="card-body">
+                    <div class="form-group" id="referenceGroup">
+                      <label class="form-label required" for="referenceNumber">
+                        Reference Number
+                      </label>
+                      <input
+                        type="text"
+                        id="referenceNumber"
+                        class="form-control"
+                        placeholder="e.g. 5012 345 678901"
+                        maxlength="30"
+                        autocomplete="off"
+                      />
+                      <span class="form-error" id="referenceError">
+                        Please enter your reference number.
+                      </span>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- PROOF UPLOAD -->
+                <section class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="section-title">3. Upload Proof of Payment</h2>
+                      <p class="section-description">
+                        A screenshot or photo of your receipt.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="card-body">
+                    <div class="form-group" id="proofGroup">
+                      <label class="upload-box" id="uploadBox" for="proofInput">
+                        <input
+                          type="file"
+                          id="proofInput"
+                          accept="image/png,image/jpeg,image/webp,application/pdf"
+                        />
+                        <span class="icon-box icon-green">↑</span>
+                        <span class="upload-title">
+                          Click to upload or drag and drop
+                        </span>
+                        <span class="upload-hint">
+                          PNG, JPG, WEBP or PDF · up to 5 MB
+                        </span>
+                      </label>
+
+                      <div class="file-preview" id="filePreview">
+                        <div>
+                          <strong id="fileName">—</strong>
+                          <span class="text-muted" id="fileSize"></span>
+                        </div>
+                        <button
+                          type="button"
+                          class="btn btn-outline btn-sm"
+                          id="removeFile"
+                        >
+                          Remove
+                        </button>
+                      </div>
+
+                      <span class="form-error" id="proofError">
+                        Please upload your proof of payment.
+                      </span>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <!-- RIGHT COLUMN -->
+              <div class="stack">
+                <section class="card summary-card">
+                  <div class="card-header">
+                    <h2 class="section-title">Payment Summary</h2>
+                  </div>
+
+                  <div class="card-body">
+                    <div class="info-row">
+                      <span class="label">Appointment ID</span>
+                      <span class="value" id="sumId">—</span>
+                    </div>
+
+                    <div class="info-row">
+                      <span class="label">Procedure</span>
+                      <span class="value" id="sumProcedure">—</span>
+                    </div>
+
+                    <div class="info-row">
+                      <span class="label">Date</span>
+                      <span class="value" id="sumDate">—</span>
+                    </div>
+
+                    <div class="info-row">
+                      <span class="label">Time</span>
+                      <span class="value" id="sumTime">—</span>
+                    </div>
+
+                    <div class="summary-total">
+                      <span>Amount Due</span>
+                      <span class="amount" id="sumFee">₱500.00</span>
+                    </div>
+
+                    <div class="alert alert-info mt-20">
+                      <span>ⓘ</span>
+                      <span>
+                        The clinic will verify your payment before confirming
+                        your appointment.
+                      </span>
+                    </div>
+
+                    <button
+                      type="submit"
+                      class="btn btn-primary btn-lg btn-block mt-20"
+                      id="submitBtn"
+                    >
+                      Submit Payment Proof
+                    </button>
+                  </div>
+                </section>
+              </div>
+            </section>
+          </form>
+        </div>
+
+        <!-- FALLBACK: appointment not found -->
+        <section class="card hidden" id="notFound">
+          <div class="empty-state">
+            <p>We couldn't find an appointment to pay for.</p>
+            <a href="dashboard.html" class="btn btn-primary mt-20">
+              Back to Dashboard
+            </a>
+          </div>
+        </section>
+
+        <!-- FALLBACK: nothing to pay -->
+        <section class="card hidden" id="unavailable">
+          <div class="empty-state">
+            <p id="unavailableText">This appointment doesn't need a payment.</p>
+            <div class="btn-group">
+              <a href="appointment-details.html" class="btn btn-primary">
+                View Appointment
+              </a>
+              <a href="dashboard.html" class="btn btn-outline">
+                Back to Dashboard
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="../../js/patient/payment.js"></script>
+  </body>
+</html>

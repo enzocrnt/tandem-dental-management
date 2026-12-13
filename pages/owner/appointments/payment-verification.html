@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Verification | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="appointments" data-owner-base="../">
+
+<div class="page-container">
+
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <a href="appointments.html" class="back-link">← Back to Appointments</a>
+
+        <section class="dashboard-heading">
+            <div>
+                <h1>Payment Verification</h1>
+                <p>Check each proof of payment before confirming the booking.</p>
+            </div>
+        </section>
+
+        <section class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">To Verify</div>
+                    <div class="stat-value" id="statQueue">0</div>
+                    <div class="stat-caption">Proof submitted</div>
+                </div>
+                <div class="icon-box icon-orange">₱</div>
+            </div>
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Amount Waiting</div>
+                    <div class="stat-value" id="statAmount">₱0.00</div>
+                    <div class="stat-caption">Not yet counted as paid</div>
+                </div>
+                <div class="icon-box icon-blue">▤</div>
+            </div>
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Verified</div>
+                    <div class="stat-value" id="statVerified">0</div>
+                    <div class="stat-caption">All time</div>
+                </div>
+                <div class="icon-box icon-green">✓</div>
+            </div>
+        </section>
+
+        <section class="dashboard-grid" id="verifyView">
+
+            <section class="card" style="order:2">
+                <div class="card-header">
+                    <h2 class="section-title">Verification Queue</h2>
+                </div>
+                <div id="queueList"></div>
+            </section>
+
+            <section class="card" style="order:1">
+                <div class="card-header">
+                    <h2 class="section-title">Payment Details</h2>
+                </div>
+                <div class="card-body" id="verifyDetail"></div>
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/payment-verification.js"></script>
+
+</body>
+</html>

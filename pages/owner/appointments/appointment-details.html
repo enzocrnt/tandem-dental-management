@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Details | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="appointments" data-owner-base="../">
+
+<div class="page-container">
+
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <a href="appointments.html" class="back-link">← Back to Appointments</a>
+
+        <div id="detailsView">
+
+            <section class="details-header">
+                <div>
+                    <h1 id="dtTitle">Appointment</h1>
+                    <p class="section-description" id="dtIdLine">—</p>
+                </div>
+                <div class="badge-row" id="dtBadges"></div>
+            </section>
+
+            <div class="alert alert-warning hidden" id="requestNotice" style="margin-bottom:20px">
+                <span>ⓘ</span>
+                <span id="requestNoticeText"></span>
+            </div>
+
+            <section class="dashboard-grid">
+
+                <div class="stack">
+
+                    <section class="card">
+                        <div class="card-header">
+                            <h2 class="section-title">Appointment Information</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <span class="label">Patient</span>
+                                    <span class="value" id="dtPatient">—</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Procedure</span>
+                                    <span class="value" id="dtProcedure">—</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Date</span>
+                                    <span class="value" id="dtDate">—</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Time</span>
+                                    <span class="value" id="dtTime">—</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Consultation Fee</span>
+                                    <span class="value" id="dtFee">—</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Booked Via</span>
+                                    <span class="value" id="dtSource">—</span>
+                                </div>
+                                <div class="detail-item full">
+                                    <span class="label">Patient Notes</span>
+                                    <span class="value" id="dtNotes">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="section-title">Manage Appointment</h2>
+                                <p class="section-description" id="actionsHint"></p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="btn-row" id="actionButtons"></div>
+                        </div>
+                    </section>
+
+                </div>
+
+                <div class="stack">
+
+                    <section class="card">
+                        <div class="card-header">
+                            <h2 class="section-title">Payment</h2>
+                        </div>
+                        <div class="card-body" id="paymentInfo"></div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <h2 class="section-title">Activity</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="log" id="activityLog"></div>
+                        </div>
+                    </section>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <section class="card hidden" id="notFound">
+            <div class="empty-state">
+                <p>We couldn't find that appointment.</p>
+                <a href="appointments.html" class="btn btn-primary mt-20">Back to Appointments</a>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/appointment-details.js"></script>
+
+</body>
+</html>

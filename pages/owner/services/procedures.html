@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="services" data-owner-base="../">
+
+<div class="page-container">
+
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <section class="dashboard-heading">
+            <div>
+                <h1>Procedures &amp; Services</h1>
+                <p>The treatments your clinic offers. Active ones can be booked at the front desk.</p>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="addBtn">+ Add Procedure</button>
+        </section>
+
+        <section class="card">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>PROCEDURE</th>
+                            <th>DURATION</th>
+                            <th>PRICE</th>
+                            <th>STATUS</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="procTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+<div class="modal-overlay" id="procModal">
+    <div class="modal wide">
+        <h3 id="procModalTitle">Add Procedure</h3>
+
+        <form id="procForm" novalidate>
+            <div class="form-grid mt-20">
+
+                <div class="form-group full" id="pNameGroup">
+                    <label class="form-label required" for="pName">Name</label>
+                    <input type="text" id="pName" class="form-control" maxlength="60" autocomplete="off">
+                    <span class="form-error">Please enter a name.</span>
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label" for="pDescription">Description</label>
+                    <textarea id="pDescription" class="form-control" maxlength="200" placeholder="Short description patients will understand"></textarea>
+                </div>
+
+                <div class="form-group" id="pDurationGroup">
+                    <label class="form-label required" for="pDuration">Duration (minutes)</label>
+                    <input type="number" id="pDuration" class="form-control" min="15" max="240" step="5">
+                    <span class="form-error">Enter 15 to 240 minutes.</span>
+                </div>
+
+                <div class="form-group" id="pPriceGroup">
+                    <label class="form-label required" for="pPrice">Price (₱)</label>
+                    <input type="number" id="pPrice" class="form-control" min="0" step="50">
+                    <span class="form-error">Enter a price of 0 or more.</span>
+                </div>
+
+                <div class="form-group full">
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="pActive" checked>
+                        Active (available for booking)
+                    </label>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" id="procCancel">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Procedure</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/procedures.js"></script>
+
+</body>
+</html>

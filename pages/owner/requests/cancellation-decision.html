@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancellation Decision | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="requests" data-owner-base="../">
+
+<div class="page-container">
+
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <a href="cancellation-requests.html" class="back-link">← Back to Cancellation Requests</a>
+
+        <div id="decisionView">
+
+            <section class="details-header">
+                <div>
+                    <h1>Cancellation Decision</h1>
+                    <p class="section-description">Review the request and decide.</p>
+                </div>
+                <div class="badge-row" id="dcBadges"></div>
+            </section>
+
+            <section class="dashboard-grid">
+
+                <div class="stack">
+
+                    <section class="card">
+                        <div class="card-header">
+                            <h2 class="section-title">Patient Request</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <span class="label">Patient</span>
+                                    <span class="value" id="dcPatient">—</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Appointment</span>
+                                    <span class="value" id="dcId">—</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Procedure</span>
+                                    <span class="value" id="dcProcedure">—</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Current Schedule</span>
+                                    <span class="value" id="dcSchedule">—</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Requested</span>
+                                    <span class="value" id="dcRequested">—</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label">Payment</span>
+                                    <span class="value" id="dcPayment">—</span>
+                                </div>
+                                <div class="detail-item full">
+                                    <span class="label">Patient's Reason</span>
+                                    <span class="value" id="dcReason">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+
+                <div class="stack">
+                    <section class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="section-title">Your Decision</h2>
+                                <p class="section-description">Approving cancels the appointment and frees the slot.</p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning hidden" id="paidNotice">
+                                <span>₱</span>
+                                <span>This appointment is already paid. Settle the consultation fee with the patient according to your clinic policy.</span>
+                            </div>
+
+                            <div class="btn-row mt-12">
+                                <button type="button" class="btn btn-success" id="approveBtn">Approve Cancellation</button>
+                                <button type="button" class="btn btn-danger" id="declineBtn">Decline Request</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+            </section>
+
+        </div>
+
+        <section class="card hidden" id="notFound">
+            <div class="empty-state">
+                <p>There's no open cancellation request for this appointment.</p>
+                <a href="cancellation-requests.html" class="btn btn-primary mt-20">Back to Cancellation Requests</a>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/cancellation.js"></script>
+
+</body>
+</html>

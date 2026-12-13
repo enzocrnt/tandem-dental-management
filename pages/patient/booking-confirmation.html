@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Booking Confirmation | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/patient.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- HEADER -->
+      <header class="patient-header">
+        <a href="dashboard.html" class="patient-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <nav class="patient-nav">
+          <a href="dashboard.html">Dashboard</a>
+          <a href="book-appointment.html" class="active">Book Appointment</a>
+          <a href="profile.html">Profile</a>
+        </nav>
+
+        <div class="patient-header-actions">
+          <a href="profile.html" class="patient-user">
+            <div class="patient-avatar" id="headerAvatar">PR</div>
+
+            <div>
+              <div class="patient-user-name" id="headerName">
+                Patricia Reyes
+              </div>
+              <div class="patient-user-role">Patient</div>
+            </div>
+          </a>
+
+          <a href="login.html" class="btn btn-outline btn-sm">Log Out</a>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="patient-container narrow">
+        <!-- STEPPER -->
+        <div class="stepper">
+          <div class="step done">
+            <span class="step-number">✓</span>
+            <span class="step-text">Book</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step active">
+            <span class="step-number">2</span>
+            <span class="step-text">Confirmation</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step">
+            <span class="step-number">3</span>
+            <span class="step-text">Payment</span>
+          </div>
+        </div>
+
+        <!-- CONFIRMATION PANEL -->
+        <section class="card status-panel" id="confirmationPanel">
+          <div class="status-icon success">✓</div>
+
+          <h1>Booking Submitted!</h1>
+          <p>
+            Your appointment request has been sent to the clinic. Pay the
+            consultation fee to secure your slot.
+          </p>
+
+          <div class="status-details">
+            <div class="info-row">
+              <span class="label">Appointment ID</span>
+              <span class="value" id="cfId">—</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Procedure</span>
+              <span class="value" id="cfProcedure">—</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Date</span>
+              <span class="value" id="cfDate">—</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Time</span>
+              <span class="value" id="cfTime">—</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Consultation Fee</span>
+              <span class="value" id="cfFee">—</span>
+            </div>
+
+            <div class="info-row">
+              <span class="label">Status</span>
+              <span class="value">
+                <span class="badge badge-warning">Pending Approval</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="alert alert-warning mt-20" style="text-align: left">
+            <span>ⓘ</span>
+            <span>
+              Your slot is not confirmed until the consultation fee is paid and
+              the clinic verifies your payment.
+            </span>
+          </div>
+
+          <div class="btn-group">
+            <a href="payment.html" class="btn btn-primary btn-lg">
+              Pay Consultation Fee
+            </a>
+            <a href="appointment-details.html" class="btn btn-outline btn-lg">
+              View Appointment
+            </a>
+            <a href="dashboard.html" class="btn btn-outline btn-lg">
+              Back to Dashboard
+            </a>
+          </div>
+        </section>
+
+        <!-- FALLBACK (no booking found) -->
+        <section class="card hidden" id="noBooking">
+          <div class="empty-state">
+            <p>We couldn't find a recent booking.</p>
+            <a href="book-appointment.html" class="btn btn-primary mt-20">
+              Book an Appointment
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        function load(key, fallback) {
+          try {
+            var raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch (e) {
+            return fallback;
+          }
+        }
+
+        function initials(name) {
+          return name
+            .split(" ")
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(function (part) {
+              return part.charAt(0).toUpperCase();
+            })
+            .join("");
+        }
+
+        function parseDate(isoDate) {
+          var parts = isoDate.split("-");
+          return new Date(
+            Number(parts[0]),
+            Number(parts[1]) - 1,
+            Number(parts[2]),
+          );
+        }
+
+        function formatLongDate(isoDate) {
+          return parseDate(isoDate).toLocaleDateString("en-US", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          });
+        }
+
+        function formatPeso(amount) {
+          return (
+            "₱" +
+            Number(amount).toLocaleString("en-PH", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })
+          );
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+          /* header */
+          var patient = load("tandemPatient", null);
+          if (patient) {
+            document.getElementById("headerName").textContent = patient.name;
+            document.getElementById("headerAvatar").textContent = initials(
+              patient.name,
+            );
+          }
+
+          /* find the booking that was just submitted */
+          var selectedId = load("tandemSelectedAppointment", null);
+          var appointments = load("tandemAppointments", []);
+
+          var appointment = appointments.filter(function (a) {
+            return a.id === selectedId;
+          })[0];
+
+          if (!appointment) {
+            document
+              .getElementById("confirmationPanel")
+              .classList.add("hidden");
+            document.getElementById("noBooking").classList.remove("hidden");
+            return;
+          }
+
+          document.getElementById("cfId").textContent = appointment.id;
+          document.getElementById("cfProcedure").textContent =
+            appointment.procedure;
+          document.getElementById("cfDate").textContent = formatLongDate(
+            appointment.date,
+          );
+          document.getElementById("cfTime").textContent = appointment.time;
+          document.getElementById("cfFee").textContent = formatPeso(
+            appointment.fee,
+          );
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Appointment | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/patient.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- HEADER -->
+      <header class="patient-header">
+        <a href="dashboard.html" class="patient-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <nav class="patient-nav">
+          <a href="dashboard.html">Dashboard</a>
+          <a href="book-appointment.html" class="active">Book Appointment</a>
+          <a href="profile.html">Profile</a>
+        </nav>
+
+        <div class="patient-header-actions">
+          <a href="profile.html" class="patient-user">
+            <div class="patient-avatar" id="headerAvatar">PR</div>
+
+            <div>
+              <div class="patient-user-name" id="headerName">
+                Patricia Reyes
+              </div>
+              <div class="patient-user-role">Patient</div>
+            </div>
+          </a>
+
+          <a href="login.html" class="btn btn-outline btn-sm">Log Out</a>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="patient-container">
+        <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+
+        <section class="page-heading">
+          <h1>Book an Appointment</h1>
+          <p>
+            Choose a procedure, pick a date and time, and we'll reserve your
+            slot.
+          </p>
+        </section>
+
+        <!-- STEPPER -->
+        <div class="stepper">
+          <div class="step active">
+            <span class="step-number">1</span>
+            <span class="step-text">Book</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step">
+            <span class="step-number">2</span>
+            <span class="step-text">Confirmation</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step">
+            <span class="step-number">3</span>
+            <span class="step-text">Payment</span>
+          </div>
+        </div>
+
+        <form id="bookingForm" novalidate>
+          <section class="patient-grid">
+            <!-- LEFT COLUMN: FORM -->
+            <div class="stack">
+              <!-- PROCEDURE -->
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="section-title">1. Select Procedure</h2>
+                    <p class="section-description">
+                      What would you like to have done?
+                    </p>
+                  </div>
+                </div>
+
+                <div class="card-body">
+                  <div class="form-group" id="procedureGroup">
+                    <div class="option-grid">
+                      <label class="option-card">
+                        <input
+                          type="radio"
+                          name="procedure"
+                          value="Dental Consultation"
+                        />
+                        <div class="option-card-body">
+                          <div class="icon-box icon-blue">☺</div>
+                          <div>
+                            <div class="option-title">Dental Consultation</div>
+                            <div class="option-desc">
+                              Check-up and treatment advice
+                            </div>
+                          </div>
+                        </div>
+                      </label>
+
+                      <label class="option-card">
+                        <input
+                          type="radio"
+                          name="procedure"
+                          value="Dental Cleaning"
+                        />
+                        <div class="option-card-body">
+                          <div class="icon-box icon-green">✦</div>
+                          <div>
+                            <div class="option-title">Dental Cleaning</div>
+                            <div class="option-desc">
+                              Plaque and tartar removal
+                            </div>
+                          </div>
+                        </div>
+                      </label>
+
+                      <label class="option-card">
+                        <input
+                          type="radio"
+                          name="procedure"
+                          value="Dental Filling"
+                        />
+                        <div class="option-card-body">
+                          <div class="icon-box icon-orange">◆</div>
+                          <div>
+                            <div class="option-title">Dental Filling</div>
+                            <div class="option-desc">
+                              Repair cavities and damage
+                            </div>
+                          </div>
+                        </div>
+                      </label>
+
+                      <label class="option-card">
+                        <input
+                          type="radio"
+                          name="procedure"
+                          value="Tooth Extraction"
+                        />
+                        <div class="option-card-body">
+                          <div class="icon-box icon-red">✚</div>
+                          <div>
+                            <div class="option-title">Tooth Extraction</div>
+                            <div class="option-desc">
+                              Safe removal of a tooth
+                            </div>
+                          </div>
+                        </div>
+                      </label>
+                    </div>
+
+                    <span class="form-error">Please select a procedure.</span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- DATE & TIME -->
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="section-title">2. Choose Date &amp; Time</h2>
+                    <p class="section-description">
+                      Clinic hours: Monday to Saturday, 9:00 AM – 5:00 PM.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="card-body">
+                  <div class="form-group" id="dateGroup">
+                    <label class="form-label required" for="appointmentDate">
+                      Preferred Date
+                    </label>
+                    <input
+                      type="date"
+                      id="appointmentDate"
+                      class="form-control"
+                    />
+                    <span class="form-error" id="dateError">
+                      Please choose a date.
+                    </span>
+                  </div>
+
+                  <div class="form-group mt-20" id="timeGroup">
+                    <label class="form-label required">Available Times</label>
+
+                    <div class="time-slots" id="timeSlots"></div>
+
+                    <span class="form-hint" id="timeHint">
+                      Select a date to see available times.
+                    </span>
+                    <span class="form-error">Please choose a time slot.</span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- NOTES -->
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="section-title">3. Additional Notes</h2>
+                    <p class="section-description">Optional.</p>
+                  </div>
+                </div>
+
+                <div class="card-body">
+                  <div class="form-group">
+                    <label class="form-label" for="notes">
+                      Anything the dentist should know?
+                    </label>
+                    <textarea
+                      id="notes"
+                      class="form-control"
+                      placeholder="e.g. Tooth pain on the lower left side for 3 days"
+                    ></textarea>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- RIGHT COLUMN: SUMMARY -->
+            <div class="stack">
+              <section class="card summary-card">
+                <div class="card-header">
+                  <h2 class="section-title">Booking Summary</h2>
+                </div>
+
+                <div class="card-body">
+                  <div class="info-row">
+                    <span class="label">Procedure</span>
+                    <span class="value" id="sumProcedure">—</span>
+                  </div>
+
+                  <div class="info-row">
+                    <span class="label">Date</span>
+                    <span class="value" id="sumDate">—</span>
+                  </div>
+
+                  <div class="info-row">
+                    <span class="label">Time</span>
+                    <span class="value" id="sumTime">—</span>
+                  </div>
+
+                  <div class="summary-total">
+                    <span>Consultation Fee</span>
+                    <span class="amount">₱500.00</span>
+                  </div>
+
+                  <div class="alert alert-info mt-20">
+                    <span>ⓘ</span>
+                    <span>
+                      Your booking will be reviewed by the clinic. Pay the
+                      consultation fee after booking to confirm your slot.
+                    </span>
+                  </div>
+
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-lg btn-block mt-20"
+                  >
+                    Submit Booking
+                  </button>
+                </div>
+              </section>
+            </div>
+          </section>
+        </form>
+      </main>
+    </div>
+
+    <script src="../../js/patient/booking.js"></script>
+  </body>
+</html>

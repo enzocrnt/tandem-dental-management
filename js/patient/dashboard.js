@@ -1,0 +1,311 @@
+/* =====================================
+   TanDEM - PATIENT DASHBOARD (P5)
+   Front-end mockup only: data lives in localStorage.
+
+   Storage keys shared across patient pages:
+   - tandemPatient              -> { name, email, phone }
+   - tandemAppointments         -> [ { id, procedure, date, time, status, paymentStatus, fee } ]
+   - tandemSelectedAppointment  -> appointment id
+===================================== */
+
+(function () {
+  "use strict";
+
+  var KEYS = {
+    patient: "tandemPatient",
+    appointments: "tandemAppointments",
+    selected: "tandemSelectedAppointment",
+  };
+
+  var DEFAULT_PATIENT = {
+    name: "Patricia Reyes",
+    email: "patricia.reyes@email.com",
+    phone: "0917 123 4567",
+  };
+
+  var SEED_APPOINTMENTS = [
+    {
+      id: "TD-2026-101",
+      procedure: "Dental Cleaning",
+      date: "2026-12-18",
+      time: "09:00 AM",
+      status: "confirmed",
+      paymentStatus: "paid",
+      fee: 500,
+    },
+    {
+      id: "TD-2026-102",
+      procedure: "Dental Consultation",
+      date: "2026-12-22",
+      time: "02:00 PM",
+      status: "pending",
+      paymentStatus: "unpaid",
+      fee: 500,
+    },
+    {
+      id: "TD-2026-088",
+      procedure: "Dental Filling",
+      date: "2026-11-20",
+      time: "10:30 AM",
+      status: "completed",
+      paymentStatus: "paid",
+      fee: 500,
+    },
+  ];
+
+  var STATUS_BADGES = {
+    pending: { cls: "badge-warning", label: "Pending Approval" },
+    confirmed: { cls: "badge-success", label: "Confirmed" },
+    completed: { cls: "badge-info", label: "Completed" },
+    cancelled: { cls: "badge-danger", label: "Cancelled" },
+  };
+
+  var PAYMENT_BADGES = {
+    unpaid: { cls: "badge-warning", label: "Payment Due" },
+    "for-verification": { cls: "badge-info", label: "Verifying Payment" },
+    paid: { cls: "badge-success", label: "Paid" },
+  };
+
+  var MONTHS = [
+    "JAN",
+    "FEB",
+    "MAR",
+    "APR",
+    "MAY",
+    "JUN",
+    "JUL",
+    "AUG",
+    "SEP",
+    "OCT",
+    "NOV",
+    "DEC",
+  ];
+
+  /* ---------- storage helpers ---------- */
+
+  function load(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function save(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {
+      /* storage unavailable: mockup keeps working */
+    }
+  }
+
+  /* ---------- formatting helpers ---------- */
+
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, function (c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[c];
+    });
+  }
+
+  function parseDate(isoDate) {
+    var parts = isoDate.split("-");
+    return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  }
+
+  function formatLongDate(isoDate) {
+    return parseDate(isoDate).toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
+  function initials(name) {
+    return name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(function (part) {
+        return part.charAt(0).toUpperCase();
+      })
+      .join("");
+  }
+
+  /* ---------- rendering ---------- */
+
+  function appointmentRow(appt) {
+    var date = parseDate(appt.date);
+    var status = STATUS_BADGES[appt.status] || STATUS_BADGES.pending;
+    var payment = PAYMENT_BADGES[appt.paymentStatus] || PAYMENT_BADGES.unpaid;
+    var needsPayment =
+      appt.paymentStatus === "unpaid" && appt.status !== "cancelled";
+
+    return (
+      '<div class="appt-item">' +
+      '<div class="appt-date">' +
+      '<span class="month">' +
+      MONTHS[date.getMonth()] +
+      "</span>" +
+      '<span class="day">' +
+      date.getDate() +
+      "</span>" +
+      "</div>" +
+      '<div class="appt-info">' +
+      '<div class="appt-title">' +
+      escapeHtml(appt.procedure) +
+      "</div>" +
+      '<div class="appt-meta">' +
+      escapeHtml(formatLongDate(appt.date)) +
+      " · " +
+      escapeHtml(appt.time) +
+      " · " +
+      escapeHtml(appt.id) +
+      "</div>" +
+      "</div>" +
+      '<div class="appt-actions">' +
+      '<span class="badge ' +
+      status.cls +
+      '">' +
+      status.label +
+      "</span>" +
+      '<span class="badge ' +
+      payment.cls +
+      '">' +
+      payment.label +
+      "</span>" +
+      (needsPayment
+        ? '<button class="btn btn-primary btn-sm" data-action="pay" data-id="' +
+          escapeHtml(appt.id) +
+          '">Pay Now</button>'
+        : "") +
+      '<button class="btn btn-outline btn-sm" data-action="view" data-id="' +
+      escapeHtml(appt.id) +
+      '">View</button>' +
+      "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderList(containerId, appointments, emptyMessage) {
+    var container = document.getElementById(containerId);
+    if (!container) return;
+
+    if (!appointments.length) {
+      container.innerHTML =
+        '<div class="empty-state"><p>' + emptyMessage + "</p></div>";
+      return;
+    }
+
+    container.innerHTML = appointments.map(appointmentRow).join("");
+  }
+
+  /* ---------- navigation actions ---------- */
+
+  function goToDetails(id) {
+    save(KEYS.selected, id);
+    window.location.href = "appointment-details.html";
+  }
+
+  function goToPayment(id) {
+    save(KEYS.selected, id);
+    window.location.href = "payment.html";
+  }
+
+  /* ---------- init ---------- */
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var patient = load(KEYS.patient, null);
+    if (!patient) {
+      patient = DEFAULT_PATIENT;
+      save(KEYS.patient, patient);
+    }
+
+    var appointments = load(KEYS.appointments, null);
+    if (!appointments) {
+      appointments = SEED_APPOINTMENTS;
+      save(KEYS.appointments, appointments);
+    }
+
+    /* greeting + header */
+    var firstName = patient.name.split(" ")[0];
+    var welcome = document.getElementById("welcomeName");
+    var headerName = document.getElementById("headerName");
+    var headerAvatar = document.getElementById("headerAvatar");
+    if (welcome) welcome.textContent = firstName;
+    if (headerName) headerName.textContent = patient.name;
+    if (headerAvatar) headerAvatar.textContent = initials(patient.name);
+
+    /* split into upcoming and past */
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    var upcoming = appointments
+      .filter(function (a) {
+        return (
+          parseDate(a.date) >= today &&
+          a.status !== "completed" &&
+          a.status !== "cancelled"
+        );
+      })
+      .sort(function (a, b) {
+        return parseDate(a.date) - parseDate(b.date);
+      });
+
+    var past = appointments
+      .filter(function (a) {
+        return upcoming.indexOf(a) === -1;
+      })
+      .sort(function (a, b) {
+        return parseDate(b.date) - parseDate(a.date);
+      });
+
+    renderList("upcomingList", upcoming, "No upcoming appointments yet.");
+    renderList("pastList", past, "No past appointments.");
+
+    /* payment due alert + quick action */
+    var unpaid = upcoming.filter(function (a) {
+      return a.paymentStatus === "unpaid";
+    })[0];
+
+    var alertBox = document.getElementById("paymentAlert");
+    var alertLink = document.getElementById("paymentAlertLink");
+    var quickPay = document.getElementById("quickPay");
+
+    if (unpaid && alertBox) {
+      alertBox.classList.remove("hidden");
+    }
+
+    function payHandler(event) {
+      event.preventDefault();
+      var target = unpaid || upcoming[0];
+      if (target) {
+        goToPayment(target.id);
+      } else {
+        window.location.href = "book-appointment.html";
+      }
+    }
+
+    if (alertLink) alertLink.addEventListener("click", payHandler);
+    if (quickPay) quickPay.addEventListener("click", payHandler);
+
+    /* view / pay buttons inside the lists */
+    document.querySelectorAll("[data-action]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var id = button.getAttribute("data-id");
+        if (button.getAttribute("data-action") === "pay") {
+          goToPayment(id);
+        } else {
+          goToDetails(id);
+        }
+      });
+    });
+  });
+})();

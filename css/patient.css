@@ -211,6 +211,40 @@
   color: var(--text-secondary);
 }
 
+/* ---------- DASHBOARD NOTIFICATIONS ---------- */
+
+.notification-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.notification-item:first-child {
+  padding-top: 0;
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.notification-item strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.notification-item p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0 0 6px;
+}
+
+.notification-date {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
 /* Appointment list */
 
 .appt-item {

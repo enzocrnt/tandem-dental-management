@@ -207,6 +207,105 @@
     container.innerHTML = appointments.map(appointmentRow).join("");
   }
 
+  function renderNotifications(appointments, patientName) {
+    var container = document.getElementById("notificationList");
+    if (!container) return;
+
+    var notifications = [];
+
+    appointments.forEach(function (appt) {
+      // Only show notifications for the current patient.
+      if (appt.patientName && appt.patientName !== patientName) return;
+
+      if (appt.status === "pending") {
+        notifications.push({
+          title: "Booking Pending",
+          message:
+            "Your appointment request for " +
+            appt.procedure +
+            " is waiting for clinic approval.",
+          date: appt.date,
+        });
+      }
+
+      if (appt.paymentStatus === "for-verification") {
+        notifications.push({
+          title: "Payment Under Verification",
+          message:
+            "Your payment proof for " + appt.procedure + " is being reviewed.",
+          date: appt.date,
+        });
+      }
+
+      if (appt.payment && appt.payment.rejectedReason) {
+        notifications.push({
+          title: "Payment Proof Rejected",
+          message:
+            "Your payment proof was rejected. Reason: " +
+            appt.payment.rejectedReason,
+          date: appt.payment.rejectedAt || appt.date,
+        });
+      }
+
+      if (appt.lastRequestDecision) {
+        var decision = appt.lastRequestDecision;
+        var requestName =
+          decision.type === "reschedule" ? "Reschedule" : "Cancellation";
+
+        notifications.push({
+          title:
+            requestName +
+            " Request " +
+            (decision.decision === "approved" ? "Approved" : "Declined"),
+          message:
+            decision.decision === "approved"
+              ? "Your " +
+                requestName.toLowerCase() +
+                " request has been approved."
+              : "Your " +
+                requestName.toLowerCase() +
+                " request was declined." +
+                (decision.reason ? " Reason: " + decision.reason : ""),
+          date: decision.at || appt.date,
+        });
+      }
+    });
+
+    if (!notifications.length) {
+      container.innerHTML =
+        '<div class="empty-state"><p>No new notifications.</p></div>';
+      return;
+    }
+
+    notifications.sort(function (a, b) {
+      return new Date(b.date) - new Date(a.date);
+    });
+
+    container.innerHTML = notifications
+      .map(function (item) {
+        return (
+          '<div class="notification-item">' +
+          "<strong>" +
+          escapeHtml(item.title) +
+          "</strong>" +
+          "<p>" +
+          escapeHtml(item.message) +
+          "</p>" +
+          '<span class="notification-date">' +
+          escapeHtml(
+            new Date(item.date).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            }),
+          ) +
+          "</span>" +
+          "</div>"
+        );
+      })
+      .join("");
+  }
+
   /* ---------- navigation actions ---------- */
 
   function goToDetails(id) {
@@ -268,7 +367,20 @@
       });
 
     renderList("upcomingList", upcoming, "No upcoming appointments yet.");
-    renderList("pastList", past, "No past appointments.");
+    renderList("pastList", past.slice(0, 3), "No past appointments.");
+
+    renderNotifications(appointments, patient.name);
+
+    var showMorePast = document.getElementById("showMorePast");
+
+    if (past.length > 3 && showMorePast) {
+      showMorePast.classList.remove("hidden");
+
+      showMorePast.addEventListener("click", function () {
+        renderList("pastList", past, "No past appointments.");
+        showMorePast.classList.add("hidden");
+      });
+    }
 
     /* payment due alert + quick action */
     var unpaid = upcoming.filter(function (a) {

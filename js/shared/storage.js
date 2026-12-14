@@ -878,3 +878,35 @@
 
     getDentalCharting: getDentalCharting,
     saveDentalCharting: saveDentalCharting,
+     deleteDentalCharting: deleteDentalCharting,
+
+    getDentalNotes: getDentalNotes,
+    saveDentalNote: saveDentalNote,
+    deleteDentalNote: deleteDentalNote,
+
+    getDentalRecords: getDentalRecords,
+    saveDentalRecord: saveDentalRecord,
+    deleteDentalRecord: deleteDentalRecord,
+
+    getTreatmentPlans: getTreatmentPlans,
+    saveTreatmentPlan: saveTreatmentPlan,
+    deleteTreatmentPlan: deleteTreatmentPlan,
+
+    getDocuments: getDocuments,
+    saveDocument: saveDocument,
+    deleteDocument: deleteDocument,
+
+    getPrescriptions: getPrescriptions,
+    savePrescription: savePrescription,
+    deletePrescription: deletePrescription,
+
+    getCertificates: getCertificates,
+    saveCertificate: saveCertificate,
+    deleteCertificate: deleteCertificate,
+
+    getPatientRequests: getPatientRequests,
+    getPatientRequest: getPatientRequest,
+    savePatientRequest: savePatientRequest,
+    deletePatientRequest: deletePatientRequest
+  };
+})();

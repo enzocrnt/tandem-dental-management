@@ -326,6 +326,25 @@
 
     form.addEventListener("submit", handleSubmit);
 
+    /* confirm modal */
+    var modal = document.getElementById("confirmModal");
+
+    document
+      .getElementById("confirmBack")
+      .addEventListener("click", closeConfirm);
+
+    document
+      .getElementById("confirmSubmit")
+      .addEventListener("click", createBooking);
+
+    modal.addEventListener("click", function (event) {
+      if (event.target === modal) closeConfirm();
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeConfirm();
+    });
+
     updateSummary();
   });
 })();

@@ -103,7 +103,7 @@
                   <div>
                     <h2 class="section-title">1. Select Procedure</h2>
                     <p class="section-description">
-                      What would you like to have done?
+                      Select one or more procedures.
                     </p>
                   </div>
                 </div>
@@ -113,9 +113,10 @@
                     <div class="option-grid">
                       <label class="option-card">
                         <input
-                          type="radio"
+                          type="checkbox"
                           name="procedure"
                           value="Dental Consultation"
+                          data-duration="30"
                         />
                         <div class="option-card-body">
                           <div class="icon-box icon-blue">☺</div>
@@ -130,9 +131,10 @@
 
                       <label class="option-card">
                         <input
-                          type="radio"
+                          type="checkbox"
                           name="procedure"
                           value="Dental Cleaning"
+                          data-duration="45"
                         />
                         <div class="option-card-body">
                           <div class="icon-box icon-green">✦</div>
@@ -147,9 +149,10 @@
 
                       <label class="option-card">
                         <input
-                          type="radio"
+                          type="checkbox"
                           name="procedure"
                           value="Dental Filling"
+                          data-duration="60"
                         />
                         <div class="option-card-body">
                           <div class="icon-box icon-orange">◆</div>
@@ -164,9 +167,10 @@
 
                       <label class="option-card">
                         <input
-                          type="radio"
+                          type="checkbox"
                           name="procedure"
                           value="Tooth Extraction"
+                          data-duration="60"
                         />
                         <div class="option-card-body">
                           <div class="icon-box icon-red">✚</div>
@@ -180,7 +184,9 @@
                       </label>
                     </div>
 
-                    <span class="form-error">Please select a procedure.</span>
+                    <span class="form-error"
+                      >Please select at least one procedure.</span
+                    >
                   </div>
                 </div>
               </section>
@@ -259,6 +265,11 @@
                   <div class="info-row">
                     <span class="label">Procedure</span>
                     <span class="value" id="sumProcedure">—</span>
+                  </div>
+
+                  <div class="info-row">
+                    <span class="label">Est. Duration</span>
+                    <span class="value" id="sumDuration">—</span>
                   </div>
 
                   <div class="info-row">

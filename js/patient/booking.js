@@ -90,17 +90,46 @@
   /* ---------- DOM refs ---------- */
 
   var form, dateInput, slotsBox, timeHint;
-  var sumProcedure, sumDate, sumTime;
+  var sumProcedure, sumDuration, sumDate, sumTime;
 
+  function getProcedureList() {
+    return Array.prototype.map.call(
+      document.querySelectorAll('input[name="procedure"]:checked'),
+      function (input) {
+        return input.value;
+      },
+    );
+  }
+
+  /* joined string keeps the dashboard and owner pages working */
   function getProcedure() {
-    var checked = document.querySelector('input[name="procedure"]:checked');
-    return checked ? checked.value : "";
+    return getProcedureList().join(", ");
+  }
+
+  function getTotalDuration() {
+    return Array.prototype.reduce.call(
+      document.querySelectorAll('input[name="procedure"]:checked'),
+      function (total, input) {
+        return total + Number(input.getAttribute("data-duration") || 0);
+      },
+      0,
+    );
+  }
+
+  function formatDuration(minutes) {
+    if (!minutes) return "—";
+
+    var hours = Math.floor(minutes / 60);
+    var mins = minutes % 60;
+
+    return (hours ? hours + " hr " : "") + (mins ? mins + " min" : "").trim();
   }
 
   /* ---------- summary ---------- */
 
   function updateSummary() {
     sumProcedure.textContent = getProcedure() || "—";
+    sumDuration.textContent = formatDuration(getTotalDuration());
     sumDate.textContent = dateInput.value
       ? formatLongDate(dateInput.value)
       : "—";
@@ -294,6 +323,8 @@
     var appointment = {
       id: nextAppointmentId(appointments),
       procedure: getProcedure(),
+      procedures: getProcedureList(),
+      duration: getTotalDuration(),
       date: dateInput.value,
       time: selectedTime,
       notes: notes,
@@ -318,6 +349,7 @@
     slotsBox = document.getElementById("timeSlots");
     timeHint = document.getElementById("timeHint");
     sumProcedure = document.getElementById("sumProcedure");
+    sumDuration = document.getElementById("sumDuration");
     sumDate = document.getElementById("sumDate");
     sumTime = document.getElementById("sumTime");
 

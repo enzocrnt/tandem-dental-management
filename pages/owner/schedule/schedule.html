@@ -50,8 +50,8 @@
             <section class="card">
                 <div class="card-header">
                     <div>
-                        <h2 class="section-title">Closed Dates</h2>
-                        <p class="section-description">Holidays or days off. Patients can't be booked on these dates by the clinic.</p>
+                        <h2 class="section-title">Closed Dates &amp; Hours</h2>
+                        <p class="section-description">Close a whole day or only certain hours. Patients and the front desk can't book closed times.</p>
                     </div>
                 </div>
 
@@ -64,11 +64,29 @@
                         </div>
 
                         <div class="form-group mt-12">
-                            <label class="form-label" for="blockReason">Reason</label>
-                            <input type="text" id="blockReason" class="form-control" placeholder="e.g. Holiday" maxlength="40">
+                            <span class="form-label">What to close</span>
+                            <label class="checkbox-row">
+                                <input type="radio" name="closeMode" value="day" checked>
+                                Whole day
+                            </label>
+                            <label class="checkbox-row">
+                                <input type="radio" name="closeMode" value="hours">
+                                Specific hours only
+                            </label>
                         </div>
 
-                        <button type="submit" class="btn btn-primary btn-block mt-20">Close This Date</button>
+                        <div class="form-group mt-12 hidden" id="blockTimesGroup">
+                            <span class="form-label required">Hours to close</span>
+                            <div id="blockTimes" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
+                            <span class="form-error">Select at least one hour.</span>
+                        </div>
+
+                        <div class="form-group mt-12">
+                            <label class="form-label" for="blockReason">Reason</label>
+                            <input type="text" id="blockReason" class="form-control" placeholder="e.g. Holiday, Meeting" maxlength="40">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block mt-20">Close Date / Hours</button>
                     </form>
                 </div>
 

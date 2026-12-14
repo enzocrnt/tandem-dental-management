@@ -1,6 +1,11 @@
 /* =====================================
    TanDEM - OWNER SCHEDULE
-   Weekly calendar (Mon - Sat) + closed dates (tandemBlockedDates).
+   Weekly calendar (Mon - Sat) + closed dates and
+   closed hours (tandemBlockedDates).
+
+   Entry: { date, reason, times? }
+   - no times  -> whole day closed
+   - times []  -> only those hours closed
 ===================================== */
 
 (function () {
@@ -47,10 +52,13 @@
     var html = '<div class="wg-head corner"></div>';
 
     days.forEach(function (iso, i) {
-      var closed = TD.blockedReason(iso);
+      var fullClosed = TD.blockedReason(iso);
+      var partClosed = TD.blockedTimes(iso).length;
+      var note = fullClosed ? " · Closed" : partClosed ? " · Some hours closed" : "";
+
       html +=
         '<div class="wg-head' + (iso === today ? " today" : "") + '">' + names[i] +
-        "<small>" + esc(shortDate(iso)) + (closed ? " · Closed" : "") + "</small></div>";
+        "<small>" + esc(shortDate(iso)) + note + "</small></div>";
     });
 
     var total = 0;
@@ -59,7 +67,7 @@
       html += '<div class="wg-time">' + time + "</div>";
 
       days.forEach(function (iso) {
-        var closed = Boolean(TD.blockedReason(iso));
+        var closed = TD.isTimeBlocked(iso, time);
         var items = list.filter(function (a) {
           return a.date === iso && a.time === time && a.status !== "cancelled";
         });
@@ -81,56 +89,113 @@
       total + (total === 1 ? " appointment" : " appointments") + " this week.";
   }
 
-  /* ---------- closed dates ---------- */
+  /* ---------- closed dates + hours list ---------- */
 
   function renderBlocked() {
     var blocked = TD.getBlocked().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
     var box = el("blockedList");
 
     if (!blocked.length) {
-      box.innerHTML = '<div class="empty-state"><p>No closed dates.</p></div>';
+      box.innerHTML = '<div class="empty-state"><p>No closed dates or hours.</p></div>';
       return;
     }
 
     box.innerHTML = blocked.map(function (b) {
+      var scope = TD.isFullDay(b) ? "Whole day" : b.times.join(", ");
+      var reason = b.reason ? esc(b.reason) + " · " : "";
+
       return (
         '<div class="blocked-item"><div><strong>' + esc(TD.formatLongDate(b.date)) + "</strong><br>" +
-        '<span class="text-muted">' + esc(b.reason || "Clinic closed") + "</span></div>" +
+        '<span class="text-muted">' + reason + esc(scope) + "</span></div>" +
         '<button type="button" class="btn btn-outline btn-sm" data-unblock="' + esc(b.date) + '">Reopen</button></div>'
       );
     }).join("");
+  }
+
+  /* ---------- close form ---------- */
+
+  function closeMode() {
+    var checked = document.querySelector('input[name="closeMode"]:checked');
+    return checked ? checked.value : "day";
+  }
+
+  function selectedTimes() {
+    var boxes = el("blockTimes").querySelectorAll("input[type=checkbox]:checked");
+    return Array.prototype.map.call(boxes, function (box) { return box.value; });
+  }
+
+  function renderTimeChoices() {
+    el("blockTimes").innerHTML = TD.TIME_SLOTS.map(function (time) {
+      return (
+        '<label class="checkbox-row"><input type="checkbox" value="' + esc(time) + '"> ' +
+        esc(time) + "</label>"
+      );
+    }).join("");
+  }
+
+  function updateMode() {
+    var hours = closeMode() === "hours";
+    el("blockTimesGroup").classList.toggle("hidden", !hours);
+    if (!hours) TD.setInvalid("blockTimesGroup", false);
   }
 
   function handleBlock(event) {
     event.preventDefault();
 
     var date = el("blockDate").value;
+    var mode = closeMode();
+    var times = mode === "hours" ? selectedTimes() : [];
+    var reason = el("blockReason").value.trim();
     var blocked = TD.getBlocked();
+    var existing = blocked.filter(function (b) { return b.date === date; })[0] || null;
     var message = "";
+    var timesMessage = "";
 
     if (!date) message = "Please choose a date.";
     else if (date < TD.todayIso()) message = "That date has already passed.";
     else if (TD.parseDate(date).getDay() === 0) message = "Sundays are already closed.";
-    else if (blocked.some(function (b) { return b.date === date; })) message = "That date is already closed.";
+    else if (existing && TD.isFullDay(existing)) message = "That date is already closed for the whole day.";
+
+    if (mode === "hours" && !times.length) timesMessage = "Select at least one hour.";
 
     TD.setInvalid("blockDateGroup", Boolean(message), message);
-    if (message) return;
+    TD.setInvalid("blockTimesGroup", Boolean(timesMessage), timesMessage);
+    if (message || timesMessage) return;
 
-    blocked.push({ date: date, reason: el("blockReason").value.trim() });
+    if (mode === "day") {
+      /* a whole-day closure replaces any partial closure on that date */
+      blocked = blocked.filter(function (b) { return b.date !== date; });
+      blocked.push({ date: date, reason: reason });
+    } else if (existing) {
+      /* merge new hours into the existing partial closure */
+      times.forEach(function (t) {
+        if (existing.times.indexOf(t) === -1) existing.times.push(t);
+      });
+      existing.times.sort(function (a, b) { return TD.timeToMinutes(a) - TD.timeToMinutes(b); });
+      if (reason) existing.reason = reason;
+    } else {
+      blocked.push({ date: date, reason: reason, times: times });
+    }
+
     TD.saveBlocked(blocked);
 
-    var existing = list.filter(function (a) {
-      return a.date === date && a.status !== "cancelled" && a.status !== "completed";
+    var affected = list.filter(function (a) {
+      return a.date === date &&
+        a.status !== "cancelled" && a.status !== "completed" &&
+        (mode === "day" || times.indexOf(a.time) !== -1);
     }).length;
 
     el("blockForm").reset();
+    updateMode();
     renderBlocked();
     renderWeek();
 
+    var what = mode === "day" ? "Date closed." : "Hours closed.";
+
     TD.toast(
-      existing
-        ? "Date closed. " + existing + " existing appointment" + (existing === 1 ? " needs" : "s need") + " rescheduling."
-        : "Date closed."
+      affected
+        ? what + " " + affected + " existing appointment" + (affected === 1 ? " needs" : "s need") + " rescheduling."
+        : what
     );
   }
 
@@ -140,6 +205,7 @@
     list = TD.getAppointments();
     weekStart = mondayOf(TD.todayIso());
 
+    renderTimeChoices();
     renderWeek();
     renderBlocked();
 
@@ -158,6 +224,10 @@
     el("thisWeek").addEventListener("click", function () {
       weekStart = mondayOf(TD.todayIso());
       renderWeek();
+    });
+
+    document.querySelectorAll('input[name="closeMode"]').forEach(function (radio) {
+      radio.addEventListener("change", updateMode);
     });
 
     el("blockForm").addEventListener("submit", handleBlock);

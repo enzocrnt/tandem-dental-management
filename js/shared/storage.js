@@ -10,7 +10,9 @@
    Owner-side keys:
    - tandemSelectedPatient      -> patient name (for Doms's patient pages)
    - tandemProcedures           -> [ { id, name, description, duration, price, active } ]
-   - tandemBlockedDates         -> [ { date, reason } ]
+   - tandemBlockedDates         -> [ { date, reason, times? } ]
+        times missing/empty = the whole day is closed
+        times = ["12:00 PM", ...] = only those hours are closed
 
    Appointment shape:
    { id, patientName, procedure, date "YYYY-MM-DD", time "09:00 AM",
@@ -304,9 +306,31 @@
     save(KEYS.blocked, list);
   }
 
+  /* ---------- closed dates + closed hours ---------- */
+
+  function blockedEntry(iso) {
+    return getBlocked().filter(function (b) { return b.date === iso; })[0] || null;
+  }
+
+  /* an entry with no times closes the whole day */
+  function isFullDay(entry) {
+    return Boolean(entry) && (!entry.times || !entry.times.length);
+  }
+
+  /* reason text when the WHOLE day is closed, otherwise "" */
   function blockedReason(iso) {
-    var hit = getBlocked().filter(function (b) { return b.date === iso; })[0];
-    return hit ? hit.reason || "Clinic closed" : "";
+    var hit = blockedEntry(iso);
+    return isFullDay(hit) ? hit.reason || "Clinic closed" : "";
+  }
+
+  /* list of closed time slots on a date (only for partly closed days) */
+  function blockedTimes(iso) {
+    var hit = blockedEntry(iso);
+    return hit && !isFullDay(hit) ? hit.times.slice() : [];
+  }
+
+  function isTimeBlocked(iso, time) {
+    return Boolean(blockedReason(iso)) || blockedTimes(iso).indexOf(time) !== -1;
   }
 
   function nextId(list) {
@@ -413,6 +437,7 @@
     select.disabled = false;
 
     var taken = takenTimes(list, iso, ignoreId);
+    var closed = blockedTimes(iso);
     var now = new Date();
     var nowMinutes = iso === todayIso() ? now.getHours() * 60 + now.getMinutes() : -1;
     var available = 0;
@@ -425,6 +450,9 @@
       if (taken.indexOf(time) !== -1) {
         option.disabled = true;
         option.textContent = time + " (booked)";
+      } else if (closed.indexOf(time) !== -1) {
+        option.disabled = true;
+        option.textContent = time + " (closed)";
       } else if (timeToMinutes(time) <= nowMinutes) {
         option.disabled = true;
         option.textContent = time + " (passed)";
@@ -818,6 +846,8 @@
     getAppointments: getAppointments, saveAppointments: saveAppointments,
     getProcedures: getProcedures, saveProcedures: saveProcedures,
     getBlocked: getBlocked, saveBlocked: saveBlocked, blockedReason: blockedReason,
+    blockedEntry: blockedEntry, blockedTimes: blockedTimes,
+    isTimeBlocked: isTimeBlocked, isFullDay: isFullDay,
     nextId: nextId, takenTimes: takenTimes, patientName: patientName,
     addHistory: addHistory, counts: counts, sortByDateTime: sortByDateTime,
     statusBadge: statusBadge, paymentBadge: paymentBadge,
@@ -848,37 +878,3 @@
 
     getDentalCharting: getDentalCharting,
     saveDentalCharting: saveDentalCharting,
-    deleteDentalCharting: deleteDentalCharting,
-
-    getDentalNotes: getDentalNotes,
-    saveDentalNote: saveDentalNote,
-    deleteDentalNote: deleteDentalNote,
-
-    getDentalRecords: getDentalRecords,
-    saveDentalRecord: saveDentalRecord,
-    deleteDentalRecord: deleteDentalRecord,
-
-    // Treatment plans and documents
-    getTreatmentPlans: getTreatmentPlans,
-    saveTreatmentPlan: saveTreatmentPlan,
-    deleteTreatmentPlan: deleteTreatmentPlan,
-
-    getDocuments: getDocuments,
-    saveDocument: saveDocument,
-    deleteDocument: deleteDocument,
-
-    getPrescriptions: getPrescriptions,
-    savePrescription: savePrescription,
-    deletePrescription: deletePrescription,
-
-    getCertificates: getCertificates,
-    saveCertificate: saveCertificate,
-    deleteCertificate: deleteCertificate,
-
-    // Patient requests
-    getPatientRequests: getPatientRequests,
-    getPatientRequest: getPatientRequest,
-    savePatientRequest: savePatientRequest,
-    deletePatientRequest: deletePatientRequest,
-  };
-})();

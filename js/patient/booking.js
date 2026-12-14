@@ -2,6 +2,12 @@
    TanDEM - BOOK APPOINTMENT (P6)
    Saves the new booking to localStorage and
    redirects to the confirmation page.
+
+   Rules:
+   - Only one active appointment at a time. An appointment is
+     "active" until it is completed, missed or cancelled.
+   - Closed dates and closed hours set by the owner
+     (tandemBlockedDates) can't be booked.
 ===================================== */
 
 (function () {
@@ -11,6 +17,7 @@
     patient: "tandemPatient",
     appointments: "tandemAppointments",
     selected: "tandemSelectedAppointment",
+    blocked: "tandemBlockedDates",
   };
 
   var CONSULTATION_FEE = 800;
@@ -85,6 +92,31 @@
         return part.charAt(0).toUpperCase();
       })
       .join("");
+  }
+
+  /* ---------- closed dates + hours (set by the owner) ---------- */
+
+  function blockedEntry(isoDate) {
+    return (
+      load(KEYS.blocked, []).filter(function (b) {
+        return b.date === isoDate;
+      })[0] || null
+    );
+  }
+
+  /* reason when the whole day is closed, otherwise "" */
+  function closedDayReason(isoDate) {
+    var entry = blockedEntry(isoDate);
+    if (entry && (!entry.times || !entry.times.length)) {
+      return entry.reason || "Clinic closed";
+    }
+    return "";
+  }
+
+  /* closed hours on a partly closed day */
+  function closedTimes(isoDate) {
+    var entry = blockedEntry(isoDate);
+    return entry && entry.times && entry.times.length ? entry.times : [];
   }
 
   /* ---------- DOM refs ---------- */
@@ -168,6 +200,17 @@
       return false;
     }
 
+    var closedReason = closedDayReason(dateInput.value);
+
+    if (closedReason) {
+      errorBox.textContent =
+        "The clinic is closed on that date (" +
+        closedReason +
+        "). Please pick another day.";
+      setInvalid("dateGroup", true);
+      return false;
+    }
+
     setInvalid("dateGroup", false);
     return true;
   }
@@ -200,6 +243,7 @@
     }
 
     var taken = takenTimes(dateInput.value);
+    var closed = closedTimes(dateInput.value);
     var availableCount = 0;
 
     TIME_SLOTS.forEach(function (time) {
@@ -212,6 +256,9 @@
       if (taken.indexOf(time) !== -1) {
         button.disabled = true;
         button.title = "Already booked";
+      } else if (closed.indexOf(time) !== -1) {
+        button.disabled = true;
+        button.title = "The clinic is closed at this hour";
       } else {
         availableCount++;
         button.addEventListener("click", function () {
@@ -237,21 +284,17 @@
     updateSummary();
   }
 
-  /* ---------- one active appointment rule ---------- */
+  /* ---------- one active appointment rule ----------
+     An appointment is active until it is completed, missed or
+     cancelled, even if its date has already passed. */
 
   function findActiveAppointment() {
     var patient = load(KEYS.patient, null);
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
 
     return load(KEYS.appointments, []).filter(function (a) {
       var isMine = !a.patientName || !patient || a.patientName === patient.name;
 
-      return (
-        isMine &&
-        (a.status === "pending" || a.status === "confirmed") &&
-        parseDate(a.date) >= today
-      );
+      return isMine && (a.status === "pending" || a.status === "confirmed");
     })[0];
   }
 
@@ -313,6 +356,15 @@
   }
 
   function createBooking() {
+    /* safety net: re-check the one-active-booking rule right before saving */
+    if (findActiveAppointment()) {
+      closeConfirm();
+      document
+        .getElementById("activeNotice")
+        .scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
     var button = document.getElementById("confirmSubmit");
     button.disabled = true;
     button.textContent = "Submitting…";

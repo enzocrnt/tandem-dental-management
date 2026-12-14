@@ -129,20 +129,21 @@
     box.innerHTML = html;
   }
 
+  // in events():
+  text: "Reschedule requested by patient",
+
+  // replace renderRequestNotice():
   function renderRequestNotice() {
     var notice = el("requestNotice");
 
-    if (!appt.request || appt.status === "cancelled") {
+    if (!appt.request || appt.request.type !== "reschedule" || appt.status === "cancelled") {
       notice.classList.add("hidden");
       return;
     }
 
-    var cancel = appt.request.type === "cancel";
-    var page = cancel ? "../requests/cancellation-decision.html" : "../requests/rescheduling-decision.html";
-
     el("requestNoticeText").innerHTML =
-      "The patient asked to " + (cancel ? "cancel" : "reschedule") + " this appointment. " +
-      '<a href="' + page + '" class="text-link">Review request →</a>';
+      "The patient asked to reschedule this appointment. " +
+      '<a href="../requests/rescheduling-decision.html" class="text-link">Review request →</a>';
 
     notice.classList.remove("hidden");
   }

@@ -111,15 +111,11 @@
     });
 
     active.forEach(function (a) {
-      if (!a.request) return;
-      var cancel = a.request.type === "cancel";
+      if (!a.request || a.request.type !== "reschedule") return;
       items.push({
-        id: a.id,
-        go: cancel ? "requests/cancellation-decision.html" : "requests/rescheduling-decision.html",
-        name: cancel ? "Cancellation Request" : "Rescheduling Request",
-        badge: "badge-warning", label: "Pending",
-        desc: esc(TD.patientName(a)) + (cancel ? " asked to cancel " : " asked to reschedule ") +
-          esc(a.procedure) + ".",
+        id: a.id, go: "requests/rescheduling-decision.html",
+        name: "Rescheduling Request", badge: "badge-warning", label: "Pending",
+        desc: esc(TD.patientName(a)) + " asked to reschedule " + esc(a.procedure) + ".",
         button: "Review Request",
       });
     });
@@ -176,11 +172,10 @@
       if (a.payment && a.payment.submittedAt && a.paymentStatus === "for-verification") {
         events.push({ at: a.payment.submittedAt, icon: "₱", html: "<strong>Payment proof submitted</strong> for appointment " + esc(a.id) + "." });
       }
-      if (a.request && a.request.requestedAt) {
+      if (a.request && a.request.type === "reschedule" && a.request.requestedAt) {
         events.push({
           at: a.request.requestedAt, icon: "↻",
-          html: "<strong>" + (a.request.type === "cancel" ? "Cancellation" : "Rescheduling") +
-            " request</strong> submitted by " + name + ".",
+          html: "<strong>Rescheduling request</strong> submitted by " + name + ".",
         });
       }
     });

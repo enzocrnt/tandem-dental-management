@@ -46,7 +46,7 @@
   patientRequests: "tandemPatientRequests"
 };
 
-  var CONSULTATION_FEE = 500;
+  var CONSULTATION_FEE = 800;
 
   var TIME_SLOTS = [
     "09:00 AM",
@@ -251,7 +251,7 @@
           request: { type: "reschedule", requestedAt: ago(60), reason: "I have a work conflict on that day." } }),
       appt("TD-2026-106", "David Miller", "Dental Consultation", workday(5), "01:00 PM", "confirmed", "paid",
         { createdAt: ago(3100), payment: paidPayment("Maya", "7788123106", "receipt-106.png", 2900),
-          request: { type: "cancel", requestedAt: ago(180), reason: "The tooth pain is gone, so I no longer need the check-up." } }),
+          request: { type: "reschedule", requestedAt: ago(180), reason: "I have a conflict that afternoon." } }),
 
       appt("TD-2026-090", "Liza Mercado", "Dental Filling", workday(-3), "03:00 PM", "completed", "paid",
         { payment: paidPayment("GCash", "5012345090", "receipt-090.png", 6000) }),
@@ -261,7 +261,7 @@
 
   function seedProcedures() {
     return [
-      { id: "proc_1", name: "Dental Consultation", description: "Check-up and treatment advice.", duration: 30, price: 500, active: true },
+      { id: "proc_1", name: "Dental Consultation", description: "Check-up and treatment advice.", duration: 30, price: 800, active: true },
       { id: "proc_2", name: "Dental Cleaning", description: "Plaque and tartar removal.", duration: 45, price: 1200, active: true },
       { id: "proc_3", name: "Dental Filling", description: "Repair cavities and damage.", duration: 60, price: 1800, active: true },
       { id: "proc_4", name: "Tooth Extraction", description: "Safe removal of a tooth.", duration: 60, price: 2500, active: true },
@@ -337,16 +337,12 @@
 
   function counts(list) {
     var today = todayIso();
-    var c = { pendingBookings: 0, pendingRequests: 0, today: 0, toVerify: 0, reschedule: 0, cancel: 0 };
+    var c = { pendingBookings: 0, pendingRequests: 0, today: 0, toVerify: 0 };
 
     list.forEach(function (a) {
       var active = a.status !== "cancelled";
       if (a.status === "pending") c.pendingBookings++;
-      if (a.request && active) {
-        c.pendingRequests++;
-        if (a.request.type === "cancel") c.cancel++;
-        else c.reschedule++;
-      }
+      if (a.request && a.request.type === "reschedule" && active) c.pendingRequests++;
       if (a.date === today && active) c.today++;
       if (a.paymentStatus === "for-verification" && active) c.toVerify++;
     });

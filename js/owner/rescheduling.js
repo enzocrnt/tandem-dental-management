@@ -163,7 +163,6 @@
     list = TD.getAppointments();
 
     if (el("requestsTable")) {
-      renderTabCounts();
       renderList();
     }
 

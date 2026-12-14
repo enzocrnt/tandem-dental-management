@@ -13,7 +13,7 @@
     selected: "tandemSelectedAppointment",
   };
 
-  var CONSULTATION_FEE = 500;
+  var CONSULTATION_FEE = 800;
 
   var TIME_SLOTS = [
     "09:00 AM",

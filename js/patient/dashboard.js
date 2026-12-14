@@ -31,7 +31,7 @@
       time: "09:00 AM",
       status: "confirmed",
       paymentStatus: "paid",
-      fee: 500,
+      fee: 800,
     },
     {
       id: "TD-2026-102",
@@ -40,7 +40,7 @@
       time: "02:00 PM",
       status: "pending",
       paymentStatus: "unpaid",
-      fee: 500,
+      fee: 800,
     },
     {
       id: "TD-2026-088",
@@ -49,7 +49,7 @@
       time: "10:30 AM",
       status: "completed",
       paymentStatus: "paid",
-      fee: 500,
+      fee: 800,
     },
   ];
 

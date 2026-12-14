@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Profile | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="patients" data-owner-base="../">
+
+<div class="page-container">
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <a href="patients.html" class="back-link">← Back to Patient Directory</a>
+
+        <section class="details-header">
+            <div>
+                <h1 id="patientName">Patient Profile</h1>
+                <p class="section-description" id="patientId">Patient information</p>
+            </div>
+
+            <div class="heading-actions">
+                <button type="button" class="btn btn-primary" id="editPatientBtn">
+                    Edit Patient
+                </button>
+            </div>
+        </section>
+
+        <section class="profile-layout">
+
+            <div class="stack">
+
+                <section class="card">
+                    <div class="profile-summary">
+                        <div class="profile-avatar-lg" id="patientAvatar">P</div>
+                        <h2 id="summaryName">Patient Name</h2>
+                        <p id="summaryEmail">Email address</p>
+                        <div class="badge-row" style="justify-content:center;margin-top:12px">
+                            <span class="badge badge-success" id="patientStatus">Registered</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="section-title">Patient Information</h2>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="info-row">
+                            <span class="label">Full Name</span>
+                            <span class="value" id="infoName">—</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span class="label">Email</span>
+                            <span class="value" id="infoEmail">—</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span class="label">Phone</span>
+                            <span class="value" id="infoPhone">—</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span class="label">Date of Birth</span>
+                            <span class="value" id="infoBirthdate">—</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span class="label">Address</span>
+                            <span class="value" id="infoAddress">—</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span class="label">Date Registered</span>
+                            <span class="value" id="infoRegistered">—</span>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <div class="stack">
+
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="section-title">Clinical Records</h2>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="stack" style="gap:12px">
+
+                            <a href="medical-history.html" class="btn btn-outline btn-block">
+                                Medical History →
+                            </a>
+
+                            <a href="dental-charting.html" class="btn btn-outline btn-block">
+                                Dental Charting →
+                            </a>
+
+                            <a href="dental-notes.html" class="btn btn-outline btn-block">
+                                Dental Notes →
+                            </a>
+
+                            <a href="dental-records.html" class="btn btn-outline btn-block">
+                                Dental Records →
+                            </a>
+
+                            <a href="treatment-plans.html" class="btn btn-outline btn-block">
+                                Treatment Plans →
+                            </a>
+
+                            <a href="../documents/prescriptions.html" class="btn btn-outline btn-block">
+                                Prescriptions →
+                            </a>
+
+                            <a href="../documents/certificates.html" class="btn btn-outline btn-block">
+                                Certificates →
+                            </a>
+
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="section-title">Appointment History</h2>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>DATE</th>
+                                    <th>PROCEDURE</th>
+                                    <th>STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientAppointments">
+                                <tr>
+                                    <td colspan="4">
+                                        <div class="empty-state">
+                                            Appointment history will appear here.
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- EDIT PATIENT MODAL -->
+<div class="modal-overlay" id="editPatientModal">
+    <div class="modal wide">
+        <h3>Edit Patient Information</h3>
+        <p>Update the patient's contact and personal information.</p>
+
+        <form id="editPatientForm">
+            <div class="form-grid mt-20">
+
+                <div class="form-group full">
+                    <label class="form-label required" for="editName">Full Name</label>
+                    <input type="text" id="editName" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="editEmail">Email</label>
+                    <input type="email" id="editEmail" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="editPhone">Phone</label>
+                    <input type="tel" id="editPhone" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="editBirthdate">Date of Birth</label>
+                    <input type="date" id="editBirthdate" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="editAddress">Address</label>
+                    <input type="text" id="editAddress" class="form-control">
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" id="cancelEditPatient">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/patient-profile.js"></script>
+
+</body>
+</html>

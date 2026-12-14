@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treatment Plans | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="patients" data-owner-base="../">
+
+<div class="page-container">
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <a href="patient-profile.html" class="back-link">← Back to Patient Profile</a>
+
+        <section class="dashboard-heading">
+            <div>
+                <h1>Treatment Plans</h1>
+                <p id="plansPatientName">Create and manage documented treatment plans.</p>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="newPlanBtn">
+                + New Treatment Plan
+            </button>
+        </section>
+
+        <section class="stats-grid">
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Total Plans</div>
+                    <div class="stat-value" id="totalPlans">0</div>
+                    <div class="stat-caption">All documented plans</div>
+                </div>
+                <div class="icon-box icon-green">▤</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Proposed</div>
+                    <div class="stat-value" id="proposedPlans">0</div>
+                    <div class="stat-caption">Awaiting patient decision</div>
+                </div>
+                <div class="icon-box icon-orange">◷</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">In Progress</div>
+                    <div class="stat-value" id="activePlans">0</div>
+                    <div class="stat-caption">Ongoing treatment</div>
+                </div>
+                <div class="icon-box icon-blue">↻</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Completed</div>
+                    <div class="stat-value" id="completedPlans">0</div>
+                    <div class="stat-caption">Completed plans</div>
+                </div>
+                <div class="icon-box icon-green">✓</div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="section-title">Treatment Plan History</h2>
+                    <p class="section-description">Review the patient's proposed and documented treatment plans.</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <input
+                    type="search"
+                    id="planSearch"
+                    class="form-control"
+                    placeholder="Search treatment plans..."
+                >
+
+                <select id="planStatusFilter" class="form-control" style="max-width:190px">
+                    <option value="all">All Statuses</option>
+                    <option value="proposed">Proposed</option>
+                    <option value="approved">Approved</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                    <option value="declined">Declined</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>PLAN</th>
+                            <th>DATE CREATED</th>
+                            <th>PROCEDURES</th>
+                            <th>ESTIMATED COST</th>
+                            <th>STATUS</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="treatmentPlansTable">
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    No treatment plans have been created.
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<div class="modal-overlay" id="planModal">
+    <div class="modal wide">
+        <h3 id="planModalTitle">Create Treatment Plan</h3>
+        <p>Document the clinician's proposed treatment and estimated costs.</p>
+
+        <form id="treatmentPlanForm">
+
+            <div class="form-grid mt-20">
+
+                <div class="form-group full">
+                    <label class="form-label required" for="planTitle">Plan Title</label>
+                    <input type="text" id="planTitle" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required" for="planDate">Date Created</label>
+                    <input type="date" id="planDate" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="planStatus">Status</label>
+                    <select id="planStatus" class="form-control">
+                        <option value="proposed">Proposed</option>
+                        <option value="approved">Approved</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="declined">Declined</option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label required" for="planProcedures">Proposed Procedures</label>
+                    <textarea id="planProcedures" class="form-control"
+                        placeholder="List the proposed procedures and relevant details..."
+                        required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="planCost">Estimated Total Cost (₱)</label>
+                    <input type="number" id="planCost" class="form-control" min="0" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="planReviewDate">Next Review Date</label>
+                    <input type="date" id="planReviewDate" class="form-control">
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label" for="planNotes">Clinical Notes</label>
+                    <textarea id="planNotes" class="form-control"
+                        placeholder="Additional clinician notes..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" id="cancelPlan">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    Save Treatment Plan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/treatment-plans.js"></script>
+
+</body>
+</html>

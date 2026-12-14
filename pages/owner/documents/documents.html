@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documents | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="documents" data-owner-base="../">
+
+<div class="page-container">
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <section class="dashboard-heading">
+            <div>
+                <h1>Document Center</h1>
+                <p>Manage patient documents, prescriptions and clinic-issued certificates.</p>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Total Documents</div>
+                    <div class="stat-value" id="totalDocuments">0</div>
+                    <div class="stat-caption">Saved document records</div>
+                </div>
+                <div class="icon-box icon-green">▤</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Prescriptions</div>
+                    <div class="stat-value" id="totalPrescriptions">0</div>
+                    <div class="stat-caption">Prescription records</div>
+                </div>
+                <div class="icon-box icon-blue">＋</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Certificates</div>
+                    <div class="stat-value" id="totalCertificates">0</div>
+                    <div class="stat-caption">Issued certificates</div>
+                </div>
+                <div class="icon-box icon-orange">▧</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Recent Documents</div>
+                    <div class="stat-value" id="recentDocuments">0</div>
+                    <div class="stat-caption">Added this month</div>
+                </div>
+                <div class="icon-box icon-red">◷</div>
+            </div>
+
+        </section>
+
+        <section class="grid-cards" style="margin-bottom:22px">
+
+            <a href="prescriptions.html" class="card quick-action">
+                <div class="icon-box icon-blue">＋</div>
+                <div>
+                    <strong>Prescriptions</strong>
+                    <span>Create and review prescription records</span>
+                </div>
+            </a>
+
+            <a href="certificates.html" class="card quick-action">
+                <div class="icon-box icon-green">▧</div>
+                <div>
+                    <strong>Certificates</strong>
+                    <span>Prepare and manage clinic certificates</span>
+                </div>
+            </a>
+
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="section-title">Document Activity</h2>
+                    <p class="section-description">Recent documents created or recorded in the clinic.</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <input
+                    type="search"
+                    id="documentSearch"
+                    class="form-control"
+                    placeholder="Search patient or document..."
+                >
+
+                <select id="documentTypeFilter" class="form-control" style="max-width:190px">
+                    <option value="all">All Document Types</option>
+                    <option value="prescription">Prescription</option>
+                    <option value="certificate">Certificate</option>
+                    <option value="other">Other Document</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DOCUMENT</th>
+                            <th>PATIENT</th>
+                            <th>TYPE</th>
+                            <th>DATE CREATED</th>
+                            <th>STATUS</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="documentsTable">
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    No documents have been recorded yet.
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/documents.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dental Notes | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="patients" data-owner-base="../">
+
+<div class="page-container">
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <a href="patient-profile.html" class="back-link">← Back to Patient Profile</a>
+
+        <section class="dashboard-heading">
+            <div>
+                <h1>Dental Notes</h1>
+                <p id="notesPatientName">Document clinical observations and visit notes.</p>
+            </div>
+        </section>
+
+        <section class="card">
+
+            <div class="card-header">
+                <div>
+                    <h2 class="section-title">New Clinical Note</h2>
+                    <p class="section-description">Record observations from the patient's visit.</p>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <form id="dentalNotesForm" novalidate>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label class="form-label required" for="noteDate">Date</label>
+                            <input type="date" id="noteDate" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label required" for="noteType">Note Type</label>
+                            <select id="noteType" class="form-control" required>
+                                <option value="">Select note type</option>
+                                <option value="consultation">Consultation</option>
+                                <option value="examination">Examination</option>
+                                <option value="procedure">Procedure</option>
+                                <option value="follow-up">Follow-up</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full">
+                            <label class="form-label required" for="clinicalFindings">Clinical Findings</label>
+                            <textarea
+                                id="clinicalFindings"
+                                class="form-control"
+                                placeholder="Document the findings observed during the visit..."
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group full">
+                            <label class="form-label" for="treatmentProvided">Treatment or Procedure Performed</label>
+                            <textarea
+                                id="treatmentProvided"
+                                class="form-control"
+                                placeholder="Record treatment provided, if any..."
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group full">
+                            <label class="form-label" for="clinicalPlan">Plan and Recommendations</label>
+                            <textarea
+                                id="clinicalPlan"
+                                class="form-control"
+                                placeholder="Record the clinician's documented plan..."
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="followUpDate">Follow-up Date</label>
+                            <input type="date" id="followUpDate" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="recordedBy">Recorded By</label>
+                            <input
+                                type="text"
+                                id="recordedBy"
+                                class="form-control"
+                                placeholder="Clinician name"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="reset" class="btn btn-outline">
+                            Clear Form
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            Save Clinical Note
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </section>
+
+        <section class="card" style="margin-top:20px">
+            <div class="card-header">
+                <div>
+                    <h2 class="section-title">Previous Notes</h2>
+                    <p class="section-description">Saved clinical notes for this patient.</p>
+                </div>
+
+                <select id="notesFilter" class="form-control" style="max-width:180px">
+                    <option value="all">All Note Types</option>
+                    <option value="consultation">Consultation</option>
+                    <option value="examination">Examination</option>
+                    <option value="procedure">Procedure</option>
+                    <option value="follow-up">Follow-up</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="card-body">
+                <div id="dentalNotesList">
+                    <div class="empty-state">
+                        <p>No clinical notes have been recorded yet.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/dental-notes.js"></script>
+
+</body>
+</html>

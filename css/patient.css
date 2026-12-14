@@ -872,6 +872,41 @@ textarea.form-control {
   font-size: 13px;
 }
 
+/* Confirm booking modal */
+
+.confirm-modal {
+  max-width: 460px;
+}
+
+.confirm-details {
+  margin-top: 16px;
+  padding: 4px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fbfdfc;
+}
+
+.confirm-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.confirm-notes li {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.confirm-notes li::before {
+  content: "ⓘ";
+  flex-shrink: 0;
+  color: var(--info);
+}
+
 .toast {
   position: fixed;
   right: 24px;

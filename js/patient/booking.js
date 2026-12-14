@@ -232,12 +232,36 @@
       return;
     }
 
+    openConfirm();
+  }
+
+  /* ---------- confirm popup ---------- */
+
+  function openConfirm() {
+    document.getElementById("cmProcedure").textContent = getProcedure();
+    document.getElementById("cmDate").textContent = formatLongDate(
+      dateInput.value,
+    );
+    document.getElementById("cmTime").textContent = selectedTime;
+
+    document.getElementById("confirmModal").classList.add("show");
+  }
+
+  function closeConfirm() {
+    document.getElementById("confirmModal").classList.remove("show");
+  }
+
+  function createBooking() {
+    var button = document.getElementById("confirmSubmit");
+    button.disabled = true;
+    button.textContent = "Submitting…";
+
     var appointments = load(KEYS.appointments, []);
     var notes = document.getElementById("notes").value.trim();
 
     var appointment = {
       id: nextAppointmentId(appointments),
-      procedure: procedure,
+      procedure: getProcedure(),
       date: dateInput.value,
       time: selectedTime,
       notes: notes,

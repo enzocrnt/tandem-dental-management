@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,7 +26,9 @@
                 <p>Review bookings, track payments and manage visits.</p>
             </div>
 
-            <button type="button" class="btn btn-primary" id="newBtn">+ New Appointment</button>
+            <button type="button" class="btn btn-primary" id="newBtn">
+                + New Appointment
+            </button>
         </section>
 
         <section class="card">
@@ -33,13 +36,32 @@
             <div class="tabs" id="tabs"></div>
 
             <div class="toolbar">
-                <input type="search" id="searchInput" class="form-control"
-                       placeholder="Search patient, ID or procedure" autocomplete="off">
+                <input
+                    type="search"
+                    id="searchInput"
+                    class="form-control"
+                    placeholder="Search patient, ID or procedure"
+                    autocomplete="off"
+                >
 
                 <div class="toolbar-group">
-                    <label class="text-muted" for="dateFilter" style="font-size:12px">Date</label>
-                    <input type="date" id="dateFilter" class="form-control">
-                    <button type="button" class="btn btn-outline btn-sm" id="clearFilters">Clear</button>
+                    <label for="dateFilter" style="font-size:12px">
+                        Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="dateFilter"
+                        class="form-control"
+                    >
+
+                    <button
+                        type="button"
+                        class="btn btn-outline btn-sm"
+                        id="clearFilters"
+                    >
+                        Clear
+                    </button>
                 </div>
             </div>
 
@@ -56,6 +78,7 @@
                             <th>ACTION</th>
                         </tr>
                     </thead>
+
                     <tbody id="apptTable"></tbody>
                 </table>
             </div>
@@ -66,52 +89,118 @@
 
 </div>
 
-<!-- NEW APPOINTMENT (walk-in / phone-in) -->
+<!-- NEW APPOINTMENT MODAL -->
+
 <div class="modal-overlay" id="walkinModal">
+
     <div class="modal wide">
+
         <h3>New Appointment</h3>
-        <p>Book a walk-in or phone-in patient. It is confirmed right away and marked paid at the clinic.</p>
+
+        <p>
+            Book a walk-in or phone-in patient.
+            It is confirmed right away and marked paid at the clinic.
+        </p>
 
         <form id="walkinForm" novalidate>
+
             <div class="form-grid mt-20">
 
                 <div class="form-group full" id="gNameGroup">
-                    <label class="form-label required" for="gName">Patient Name</label>
-                    <input type="text" id="gName" class="form-control" placeholder="e.g. Juan Dela Cruz" autocomplete="off">
-                    <span class="form-error">Please enter the patient's full name.</span>
+                    <label class="form-label required" for="gName">
+                        Patient Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="gName"
+                        class="form-control"
+                        placeholder="e.g. Juan Dela Cruz"
+                        autocomplete="off"
+                    >
+
+                    <span class="form-error">
+                        Please enter the patient's full name.
+                    </span>
                 </div>
 
                 <div class="form-group full" id="gProcedureGroup">
-                    <label class="form-label required" for="gProcedure">Procedure</label>
+                    <label class="form-label required" for="gProcedure">
+                        Procedure
+                    </label>
+
                     <select id="gProcedure" class="form-control"></select>
-                    <span class="form-error">Please choose a procedure.</span>
+
+                    <span class="form-error">
+                        Please choose a procedure.
+                    </span>
                 </div>
 
                 <div class="form-group" id="gDateGroup">
-                    <label class="form-label required" for="gDate">Date</label>
-                    <input type="date" id="gDate" class="form-control">
-                    <span class="form-error">Please choose a date.</span>
+                    <label class="form-label required" for="gDate">
+                        Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="gDate"
+                        class="form-control"
+                    >
+
+                    <span class="form-error">
+                        Please choose a date.
+                    </span>
                 </div>
 
                 <div class="form-group" id="gTimeGroup">
-                    <label class="form-label required" for="gTime">Time</label>
+                    <label class="form-label required" for="gTime">
+                        Time
+                    </label>
+
                     <select id="gTime" class="form-control" disabled></select>
-                    <span class="form-error">Please choose a time.</span>
+
+                    <span class="form-error">
+                        Please choose a time.
+                    </span>
                 </div>
 
                 <div class="form-group full">
-                    <label class="form-label" for="gNotes">Notes</label>
-                    <textarea id="gNotes" class="form-control" placeholder="Optional"></textarea>
+                    <label class="form-label" for="gNotes">
+                        Notes
+                    </label>
+
+                    <textarea
+                        id="gNotes"
+                        class="form-control"
+                        placeholder="Optional"
+                    ></textarea>
                 </div>
 
             </div>
 
             <div class="form-actions">
-                <button type="button" class="btn btn-outline" id="walkinCancel">Cancel</button>
-                <button type="submit" class="btn btn-primary">Book Appointment</button>
+
+                <button
+                    type="button"
+                    class="btn btn-outline"
+                    id="walkinCancel"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    Book Appointment
+                </button>
+
             </div>
+
         </form>
+
     </div>
+
 </div>
 
 <script src="../../../js/shared/storage.js"></script>

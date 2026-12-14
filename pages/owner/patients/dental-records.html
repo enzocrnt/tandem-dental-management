@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dental Records | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="patients" data-owner-base="../">
+
+<div class="page-container">
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <a href="patient-profile.html" class="back-link">← Back to Patient Profile</a>
+
+        <section class="dashboard-heading">
+            <div>
+                <h1>Dental Records</h1>
+                <p id="recordsPatientName">Manage clinical documents and supporting patient records.</p>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="addRecordBtn">
+                + Add Record
+            </button>
+        </section>
+
+        <section class="stats-grid">
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Total Records</div>
+                    <div class="stat-value" id="totalRecords">0</div>
+                    <div class="stat-caption">Saved patient records</div>
+                </div>
+                <div class="icon-box icon-green">▤</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Documents</div>
+                    <div class="stat-value" id="documentRecords">0</div>
+                    <div class="stat-caption">Uploaded documents</div>
+                </div>
+                <div class="icon-box icon-blue">▧</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Imaging</div>
+                    <div class="stat-value" id="imagingRecords">0</div>
+                    <div class="stat-caption">X-rays and images</div>
+                </div>
+                <div class="icon-box icon-orange">▣</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Other Records</div>
+                    <div class="stat-value" id="otherRecords">0</div>
+                    <div class="stat-caption">Additional attachments</div>
+                </div>
+                <div class="icon-box icon-red">▦</div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="section-title">Patient Record Library</h2>
+                    <p class="section-description">Files and supporting documents associated with this patient.</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <input
+                    type="search"
+                    id="recordSearch"
+                    class="form-control"
+                    placeholder="Search records..."
+                >
+
+                <select id="recordTypeFilter" class="form-control" style="max-width:190px">
+                    <option value="all">All Record Types</option>
+                    <option value="document">Documents</option>
+                    <option value="imaging">Imaging</option>
+                    <option value="laboratory">Laboratory Results</option>
+                    <option value="referral">Referrals</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>RECORD</th>
+                            <th>TYPE</th>
+                            <th>DATE</th>
+                            <th>DESCRIPTION</th>
+                            <th>ADDED BY</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTable">
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    No records have been added yet.
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<div class="modal-overlay" id="recordModal">
+    <div class="modal wide">
+        <h3>Add Patient Record</h3>
+        <p>Attach a document or record supporting the patient's clinical history.</p>
+
+        <form id="recordForm">
+            <div class="form-grid mt-20">
+
+                <div class="form-group full">
+                    <label class="form-label required" for="recordTitle">Record Title</label>
+                    <input type="text" id="recordTitle" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required" for="recordType">Record Type</label>
+                    <select id="recordType" class="form-control" required>
+                        <option value="">Select type</option>
+                        <option value="document">Document</option>
+                        <option value="imaging">Imaging / X-ray</option>
+                        <option value="laboratory">Laboratory Result</option>
+                        <option value="referral">Referral</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required" for="recordDate">Record Date</label>
+                    <input type="date" id="recordDate" class="form-control" required>
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label" for="recordDescription">Description</label>
+                    <textarea id="recordDescription" class="form-control"
+                        placeholder="Describe this record..."></textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label" for="recordFile">Attachment</label>
+                    <input type="file" id="recordFile" class="form-control"
+                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    <span class="form-hint">Supported: PDF, JPG, PNG, DOC and DOCX.</span>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" id="cancelRecord">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    Save Record
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/dental-records.js"></script>
+
+</body>
+</html>

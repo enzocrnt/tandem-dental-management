@@ -26,13 +26,25 @@
   "use strict";
 
   var KEYS = {
-    patient: "tandemPatient",
-    appointments: "tandemAppointments",
-    selected: "tandemSelectedAppointment",
-    selectedPatient: "tandemSelectedPatient",
-    procedures: "tandemProcedures",
-    blocked: "tandemBlockedDates",
-  };
+  patient: "tandemPatient",
+  appointments: "tandemAppointments",
+  selected: "tandemSelectedAppointment",
+  selectedPatient: "tandemSelectedPatient",
+  selectedPatientId: "tandemSelectedPatientId",
+  procedures: "tandemProcedures",
+  blocked: "tandemBlockedDates",
+
+  patients: "tandemPatients",
+  medicalHistory: "tandemMedicalHistory",
+  dentalCharting: "tandemDentalCharting",
+  dentalNotes: "tandemDentalNotes",
+  dentalRecords: "tandemDentalRecords",
+  treatmentPlans: "tandemTreatmentPlans",
+  documents: "tandemDocuments",
+  prescriptions: "tandemPrescriptions",
+  certificates: "tandemCertificates",
+  patientRequests: "tandemPatientRequests"
+};
 
   var CONSULTATION_FEE = 500;
 
@@ -430,6 +442,372 @@
     return available;
   }
 
+
+  /* =====================================
+     PATIENT + CLINICAL DATA STORAGE
+     Shared localStorage helpers for Owner pages.
+  ===================================== */
+
+  function makeRecordId(prefix) {
+    return prefix + "_" +
+      Date.now().toString(36) + "_" +
+      Math.random().toString(36).slice(2, 8);
+  }
+
+  function getCollection(key) {
+    var value = load(key, []);
+    return Array.isArray(value) ? value : [];
+  }
+
+  function saveCollection(key, records) {
+    if (!Array.isArray(records)) {
+      throw new TypeError("Collection data must be an array.");
+    }
+
+    save(key, records);
+    return records;
+  }
+
+  function getRecord(key, id) {
+    return getCollection(key).find(function (record) {
+      return record.id === id;
+    }) || null;
+  }
+
+  function createRecord(key, prefix, data) {
+    var records = getCollection(key);
+    var now = new Date().toISOString();
+
+    var record = Object.assign({}, data, {
+      id: data.id || makeRecordId(prefix),
+      createdAt: data.createdAt || now,
+      updatedAt: now
+    });
+
+    records.push(record);
+    saveCollection(key, records);
+
+    return record;
+  }
+
+  function updateRecord(key, id, changes) {
+    var records = getCollection(key);
+    var index = records.findIndex(function (record) {
+      return record.id === id;
+    });
+
+    if (index === -1) return null;
+
+    var updated = Object.assign({}, records[index], changes, {
+      id: records[index].id,
+      createdAt: records[index].createdAt,
+      updatedAt: new Date().toISOString()
+    });
+
+    records[index] = updated;
+    saveCollection(key, records);
+
+    return updated;
+  }
+
+  function deleteRecord(key, id) {
+    var records = getCollection(key);
+    var remaining = records.filter(function (record) {
+      return record.id !== id;
+    });
+
+    if (remaining.length === records.length) return false;
+
+    saveCollection(key, remaining);
+    return true;
+  }
+
+  /* ---------- PATIENTS ---------- */
+
+  function getPatients() {
+    return getCollection(KEYS.patients);
+  }
+
+  function getPatient(id) {
+    return getRecord(KEYS.patients, id);
+  }
+
+  function savePatient(data) {
+    if (!data || typeof data !== "object") {
+      throw new TypeError("Patient data is required.");
+    }
+
+    if (!String(data.name || "").trim()) {
+      throw new Error("Patient name is required.");
+    }
+
+    if (data.id) {
+      return updateRecord(KEYS.patients, data.id, data);
+    }
+
+    return createRecord(KEYS.patients, "PAT", data);
+  }
+
+  function deletePatient(id) {
+    return deleteRecord(KEYS.patients, id);
+  }
+
+  function setSelectedPatient(id) {
+    save(KEYS.selectedPatientId, id || null);
+
+    var patient = id ? getPatient(id) : null;
+
+    // Preserve compatibility with older pages that store the patient name.
+    save(KEYS.selectedPatient, patient ? patient.name : null);
+
+    return patient;
+  }
+
+  function getSelectedPatient() {
+    var id = load(KEYS.selectedPatientId, null);
+
+    if (id) {
+      var patient = getPatient(id);
+      if (patient) return patient;
+    }
+
+    // Backward compatibility with the older name-based selection.
+    var oldName = load(KEYS.selectedPatient, null);
+    if (!oldName) return null;
+
+    return getPatients().find(function (patient) {
+      return patient.name === oldName;
+    }) || null;
+  }
+
+  /* ---------- MEDICAL HISTORY ---------- */
+
+  function getMedicalHistory(patientId) {
+    return getCollection(KEYS.medicalHistory).filter(function (item) {
+      return item.patientId === patientId;
+    });
+  }
+
+  function saveMedicalHistory(data) {
+    if (!data || !data.patientId) {
+      throw new Error("A patient must be selected.");
+    }
+
+    return data.id
+      ? updateRecord(KEYS.medicalHistory, data.id, data)
+      : createRecord(KEYS.medicalHistory, "MED", data);
+  }
+
+  function deleteMedicalHistory(id) {
+    return deleteRecord(KEYS.medicalHistory, id);
+  }
+
+  /* ---------- DENTAL CHARTING ---------- */
+
+  function getDentalCharting(patientId) {
+    return getCollection(KEYS.dentalCharting).filter(function (item) {
+      return item.patientId === patientId;
+    });
+  }
+
+  function saveDentalCharting(data) {
+    if (!data || !data.patientId) {
+      throw new Error("A patient must be selected.");
+    }
+
+    return data.id
+      ? updateRecord(KEYS.dentalCharting, data.id, data)
+      : createRecord(KEYS.dentalCharting, "TOOTH", data);
+  }
+
+  function deleteDentalCharting(id) {
+    return deleteRecord(KEYS.dentalCharting, id);
+  }
+
+  /* ---------- DENTAL NOTES ---------- */
+
+  function getDentalNotes(patientId) {
+    return getCollection(KEYS.dentalNotes).filter(function (item) {
+      return item.patientId === patientId;
+    });
+  }
+
+  function saveDentalNote(data) {
+    if (!data || !data.patientId) {
+      throw new Error("A patient must be selected.");
+    }
+
+    if (!String(data.note || "").trim()) {
+      throw new Error("Note content is required.");
+    }
+
+    return data.id
+      ? updateRecord(KEYS.dentalNotes, data.id, data)
+      : createRecord(KEYS.dentalNotes, "NOTE", data);
+  }
+
+  function deleteDentalNote(id) {
+    return deleteRecord(KEYS.dentalNotes, id);
+  }
+
+  /* ---------- DENTAL RECORDS ---------- */
+
+  function getDentalRecords(patientId) {
+    return getCollection(KEYS.dentalRecords).filter(function (item) {
+      return !patientId || item.patientId === patientId;
+    });
+  }
+
+  function saveDentalRecord(data) {
+    if (!data || !data.patientId) {
+      throw new Error("A patient must be selected.");
+    }
+
+    if (!String(data.title || "").trim()) {
+      throw new Error("Record title is required.");
+    }
+
+    return data.id
+      ? updateRecord(KEYS.dentalRecords, data.id, data)
+      : createRecord(KEYS.dentalRecords, "REC", data);
+  }
+
+  function deleteDentalRecord(id) {
+    return deleteRecord(KEYS.dentalRecords, id);
+  }
+
+  /* ---------- TREATMENT PLANS ---------- */
+
+  function getTreatmentPlans(patientId) {
+    return getCollection(KEYS.treatmentPlans).filter(function (item) {
+      return !patientId || item.patientId === patientId;
+    });
+  }
+
+  function saveTreatmentPlan(data) {
+    if (!data || !data.patientId) {
+      throw new Error("A patient must be selected.");
+    }
+
+    if (!String(data.title || "").trim()) {
+      throw new Error("Treatment plan title is required.");
+    }
+
+    return data.id
+      ? updateRecord(KEYS.treatmentPlans, data.id, data)
+      : createRecord(KEYS.treatmentPlans, "PLAN", data);
+  }
+
+  function deleteTreatmentPlan(id) {
+    return deleteRecord(KEYS.treatmentPlans, id);
+  }
+
+  /* ---------- DOCUMENTS ---------- */
+
+  function getDocuments(patientId) {
+    return getCollection(KEYS.documents).filter(function (item) {
+      return !patientId || item.patientId === patientId;
+    });
+  }
+
+  function saveDocument(data) {
+    if (!data || !data.patientId) {
+      throw new Error("A patient must be selected.");
+    }
+
+    if (!String(data.title || "").trim()) {
+      throw new Error("Document title is required.");
+    }
+
+    return data.id
+      ? updateRecord(KEYS.documents, data.id, data)
+      : createRecord(KEYS.documents, "DOC", data);
+  }
+
+  function deleteDocument(id) {
+    return deleteRecord(KEYS.documents, id);
+  }
+
+  /* ---------- PRESCRIPTIONS ---------- */
+
+  function getPrescriptions(patientId) {
+    return getCollection(KEYS.prescriptions).filter(function (item) {
+      return !patientId || item.patientId === patientId;
+    });
+  }
+
+  function savePrescription(data) {
+    if (!data || !data.patientId) {
+      throw new Error("A patient must be selected.");
+    }
+
+    if (!String(data.medication || "").trim()) {
+      throw new Error("Medication name is required.");
+    }
+
+    return data.id
+      ? updateRecord(KEYS.prescriptions, data.id, data)
+      : createRecord(KEYS.prescriptions, "RX", data);
+  }
+
+  function deletePrescription(id) {
+    return deleteRecord(KEYS.prescriptions, id);
+  }
+
+  /* ---------- CERTIFICATES ---------- */
+
+  function getCertificates(patientId) {
+    return getCollection(KEYS.certificates).filter(function (item) {
+      return !patientId || item.patientId === patientId;
+    });
+  }
+
+  function saveCertificate(data) {
+    if (!data || !data.patientId) {
+      throw new Error("A patient must be selected.");
+    }
+
+    if (!String(data.type || "").trim()) {
+      throw new Error("Certificate type is required.");
+    }
+
+    return data.id
+      ? updateRecord(KEYS.certificates, data.id, data)
+      : createRecord(KEYS.certificates, "CERT", data);
+  }
+
+  function deleteCertificate(id) {
+    return deleteRecord(KEYS.certificates, id);
+  }
+
+  /* ---------- PATIENT REQUESTS ---------- */
+
+  function getPatientRequests() {
+    return getCollection(KEYS.patientRequests);
+  }
+
+  function getPatientRequest(id) {
+    return getRecord(KEYS.patientRequests, id);
+  }
+
+  function savePatientRequest(data) {
+    if (!data || !data.patientId) {
+      throw new Error("A patient must be selected.");
+    }
+
+    if (!String(data.type || "").trim()) {
+      throw new Error("Request type is required.");
+    }
+
+    return data.id
+      ? updateRecord(KEYS.patientRequests, data.id, data)
+      : createRecord(KEYS.patientRequests, "REQ", data);
+  }
+
+  function deletePatientRequest(id) {
+    return deleteRecord(KEYS.patientRequests, id);
+  }
+
   window.TD = {
     KEYS: KEYS,
     TIME_SLOTS: TIME_SLOTS,
@@ -447,6 +825,64 @@
     nextId: nextId, takenTimes: takenTimes, patientName: patientName,
     addHistory: addHistory, counts: counts, sortByDateTime: sortByDateTime,
     statusBadge: statusBadge, paymentBadge: paymentBadge,
-    setInvalid: setInvalid, dateProblem: dateProblem, fillTimeSelect: fillTimeSelect,
+    setInvalid: setInvalid,
+    dateProblem: dateProblem,
+    fillTimeSelect: fillTimeSelect,
+
+    // Shared collection helpers
+    getCollection: getCollection,
+    saveCollection: saveCollection,
+    getRecord: getRecord,
+    createRecord: createRecord,
+    updateRecord: updateRecord,
+    deleteRecord: deleteRecord,
+
+    // Patients
+    getPatients: getPatients,
+    getPatient: getPatient,
+    savePatient: savePatient,
+    deletePatient: deletePatient,
+    setSelectedPatient: setSelectedPatient,
+    getSelectedPatient: getSelectedPatient,
+
+    // Clinical records
+    getMedicalHistory: getMedicalHistory,
+    saveMedicalHistory: saveMedicalHistory,
+    deleteMedicalHistory: deleteMedicalHistory,
+
+    getDentalCharting: getDentalCharting,
+    saveDentalCharting: saveDentalCharting,
+    deleteDentalCharting: deleteDentalCharting,
+
+    getDentalNotes: getDentalNotes,
+    saveDentalNote: saveDentalNote,
+    deleteDentalNote: deleteDentalNote,
+
+    getDentalRecords: getDentalRecords,
+    saveDentalRecord: saveDentalRecord,
+    deleteDentalRecord: deleteDentalRecord,
+
+    // Treatment plans and documents
+    getTreatmentPlans: getTreatmentPlans,
+    saveTreatmentPlan: saveTreatmentPlan,
+    deleteTreatmentPlan: deleteTreatmentPlan,
+
+    getDocuments: getDocuments,
+    saveDocument: saveDocument,
+    deleteDocument: deleteDocument,
+
+    getPrescriptions: getPrescriptions,
+    savePrescription: savePrescription,
+    deletePrescription: deletePrescription,
+
+    getCertificates: getCertificates,
+    saveCertificate: saveCertificate,
+    deleteCertificate: deleteCertificate,
+
+    // Patient requests
+    getPatientRequests: getPatientRequests,
+    getPatientRequest: getPatientRequest,
+    savePatientRequest: savePatientRequest,
+    deletePatientRequest: deletePatientRequest,
   };
 })();

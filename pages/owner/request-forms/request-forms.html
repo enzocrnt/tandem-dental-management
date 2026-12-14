@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Requests | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="request-forms" data-owner-base="../">
+
+<div class="page-container">
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <section class="dashboard-heading">
+            <div>
+                <h1>Patient Requests</h1>
+                <p>Review and manage requests submitted by patients.</p>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Total Requests</div>
+                    <div class="stat-value" id="totalRequests">0</div>
+                    <div class="stat-caption">All submitted requests</div>
+                </div>
+                <div class="icon-box icon-blue">▤</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-value" id="pendingRequests">0</div>
+                    <div class="stat-caption">Awaiting review</div>
+                </div>
+                <div class="icon-box icon-orange">◷</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Approved</div>
+                    <div class="stat-value" id="approvedRequests">0</div>
+                    <div class="stat-caption">Approved requests</div>
+                </div>
+                <div class="icon-box icon-green">✓</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Declined</div>
+                    <div class="stat-value" id="declinedRequests">0</div>
+                    <div class="stat-caption">Declined requests</div>
+                </div>
+                <div class="icon-box icon-red">×</div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="section-title">Submitted Requests</h2>
+                    <p class="section-description">
+                        Review patient-submitted forms and their current status.
+                    </p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <input
+                    type="search"
+                    id="requestSearch"
+                    class="form-control"
+                    placeholder="Search patient or request ID..."
+                    autocomplete="off"
+                >
+
+                <select id="requestTypeFilter" class="form-control" style="max-width:190px">
+                    <option value="all">All Request Types</option>
+                    <option value="record">Dental Record Request</option>
+                    <option value="certificate">Certificate Request</option>
+                    <option value="prescription">Prescription Request</option>
+                    <option value="other">Other Request</option>
+                </select>
+
+                <select id="requestStatusFilter" class="form-control" style="max-width:170px">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="declined">Declined</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>REQUEST ID</th>
+                            <th>PATIENT</th>
+                            <th>REQUEST TYPE</th>
+                            <th>DATE SUBMITTED</th>
+                            <th>STATUS</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="requestsTable">
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    No patient requests have been submitted.
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card" style="margin-top:20px">
+            <div class="card-header">
+                <div>
+                    <h2 class="section-title">Request Details</h2>
+                    <p class="section-description">
+                        Select a request from the table to review its details.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card-body" id="requestDetails">
+                <div class="empty-state">
+                    Select a request to view its information.
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/request-forms.js"></script>
+
+</body>
+</html>

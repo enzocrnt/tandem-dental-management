@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="patients" data-owner-base="../">
+
+<div class="page-container">
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <section class="dashboard-heading">
+            <div>
+                <h1>Patient Directory</h1>
+                <p>View and manage registered patients and their clinical records.</p>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Total Patients</div>
+                    <div class="stat-value" id="totalPatients">0</div>
+                    <div class="stat-caption">Registered patients</div>
+                </div>
+                <div class="icon-box icon-green">♙</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">With Appointments</div>
+                    <div class="stat-value" id="patientsWithAppointments">0</div>
+                    <div class="stat-caption">Patients with booking history</div>
+                </div>
+                <div class="icon-box icon-blue">▦</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Clinical Records</div>
+                    <div class="stat-value" id="patientsWithRecords">0</div>
+                    <div class="stat-caption">Patients with saved records</div>
+                </div>
+                <div class="icon-box icon-orange">▤</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">New This Month</div>
+                    <div class="stat-value" id="newPatients">0</div>
+                    <div class="stat-caption">Recently registered</div>
+                </div>
+                <div class="icon-box icon-red">＋</div>
+            </div>
+        </section>
+
+        <section class="card">
+
+            <div class="card-header">
+                <div>
+                    <h2 class="section-title">All Patients</h2>
+                    <p class="section-description">Search the clinic patient directory.</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <input
+                    type="search"
+                    id="patientSearch"
+                    class="form-control"
+                    placeholder="Search name, patient ID or email"
+                    autocomplete="off"
+                >
+
+                <div class="toolbar-group">
+                    <select id="patientSort" class="form-control">
+                        <option value="name">Sort: Name</option>
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                    </select>
+
+                    <button type="button" class="btn btn-outline btn-sm" id="clearPatientFilters">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>PATIENT</th>
+                            <th>PATIENT ID</th>
+                            <th>EMAIL</th>
+                            <th>PHONE</th>
+                            <th>APPOINTMENTS</th>
+                            <th>REGISTERED</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientsTable">
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    Patient records will appear here.
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/patients.js"></script>
+
+</body>
+</html>

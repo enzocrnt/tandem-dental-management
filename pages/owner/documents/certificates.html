@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificates | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="documents" data-owner-base="../">
+
+<div class="page-container">
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <a href="documents.html" class="back-link">← Back to Document Center</a>
+
+        <section class="dashboard-heading">
+            <div>
+                <h1>Medical Certificates</h1>
+                <p>Prepare and manage clinic-issued patient certificates.</p>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="newCertificateBtn">
+                + New Certificate
+            </button>
+        </section>
+
+        <section class="stats-grid">
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Total Certificates</div>
+                    <div class="stat-value" id="totalCertificates">0</div>
+                    <div class="stat-caption">All certificate records</div>
+                </div>
+                <div class="icon-box icon-green">▤</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Drafts</div>
+                    <div class="stat-value" id="draftCertificates">0</div>
+                    <div class="stat-caption">Awaiting review</div>
+                </div>
+                <div class="icon-box icon-orange">◷</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Issued</div>
+                    <div class="stat-value" id="issuedCertificates">0</div>
+                    <div class="stat-caption">Issued certificates</div>
+                </div>
+                <div class="icon-box icon-blue">✓</div>
+            </div>
+
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Patients</div>
+                    <div class="stat-value" id="certificatePatients">0</div>
+                    <div class="stat-caption">With certificate records</div>
+                </div>
+                <div class="icon-box icon-red">♙</div>
+            </div>
+
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="section-title">Certificate History</h2>
+                    <p class="section-description">Review clinic certificate records.</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <input type="search" id="certificateSearch" class="form-control"
+                    placeholder="Search patient or certificate...">
+
+                <select id="certificateStatusFilter" class="form-control" style="max-width:180px">
+                    <option value="all">All Statuses</option>
+                    <option value="draft">Draft</option>
+                    <option value="issued">Issued</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>CERTIFICATE ID</th>
+                            <th>PATIENT</th>
+                            <th>CERTIFICATE TYPE</th>
+                            <th>DATE CREATED</th>
+                            <th>ISSUED BY</th>
+                            <th>STATUS</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="certificatesTable">
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    No certificates have been recorded.
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<div class="modal-overlay" id="certificateModal">
+    <div class="modal wide">
+        <h3 id="certificateModalTitle">Create Certificate</h3>
+        <p>Prepare a certificate using information verified by the clinic.</p>
+
+        <form id="certificateForm">
+
+            <div class="form-grid mt-20">
+
+                <div class="form-group full">
+                    <label class="form-label required" for="certificatePatient">Patient</label>
+                    <select id="certificatePatient" class="form-control" required>
+                        <option value="">Select patient</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required" for="certificateType">Certificate Type</label>
+                    <select id="certificateType" class="form-control" required>
+                        <option value="">Select type</option>
+                        <option value="dental-attendance">Dental Attendance</option>
+                        <option value="treatment">Treatment Certificate</option>
+                        <option value="medical">Medical Certificate</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required" for="certificateDate">Date</label>
+                    <input type="date" id="certificateDate" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="visitDate">Relevant Visit Date</label>
+                    <input type="date" id="visitDate" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="certificateStatus">Status</label>
+                    <select id="certificateStatus" class="form-control">
+                        <option value="draft">Draft</option>
+                        <option value="issued">Issued</option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label required" for="certificatePurpose">Purpose / Statement</label>
+                    <textarea id="certificatePurpose" class="form-control"
+                        placeholder="Enter the factual statement to appear on the certificate..."
+                        required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required" for="certificateIssuer">Issuing Clinician</label>
+                    <input type="text" id="certificateIssuer" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="issuerCredentials">Professional Credentials</label>
+                    <input type="text" id="issuerCredentials" class="form-control"
+                        placeholder="Enter verified credentials">
+                </div>
+
+            </div>
+
+            <div class="alert alert-warning mt-20">
+                Only an authorized clinician may approve and issue a certificate.
+                Verify all patient details, dates, statements and credentials before issuance.
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" id="cancelCertificate">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    Save Certificate
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/certificates.js"></script>
+
+</body>
+</html>

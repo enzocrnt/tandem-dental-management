@@ -799,6 +799,41 @@ textarea.form-control {
   display: flex;
 }
 
+/* ---------- PAYMENT INSTRUCTIONS ---------- */
+
+.consultation-fee-card {
+  background: var(--info-light);
+  border: 1px solid var(--info);
+  margin-bottom: 16px;
+}
+
+.consultation-fee-amount {
+  font-size: 30px;
+  font-weight: 750;
+  color: var(--primary-dark);
+  margin: 8px 0;
+}
+
+.payment-instructions-card {
+  margin-bottom: 24px;
+}
+
+.payment-instructions {
+  padding-left: 22px;
+  margin: 16px 0 0;
+}
+
+.payment-instructions li {
+  padding-left: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.payment-instructions li:last-child {
+  margin-bottom: 0;
+}
+
 /* ---------- PROFILE ---------- */
 
 .profile-layout {

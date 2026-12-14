@@ -303,6 +303,7 @@
     el("sumDate").textContent = formatLongDate(appointment.date);
     el("sumTime").textContent = appointment.time;
     el("sumFee").textContent = formatPeso(appointment.fee);
+    el("consultationFee").textContent = formatPeso(appointment.fee);
 
     renderMethod();
 

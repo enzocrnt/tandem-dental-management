@@ -50,8 +50,10 @@
 
         const filtered = prescriptions.filter(record => {
             const text = [
-                record.id, patientName(record.patientId),
-                record.medicationName, record.prescribedBy
+                record.id,
+                patientName(record.patientId),
+                record.medication,
+                record.prescribedBy
             ].join(" ").toLowerCase();
 
             return text.includes(search) &&
@@ -73,11 +75,15 @@
                     <td>${escapeHTML(patientName(record.patientId))}</td>
                     <td>${formatDate(record.date)}</td>
                     <td>
-                        <strong>${escapeHTML(record.medicationName)}</strong>
+                        <strong>${escapeHTML(record.medication || "")}</strong>
                         <div class="table-subtext">${escapeHTML(record.strength || "")}</div>
                     </td>
                     <td>${escapeHTML(record.prescribedBy || "—")}</td>
-                    <td><span class="status-badge ${escapeHTML(record.status || "draft")}">${escapeHTML(record.status || "Draft")}</span></td>
+                    <td>
+                        <span class="status-badge ${escapeHTML(record.status || "draft")}">
+                            ${escapeHTML(record.status || "Draft")}
+                        </span>
+                    </td>
                     <td>
                         <button type="button" class="btn btn-outline btn-sm" data-edit="${escapeHTML(record.id)}">Edit</button>
                         <button type="button" class="btn btn-outline btn-sm" data-delete="${escapeHTML(record.id)}">Delete</button>
@@ -89,12 +95,13 @@
 
     function openModal(record = null) {
         editingId = record?.id || null;
-        $("prescriptionModalTitle").textContent = record ? "Edit Prescription" : "New Prescription";
+        $("prescriptionModalTitle").textContent =
+            record ? "Edit Prescription" : "New Prescription";
 
         populatePatientOptions(record?.patientId || "");
         $("prescriptionDate").value = record?.date || today();
         $("prescriptionStatus").value = record?.status || "draft";
-        $("medicationName").value = record?.medicationName || "";
+        $("medicationName").value = record?.medication || "";
         $("medicationStrength").value = record?.strength || "";
         $("medicationForm").value = record?.form || "";
         $("medicationDirections").value = record?.directions || "";
@@ -121,12 +128,17 @@
         const deleteButton = event.target.closest("[data-delete]");
 
         if (editButton) {
-            const record = prescriptions.find(p => String(p.id) === editButton.dataset.edit);
+            const record = prescriptions.find(
+                p => String(p.id) === editButton.dataset.edit
+            );
             if (record) openModal(record);
         }
 
         if (deleteButton) {
-            const record = prescriptions.find(p => String(p.id) === deleteButton.dataset.delete);
+            const record = prescriptions.find(
+                p => String(p.id) === deleteButton.dataset.delete
+            );
+
             if (record && confirm("Delete this prescription record?")) {
                 TD.deletePrescription(record.id);
                 loadPrescriptions();
@@ -142,7 +154,7 @@
             patientId: $("prescriptionPatient").value,
             date: $("prescriptionDate").value,
             status: $("prescriptionStatus").value,
-            medicationName: $("medicationName").value.trim(),
+            medication: $("medicationName").value.trim(),
             strength: $("medicationStrength").value.trim(),
             form: $("medicationForm").value.trim(),
             directions: $("medicationDirections").value.trim(),

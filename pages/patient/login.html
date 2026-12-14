@@ -1,0 +1,144 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log In | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/auth.css" />
+  </head>
+
+  <body>
+    <div class="auth-shell">
+      <!-- BRAND PANEL -->
+      <aside class="auth-aside">
+        <a href="login.html" class="auth-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <div>
+          <h2>Your dental care, organized in one place.</h2>
+
+          <p>
+            Book visits with Dr. Michelle Tan, pay your consultation fee, and
+            keep track of every appointment.
+          </p>
+
+          <ul class="auth-points">
+            <li>Book and manage appointments online</li>
+            <li>Upload proof of payment in seconds</li>
+            <li>Request appointment rescheduling anytime</li>
+          </ul>
+        </div>
+
+        <small>
+          Tan Dental Clinic · Monday to Saturday, 9:00 AM – 5:00 PM
+        </small>
+      </aside>
+
+      <!-- LOGIN FORM -->
+      <main class="auth-main">
+        <div class="auth-card">
+
+          <a href="login.html" class="auth-mobile-brand">
+            <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+            <span>TanDEM</span>
+          </a>
+
+          <h1>Welcome back</h1>
+
+          <form id="loginForm" class="auth-form" novalidate>
+
+            <div class="alert hidden" id="formAlert" role="alert"></div>
+
+            <!-- EMAIL ADDRESS -->
+            <div class="form-group" id="emailGroup">
+              <label class="form-label required" for="email">
+                Email Address
+              </label>
+
+              <input
+                type="email"
+                id="email"
+                class="form-control"
+                placeholder="name@email.com"
+                autocomplete="email"
+              />
+
+              <span class="form-error">
+                Please enter your email address.
+              </span>
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="form-group" id="passwordGroup">
+              <label class="form-label required" for="password">
+                Password
+              </label>
+
+              <div class="input-wrap">
+                <input
+                  type="password"
+                  id="password"
+                  class="form-control"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                />
+
+                <button
+                  type="button"
+                  class="input-toggle"
+                  data-toggle-password="password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+
+              <span class="form-error">
+                Please enter your password.
+              </span>
+            </div>
+
+            <!-- REMEMBER EMAIL AND FORGOT PASSWORD -->
+            <div class="auth-between">
+              <label class="checkbox-row">
+                <input type="checkbox" id="remember" />
+                <span>Remember my email</span>
+              </label>
+
+              <a href="forgot-password.html" class="link-inline">
+                Forgot password?
+              </a>
+            </div>
+
+            <!-- SUBMIT BUTTON -->
+            <button
+              type="submit"
+              class="btn btn-primary btn-lg btn-block"
+              id="submitBtn"
+            >
+              Log In
+            </button>
+
+          </form>
+
+          <!-- REGISTER LINK -->
+          <p class="auth-links">
+            New to TanDEM?
+            <a href="register.html">Create an account</a>
+          </p>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="../../js/shared/validation.js"></script>
+    <script src="../../js/patient/login.js"></script>
+  </body>
+</html>

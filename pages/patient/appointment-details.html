@@ -113,6 +113,11 @@
                     <div class="detail-item">
                       <span class="label">Payment Status</span>
                       <span class="value" id="dtPaymentText">—</span>
+                      <small class="section-description">
+                        Payment proof is reviewed separately by the clinic. Your
+                        appointment will only be confirmed after payment
+                        verification and clinic approval.
+                      </small>
                     </div>
 
                     <div class="detail-item" style="grid-column: 1 / -1">
@@ -472,6 +477,8 @@
             return;
           }
 
+          el("actionsCard").classList.remove("hidden");
+
           rescheduleBtn.classList.toggle("hidden", hasRequest);
           cancelBtn.classList.toggle("hidden", hasRequest);
 
@@ -481,29 +488,66 @@
             return;
           }
 
-          if (hoursUntil(appt) < 24) {
-            rescheduleBtn.disabled = true;
-            rescheduleBtn.title =
-              "Reschedule requests must be sent at least 24 hours ahead.";
+          var withinNoticePeriod = hoursUntil(appt) < 24;
+
+          rescheduleBtn.disabled = withinNoticePeriod;
+          cancelBtn.disabled = withinNoticePeriod;
+
+          rescheduleBtn.title = withinNoticePeriod
+            ? "Reschedule requests must be sent at least 24 hours ahead."
+            : "";
+
+          cancelBtn.title = withinNoticePeriod
+            ? "Cancellation requests must be sent at least 24 hours ahead."
+            : "";
+
+          if (withinNoticePeriod) {
             hint.textContent =
-              "Reschedule requests need at least 24 hours' notice.";
+              "Reschedule and cancellation requests must be sent at least 24 hours before your appointment.";
+          } else {
+            hint.textContent =
+              "Need to make changes? Send a request to the clinic.";
           }
         }
 
         function renderRequestNotice(appt) {
           var notice = el("requestNotice");
+          var message = el("requestNoticeText");
 
-          if (!appt.request) {
-            notice.classList.add("hidden");
+          if (appt.request) {
+            var requestName =
+              appt.request.type === "cancel" ? "cancellation" : "reschedule";
+
+            message.textContent =
+              "Your " +
+              requestName +
+              " request has been sent. The clinic will review it shortly.";
+
+            notice.classList.remove("hidden");
             return;
           }
 
-          el("requestNoticeText").textContent =
-            appt.request.type === "cancel"
-              ? "Your cancellation request has been sent. The clinic will review it shortly."
-              : "Your reschedule request has been sent. The clinic will contact you with new schedule options.";
+          if (appt.lastRequestDecision) {
+            var decision = appt.lastRequestDecision;
+            var requestName =
+              decision.type === "cancel" ? "cancellation" : "reschedule";
 
-          notice.classList.remove("hidden");
+            if (decision.decision === "approved") {
+              message.textContent =
+                "Your " + requestName + " request has been approved.";
+            } else {
+              message.textContent =
+                "Your " +
+                requestName +
+                " request was declined." +
+                (decision.reason ? " Reason: " + decision.reason : "");
+            }
+
+            notice.classList.remove("hidden");
+            return;
+          }
+
+          notice.classList.add("hidden");
         }
 
         function openModal(type) {

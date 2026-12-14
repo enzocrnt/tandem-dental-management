@@ -1,0 +1,258 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/auth.css" />
+  </head>
+
+  <body>
+    <div class="auth-shell">
+
+      <!-- BRAND PANEL -->
+      <aside class="auth-aside">
+        <a href="login.html" class="auth-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <div>
+          <h2>Start your journey to better dental care.</h2>
+
+          <p>
+            Create your TanDEM account to conveniently book appointments
+            with Dr. Michelle Tan and manage your dental care online.
+          </p>
+
+          <ul class="auth-points">
+            <li>Book dental appointments online</li>
+            <li>Submit and track payment verification</li>
+            <li>Manage appointments and rescheduling requests</li>
+          </ul>
+        </div>
+
+        <small>
+          Tan Dental Clinic · Monday to Saturday, 9:00 AM – 5:00 PM
+        </small>
+      </aside>
+
+      <!-- REGISTRATION FORM -->
+      <main class="auth-main">
+        <div class="auth-card">
+
+          <a href="login.html" class="auth-mobile-brand">
+            <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+            <span>TanDEM</span>
+          </a>
+
+          <h1>Create an account</h1>
+
+          <p>
+            Register as a patient to get started with TanDEM.
+          </p>
+
+          <form id="registerForm" class="auth-form" novalidate>
+
+            <div class="alert hidden" id="formAlert" role="alert"></div>
+
+            <!-- FIRST NAME -->
+            <div class="form-group" id="firstNameGroup">
+              <label class="form-label required" for="firstName">
+                First Name
+              </label>
+
+              <input
+                type="text"
+                id="firstName"
+                name="first_name"
+                class="form-control"
+                placeholder="Enter your first name"
+                autocomplete="given-name"
+                required
+              />
+
+              <span class="form-error">
+                Please enter your first name.
+              </span>
+            </div>
+
+            <!-- LAST NAME -->
+            <div class="form-group" id="lastNameGroup">
+              <label class="form-label required" for="lastName">
+                Last Name
+              </label>
+
+              <input
+                type="text"
+                id="lastName"
+                name="last_name"
+                class="form-control"
+                placeholder="Enter your last name"
+                autocomplete="family-name"
+                required
+              />
+
+              <span class="form-error">
+                Please enter your last name.
+              </span>
+            </div>
+
+            <!-- EMAIL ADDRESS -->
+            <div class="form-group" id="emailGroup">
+              <label class="form-label required" for="email">
+                Email Address
+              </label>
+
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-control"
+                placeholder="name@email.com"
+                autocomplete="email"
+                required
+              />
+
+              <span class="form-error">
+                Please enter a valid email address.
+              </span>
+            </div>
+
+            <!-- CONTACT NUMBER -->
+            <div class="form-group" id="contactGroup">
+              <label class="form-label required" for="contactNumber">
+                Contact Number
+              </label>
+
+              <input
+                type="tel"
+                id="contactNumber"
+                name="contact_number"
+                class="form-control"
+                placeholder="09XXXXXXXXX"
+                autocomplete="tel"
+                required
+              />
+
+              <span class="form-error">
+                Please enter your contact number.
+              </span>
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="form-group" id="passwordGroup">
+              <label class="form-label required" for="password">
+                Password
+              </label>
+
+              <div class="input-wrap">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="form-control"
+                  placeholder="Create a password"
+                  autocomplete="new-password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  class="input-toggle"
+                  data-toggle-password="password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+
+              <span class="form-error">
+                Please enter a password.
+              </span>
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div class="form-group" id="confirmPasswordGroup">
+              <label class="form-label required" for="confirmPassword">
+                Confirm Password
+              </label>
+
+              <div class="input-wrap">
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  name="confirm_password"
+                  class="form-control"
+                  placeholder="Re-enter your password"
+                  autocomplete="new-password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  class="input-toggle"
+                  data-toggle-password="confirmPassword"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+
+              <span class="form-error">
+                Passwords do not match.
+              </span>
+            </div>
+
+            <!-- TERMS AND CONDITIONS -->
+            <div class="form-group" id="termsGroup">
+              <label class="checkbox-row">
+                <input
+                  type="checkbox"
+                  id="terms"
+                  name="terms"
+                  required
+                />
+
+                <span>
+                  I agree to the Terms and Conditions and acknowledge
+                  the Privacy Policy.
+                </span>
+              </label>
+
+              <span class="form-error">
+                You must agree to continue.
+              </span>
+            </div>
+
+            <!-- REGISTER BUTTON -->
+            <button
+              type="submit"
+              class="btn btn-primary btn-lg btn-block"
+              id="submitBtn"
+            >
+              Create Account
+            </button>
+
+          </form>
+
+          <!-- LOGIN LINK -->
+          <p class="auth-links">
+            Already have an account?
+            <a href="login.html">Log In</a>
+          </p>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="../../js/shared/validation.js"></script>
+    <script src="../../js/patient/register.js"></script>
+
+  </body>
+</html>

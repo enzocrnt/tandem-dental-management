@@ -125,6 +125,13 @@
 
     var chosen = parseDate(dateInput.value);
 
+    if (dateInput.value < dateInput.min) {
+      errorBox.textContent =
+        "Next-day booking is unavailable. Please pick a later date.";
+      setInvalid("dateGroup", true);
+      return false;
+    }
+
     if (chosen.getDay() === 0) {
       errorBox.textContent =
         "The clinic is closed on Sundays. Please pick another day.";
@@ -201,6 +208,24 @@
     updateSummary();
   }
 
+  /* ---------- one active appointment rule ---------- */
+
+  function findActiveAppointment() {
+    var patient = load(KEYS.patient, null);
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return load(KEYS.appointments, []).filter(function (a) {
+      var isMine = !a.patientName || !patient || a.patientName === patient.name;
+
+      return (
+        isMine &&
+        (a.status === "pending" || a.status === "confirmed") &&
+        parseDate(a.date) >= today
+      );
+    })[0];
+  }
+
   /* ---------- booking ---------- */
 
   function nextAppointmentId(appointments) {
@@ -216,6 +241,13 @@
 
   function handleSubmit(event) {
     event.preventDefault();
+
+    if (findActiveAppointment()) {
+      document
+        .getElementById("activeNotice")
+        .scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
 
     var procedure = getProcedure();
     var dateOk = validateDate();
@@ -298,10 +330,28 @@
       );
     }
 
-    /* earliest bookable date = tomorrow */
-    var tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    dateInput.min = toIso(tomorrow);
+    /* one active appointment rule */
+    var active = findActiveAppointment();
+
+    if (active) {
+      document.getElementById("activeNoticeText").textContent =
+        formatLongDate(active.date) + " · " + active.time;
+      document.getElementById("activeNotice").classList.remove("hidden");
+      document.getElementById("submitBtn").disabled = true;
+
+      document
+        .getElementById("activeNoticeLink")
+        .addEventListener("click", function (event) {
+          event.preventDefault();
+          save(KEYS.selected, active.id);
+          window.location.href = "appointment-details.html";
+        });
+    }
+
+    /* earliest bookable date = 2 days from now (next-day booking is unavailable) */
+    var earliest = new Date();
+    earliest.setDate(earliest.getDate() + 2);
+    dateInput.min = toIso(earliest);
 
     /* events */
     document

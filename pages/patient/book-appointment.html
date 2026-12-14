@@ -53,6 +53,28 @@
           </p>
         </section>
 
+        <div class="alert alert-info" style="margin-bottom: 22px">
+          <span>ⓘ</span>
+          <span>
+            Only one active appointment is allowed. Next-day booking is
+            unavailable.
+          </span>
+        </div>
+
+        <div
+          class="alert alert-warning hidden"
+          id="activeNotice"
+          style="margin-bottom: 22px"
+        >
+          <span>!</span>
+          <span>
+            You already have an active appointment on
+            <strong id="activeNoticeText"></strong>. You can book again once it
+            is completed or cancelled.
+            <a href="#" class="text-link" id="activeNoticeLink">View it →</a>
+          </span>
+        </div>
+
         <!-- STEPPER -->
         <div class="stepper">
           <div class="step active">
@@ -264,6 +286,7 @@
 
                   <button
                     type="submit"
+                    id="submitBtn"
                     class="btn btn-primary btn-lg btn-block mt-20"
                   >
                     Submit Booking

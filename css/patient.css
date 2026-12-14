@@ -949,6 +949,11 @@ textarea.form-control {
   font-size: 14px;
 }
 
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .mt-12 {
   margin-top: 12px;
 }

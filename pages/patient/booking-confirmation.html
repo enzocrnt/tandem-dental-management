@@ -68,7 +68,7 @@
           <h1>Booking Submitted!</h1>
           <p>
             Your appointment request has been sent to the clinic. Pay the
-            consultation fee to secure your slot.
+            consultation fee so the clinic can verify your payment.
           </p>
 
           <div class="status-details">
@@ -103,13 +103,23 @@
                 <span class="badge badge-warning">Pending Approval</span>
               </span>
             </div>
+
+            <div class="info-row">
+              <span class="label">Payment Status</span>
+              <span class="value">
+                <span class="badge badge-warning" id="cfPayment">
+                  Awaiting Payment
+                </span>
+              </span>
+            </div>
           </div>
 
-          <div class="alert alert-warning mt-20" style="text-align: left">
+          <div class="alert alert-info mt-20" style="text-align: left">
             <span>ⓘ</span>
             <span>
-              Your slot is not confirmed until the consultation fee is paid and
-              the clinic verifies your payment.
+              Payment and appointment approval are reviewed separately. The
+              clinic will verify your payment and review your booking request on
+              their own.
             </span>
           </div>
 
@@ -226,6 +236,21 @@
           document.getElementById("cfFee").textContent = formatPeso(
             appointment.fee,
           );
+
+          var PAYMENT_BADGES = {
+            unpaid: { cls: "badge-warning", label: "Awaiting Payment" },
+            "for-verification": {
+              cls: "badge-info",
+              label: "Verifying Payment",
+            },
+            paid: { cls: "badge-success", label: "Paid" },
+          };
+
+          var payment =
+            PAYMENT_BADGES[appointment.paymentStatus] || PAYMENT_BADGES.unpaid;
+          var paymentBadge = document.getElementById("cfPayment");
+          paymentBadge.className = "badge " + payment.cls;
+          paymentBadge.textContent = payment.label;
         });
       })();
     </script>

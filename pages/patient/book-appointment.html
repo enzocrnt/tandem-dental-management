@@ -276,6 +276,57 @@
       </main>
     </div>
 
+    <!-- CONFIRM BOOKING MODAL -->
+    <div
+      class="modal-overlay"
+      id="confirmModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirmTitle"
+    >
+      <div class="modal confirm-modal">
+        <h3 id="confirmTitle">Confirm Booking Request</h3>
+        <p>Please review your booking before continuing.</p>
+
+        <div class="confirm-details">
+          <div class="info-row">
+            <span class="label">Dental Procedure</span>
+            <span class="value" id="cmProcedure">—</span>
+          </div>
+
+          <div class="info-row">
+            <span class="label">Date</span>
+            <span class="value" id="cmDate">—</span>
+          </div>
+
+          <div class="info-row">
+            <span class="label">Time</span>
+            <span class="value" id="cmTime">—</span>
+          </div>
+        </div>
+
+        <ul class="confirm-notes">
+          <li>
+            Cancellation requires Owner approval and cannot be requested within
+            one day before the appointment.
+          </li>
+          <li>
+            Submitting creates a Pending request. Payment proof and appointment
+            approval are separate reviews.
+          </li>
+        </ul>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="confirmBack">
+            Back
+          </button>
+          <button type="button" class="btn btn-primary" id="confirmSubmit">
+            Submit Booking Request
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script src="../../js/patient/booking.js"></script>
   </body>
 </html>

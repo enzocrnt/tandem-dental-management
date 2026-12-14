@@ -1,0 +1,123 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OTP Verification | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/auth.css" />
+  </head>
+
+  <body>
+    <div class="auth-shell">
+
+      <!-- BRAND PANEL -->
+      <aside class="auth-aside">
+        <a href="login.html" class="auth-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <div>
+          <h2>Your security matters to us.</h2>
+
+          <p>
+            Verify your email address to help keep your TanDEM account
+            safe and secure.
+          </p>
+
+          <ul class="auth-points">
+            <li>Secure email verification</li>
+            <li>One-time verification code</li>
+            <li>Protected access to your patient account</li>
+          </ul>
+        </div>
+
+        <small>
+          Tan Dental Clinic · Monday to Saturday, 9:00 AM – 5:00 PM
+        </small>
+      </aside>
+
+      <!-- OTP VERIFICATION FORM -->
+      <main class="auth-main">
+        <div class="auth-card">
+
+          <a href="login.html" class="auth-mobile-brand">
+            <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+            <span>TanDEM</span>
+          </a>
+
+          <h1>Verify your email</h1>
+
+          <p>
+            We've sent a six-digit verification code to your registered
+            email address. Enter the code below to continue.
+          </p>
+
+          <form
+            id="otpForm"
+            class="auth-form"
+            novalidate
+          >
+
+            <div class="alert hidden" id="formAlert" role="alert"></div>
+
+            <!-- OTP INPUT -->
+            <div class="form-group" id="otpGroup">
+              <label class="form-label required" for="otp">
+                Verification Code
+              </label>
+
+              <input
+                type="text"
+                id="otp"
+                name="otp"
+                class="form-control"
+                placeholder="Enter 6-digit code"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="6"
+                pattern="[0-9]{6}"
+                required
+              />
+
+              <span class="form-error">
+                Please enter a valid six-digit verification code.
+              </span>
+            </div>
+
+            <!-- VERIFY BUTTON -->
+            <button
+              type="submit"
+              class="btn btn-primary btn-lg btn-block"
+              id="submitBtn"
+            >
+              Verify Code
+            </button>
+
+          </form>
+
+          <!-- RESEND OTP -->
+          <p class="auth-links">
+            Didn't receive the code?
+            <a href="#" id="resendOtp">Resend OTP</a>
+          </p>
+
+          <!-- BACK TO LOGIN -->
+          <p class="auth-links">
+            <a href="login.html">Back to Log In</a>
+          </p>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="../../js/shared/validation.js"></script>
+    <script src="../../js/patient/otp-verification.js"></script>
+
+  </body>
+</html>

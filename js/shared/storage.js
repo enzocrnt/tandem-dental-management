@@ -27,7 +27,7 @@
      status: pending | confirmed | completed | cancelled | missed,
      paymentStatus: unpaid | for-verification | paid,
      fee, notes, createdAt, source,
-     payment: { method, reference, proofName, submittedAt, verifiedAt, rejectedReason, rejectedAt },
+     payment: { method, proofName, submittedAt, verifiedAt, rejectedReason, rejectedAt },
      request: { type: "reschedule", date, time, requestedAt } | null,
      (patients cancel instantly, so there is no "cancel" request)
      history: [ { text, at } ] }
@@ -262,7 +262,6 @@
     } else {
       a.payment = {
         method: o.method,
-        reference: o.ref,
         proofName: o.file,
         submittedAt: stamp(date, -3, 11),
         verifiedAt: stamp(date, -3, 12),
@@ -282,25 +281,25 @@
     return [
       /* signed-in patient (Patricia Reyes) */
       pastAppt({ id: "TD-2026-075", ago: 75, time: "09:00 AM", procedure: "Dental Cleaning",
-        status: "completed", method: "GCash", ref: "5012345075", file: "receipt-075.png" }),
+        status: "completed", method: "GCash", file: "receipt-075.png" }),
       pastAppt({ id: "TD-2026-088", ago: 27, time: "10:00 AM", procedure: "Dental Filling",
-        status: "completed", method: "Maya", ref: "7788123088", file: "receipt-088.png" }),
+        status: "completed", method: "Maya", file: "receipt-088.png" }),
 
       /* other patients (owner reference logs) */
       pastAppt({ id: "TD-2026-090", ago: 3, time: "03:00 PM", name: "Liza Mercado", procedure: "Dental Filling",
-        status: "completed", method: "GCash", ref: "5012345090", file: "receipt-090.png" }),
+        status: "completed", method: "GCash", file: "receipt-090.png" }),
       pastAppt({ id: "TD-2026-091", ago: 2, time: "11:00 AM", name: "Paolo Reyes", procedure: "Dental Cleaning",
         status: "cancelled" }),
       pastAppt({ id: "TD-2026-092", ago: 5, time: "09:00 AM", name: "Sarah Jennings", procedure: "Dental Cleaning",
-        status: "completed", method: "GCash", ref: "5012345092", file: "receipt-092.png" }),
+        status: "completed", method: "GCash", file: "receipt-092.png" }),
       pastAppt({ id: "TD-2026-093", ago: 6, time: "10:00 AM", name: "Maya Lim", procedure: "Dental Consultation",
-        status: "completed", method: "Maya", ref: "7788123093", file: "receipt-093.png" }),
+        status: "completed", method: "Maya", file: "receipt-093.png" }),
       pastAppt({ id: "TD-2026-094", ago: 8, time: "11:00 AM", name: "Elena Rodriguez", procedure: "Dental Cleaning",
-        status: "missed", method: "GCash", ref: "5012345094", file: "receipt-094.png" }),
+        status: "missed", method: "GCash", file: "receipt-094.png" }),
       pastAppt({ id: "TD-2026-095", ago: 10, time: "01:00 PM", name: "Marcus Brown", procedure: "Dental Filling",
-        status: "completed", method: "Bank Transfer", ref: "BK20260095", file: "receipt-095.pdf" }),
+        status: "completed", method: "Bank Transfer", file: "receipt-095.pdf" }),
       pastAppt({ id: "TD-2026-096", ago: 12, time: "02:00 PM", name: "Daniel Cruz", procedure: "Tooth Extraction",
-        status: "completed", method: "GCash", ref: "5012345096", file: "receipt-096.png" }),
+        status: "completed", method: "GCash", file: "receipt-096.png" }),
     ];
   }
 

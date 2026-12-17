@@ -73,8 +73,7 @@
 
     if (p.method) {
       html +=
-        '<div class="info-row"><span class="label">Method</span><span class="value">' + esc(p.method) + "</span></div>" +
-        '<div class="info-row"><span class="label">Reference No.</span><span class="value">' + esc(p.reference || "—") + "</span></div>";
+        '<div class="info-row"><span class="label">Method</span><span class="value">' + esc(p.method) + "</span></div>";
     }
 
     if (p.proofName) {
@@ -199,7 +198,6 @@
         appt.paymentStatus = "paid";
         appt.payment = {
           method: "Cash (at clinic)",
-          reference: "—",
           verifiedAt: new Date().toISOString(),
         };
         commit("Payment recorded.", "Cash payment recorded");

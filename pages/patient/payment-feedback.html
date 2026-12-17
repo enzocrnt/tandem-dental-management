@@ -92,11 +92,6 @@
             </div>
 
             <div class="info-row">
-              <span class="label">Reference No.</span>
-              <span class="value" id="fbReference">—</span>
-            </div>
-
-            <div class="info-row">
               <span class="label">Submitted</span>
               <span class="value" id="fbSubmitted">—</span>
             </div>
@@ -294,7 +289,6 @@
             formatLongDate(appointment.date) + " · " + appointment.time;
           el("fbAmount").textContent = formatPeso(appointment.fee);
           el("fbMethod").textContent = payment.method || "—";
-          el("fbReference").textContent = payment.reference || "—";
           el("fbSubmitted").textContent = payment.submittedAt
             ? formatDateTime(payment.submittedAt)
             : "—";

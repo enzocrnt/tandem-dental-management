@@ -61,8 +61,7 @@
       rows.filter(function (a) {
         if (activeTab !== "all" && a.paymentStatus !== activeTab) return false;
         if (!q) return true;
-        var p = a.payment || {};
-        return (TD.patientName(a) + " " + a.id + " " + (p.reference || "")).toLowerCase().indexOf(q) !== -1;
+        return (TD.patientName(a) + " " + a.id).toLowerCase().indexOf(q) !== -1;
       }),
       true
     );
@@ -70,7 +69,7 @@
     var body = el("paymentsTable");
 
     if (!shown.length) {
-      body.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>No payments match your filters.</p></div></td></tr>';
+      body.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>No payments match your filters.</p></div></td></tr>';
       return;
     }
 
@@ -84,7 +83,6 @@
         '<span class="table-subtext">' + esc(TD.formatDate(a.date)) + " · " + esc(a.procedure) + "</span></td>" +
         "<td>" + esc(TD.patientName(a)) + "</td>" +
         "<td>" + esc(p.method || "—") + "</td>" +
-        "<td>" + esc(p.reference || "—") + "</td>" +
         "<td>" + esc(TD.formatPeso(a.fee)) + "</td>" +
         "<td>" + TD.paymentBadge(a) + "</td>" +
         '<td><a href="#" class="text-link" data-go="' + (verify ? "appointments/payment-verification.html" : "appointments/appointment-details.html") +

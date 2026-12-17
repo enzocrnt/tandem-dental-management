@@ -40,6 +40,8 @@
   }
   function entries(list, html) { return list.map(function (x) { return '<div class="entry">' + html(x) + "</div>"; }).join("") || '<p class="text-muted">Nothing recorded yet.</p>'; }
   function row(label, value) { return '<div class="info-row"><span class="label">' + label + '</span><span class="value">' + esc(value || "—") + "</span></div>"; }
+  /* one entry's title on the left, its buttons on the right */
+  function line(title, actions) { return '<div class="entry-line"><span>' + title + '</span><span class="entry-actions">' + actions + "</span></div>"; }
   function noteTitle(n) { return "<strong>" + esc(n.subject || "General note") + '</strong> <span class="text-muted">· ' + esc(TD.formatDate(n.date)) + "</span>"; }
   function noteHtml(n) { return noteTitle(n) + (n.note ? "<br>" + esc(n.note) : ""); }
   function teeth(n) { return TD.getDentalCharting(p.id).filter(function (t) { return String(t.toothNumber) === n; }); }
@@ -79,23 +81,28 @@
     },
     "Notes": function () {
       return head("Dental notes", add("Add note", "note")) + entries(TD.getDentalNotes(p.id).reverse(), function (n) {
-        return '<div class="entry-line"><span>' + noteTitle(n) + '</span><span class="entry-actions">' +
-          button("Edit", "note", n.id, "btn-soft") + button("Delete", "noteDelete", n.id, "btn-soft-danger") + "</span></div>" + esc(n.note || "");
+        return line(noteTitle(n), button("Edit", "note", n.id, "btn-soft") + button("Delete", "noteDelete", n.id, "btn-soft-danger")) + esc(n.note || "");
       });
     },
     "Files": function () {
       return head("Files", add("Add file", "file")) + entries(TD.getDentalRecords(p.id).reverse(), function (x) {
-        return "<strong>" + esc(x.title) + "</strong> · " + esc(x.type || "other") + " · " + esc(x.date || "") +
-          button("Edit", "file", x.id) + button("Delete", "fileDelete", x.id) +
-          (x.attachmentName ? "<br>📎 " + esc(x.attachmentName) : "") +
-          (x.description ? '<br><span class="text-muted">' + esc(x.description) + "</span>" : "");
+        return line("<strong>" + esc(x.title) + '</strong> <span class="text-muted">· ' + esc(x.type || "other") + (x.date ? " · " + esc(TD.formatDate(x.date)) : "") + "</span>",
+            button("Edit", "file", x.id, "btn-soft") + button("Delete", "fileDelete", x.id, "btn-soft-danger")) +
+          (x.attachmentName ? "📎 " + esc(x.attachmentName) : "") +
+          (x.description ? (x.attachmentName ? "<br>" : "") + '<span class="text-muted">' + esc(x.description) + "</span>" : "");
       });
     },
     "Documents": function () {
-      return [["rx", "Prescriptions", TD.getPrescriptions(p.id), "medication"], ["cert", "Certificates", TD.getCertificates(p.id), "procedure1"]].map(function (d) {
+      return [["rx", "Prescriptions", TD.getPrescriptions(p.id)], ["cert", "Certificates", TD.getCertificates(p.id)]].map(function (d) {
         return head(d[1], add("New", d[0])) + entries(d[2].reverse(), function (x) {
-          return esc(x.date + " · " + (d[0] === "cert" ? procedures(x).join(", ") : x[d[3]]) + " · " + x.status) +
-            (x.status === "issued" ? button("Print", d[0] + "Print", x.id) : button("Edit draft", d[0], x.id));
+          var title = d[0] === "cert" ? procedures(x).join(", ") : [x.medication, x.strength].filter(Boolean).join(" ");
+          var issued = x.status === "issued";
+          return line("<strong>" + esc(title) + '</strong> <span class="text-muted">· ' + esc(TD.formatDate(x.date)) + "</span> " +
+              '<span class="badge ' + (issued ? "badge-success" : "badge-neutral") + '">' + (issued ? "Issued" : "Draft") + "</span>",
+            (issued ? button("Print", d[0] + "Print", x.id, "btn-soft") : "") +
+            button("Edit", d[0], x.id, "btn-soft") + button("Delete", d[0] + "Delete", x.id, "btn-soft-danger")) +
+            (d[0] === "rx" && x.directions ? '<span class="text-muted">' + esc(x.directions) + "</span>" : "") +
+            (d[0] === "cert" && x.remarks ? '<span class="text-muted">' + esc(x.remarks) + "</span>" : "");
         });
       }).join("");
     }
@@ -212,6 +219,16 @@
     rx: function (id) { documentForm("Prescription", RX, TD.getPrescriptions(p.id), id, TD.savePrescription); },
     cert: function (id) {
       documentForm("Dental certificate", certFields(), TD.getCertificates(p.id), id, function (d) { d.type = "dental"; TD.saveCertificate(d); });
+    },
+    rxDelete: function (id) {
+      TD.dialog({ title: "Delete this prescription?", confirmLabel: "Delete", danger: true }, function () {
+        TD.deletePrescription(id); render(); TD.toast("Deleted.");
+      });
+    },
+    certDelete: function (id) {
+      TD.dialog({ title: "Delete this certificate?", confirmLabel: "Delete", danger: true }, function () {
+        TD.deleteCertificate(id); render(); TD.toast("Deleted.");
+      });
     },
     rxPrint: function (id) {
       var r = TD.getRecord(TD.KEYS.prescriptions, id);

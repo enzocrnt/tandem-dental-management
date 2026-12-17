@@ -77,7 +77,7 @@
     el("totalPatients").textContent = patients.length;
     el("patientsWithAppointments").textContent = patients.filter(function (p) { return mine(p).length; }).length;
     el("patientsWithRecords").textContent = patients.filter(function (p) {
-      return [TD.getMedicalHistory, TD.getDentalCharting, TD.getDentalNotes, TD.getDentalRecords]
+      return [TD.getMedicalHistory, TD.getDentalCharting, TD.getDentalNotes]
         .some(function (get) { return get(p.id).length; });
     }).length;
     el("newPatients").textContent = patients.filter(function (p) {

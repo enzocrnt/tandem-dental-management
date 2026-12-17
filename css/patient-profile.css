@@ -16,6 +16,11 @@
 .btn-soft:hover { background: var(--primary-light); border-color: var(--primary); }
 .btn-soft-danger { color: var(--danger); }
 .btn-soft-danger:hover { background: var(--danger-light); border-color: var(--danger); }
+.file-pick { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.file-pick .btn { flex-shrink: 0; }
+.file-name { font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-clear { border: none; background: none; color: var(--danger); font-size: 11px; font-weight: 600; cursor: pointer; }
+.attachment { display: block; width: fit-content; margin-top: 6px; padding: 4px 10px; border-radius: 20px; background: var(--primary-light); color: var(--primary-dark); font-size: 11px; font-weight: 600; }
 .entry-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
 .entry-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .appt-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }

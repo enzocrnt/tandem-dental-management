@@ -55,7 +55,6 @@
   medicalHistory: "tandemMedicalHistory",
   dentalCharting: "tandemDentalCharting",
   dentalNotes: "tandemDentalNotes",
-  dentalRecords: "tandemDentalRecords",
   documents: "tandemDocuments",
   prescriptions: "tandemPrescriptions",
   certificates: "tandemCertificates",
@@ -767,32 +766,6 @@
     return deleteRecord(KEYS.dentalNotes, id);
   }
 
-  /* ---------- DENTAL RECORDS ---------- */
-
-  function getDentalRecords(patientId) {
-    return getCollection(KEYS.dentalRecords).filter(function (item) {
-      return !patientId || item.patientId === patientId;
-    });
-  }
-
-  function saveDentalRecord(data) {
-    if (!data || !data.patientId) {
-      throw new Error("A patient must be selected.");
-    }
-
-    if (!String(data.title || "").trim()) {
-      throw new Error("Record title is required.");
-    }
-
-    return data.id
-      ? updateRecord(KEYS.dentalRecords, data.id, data)
-      : createRecord(KEYS.dentalRecords, "REC", data);
-  }
-
-  function deleteDentalRecord(id) {
-    return deleteRecord(KEYS.dentalRecords, id);
-  }
-
   /* ---------- DOCUMENTS ---------- */
 
   function getDocuments(patientId) {
@@ -963,9 +936,6 @@
     saveDentalNote: saveDentalNote,
     deleteDentalNote: deleteDentalNote,
 
-    getDentalRecords: getDentalRecords,
-    saveDentalRecord: saveDentalRecord,
-    deleteDentalRecord: deleteDentalRecord,
 
     getDocuments: getDocuments,
     saveDocument: saveDocument,

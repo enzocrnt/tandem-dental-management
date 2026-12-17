@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var TD = window.TD, esc = TD.escapeHtml, p, tab = "Overview";
-  var TABS = ["Overview", "Tooth Chart", "Notes", "Files", "Documents"];
+  var TABS = ["Overview", "Tooth Chart", "Notes", "Documents"];
   var STATUS = ["healthy", "watch", "caries", "restored", "missing", "extracted", "other"];
   var HISTORY = [["medicalConditions", "Medical conditions", "area"], ["allergies", "Allergies", "area"],
     ["medications", "Current medications", "area"], ["surgeries", "Surgeries / hospitalizations", "area"]];
@@ -18,10 +18,7 @@
       ["procedure3", "3rd procedure (optional)", optional], ["remarks", "Remarks", "area"], ["status", "Status", ["draft", "issued"]]];
   }
   function procedures(c) { return [c.procedure1, c.procedure2, c.procedure3].filter(Boolean); }
-  var NOTE = [["subject", "Subject", "", 1], ["date", "Date", "date", 1], ["note", "Description", "area"]];
-  var FILE = [["title", "Title", "", 1], ["date", "Date", "date", 1],
-    ["type", "Type", ["document", "imaging", "laboratory", "referral", "other"]],
-    ["attachment", "Attachment", "file"], ["description", "Description", "area"]];
+  var NOTE = [["subject", "Subject", "", 1], ["date", "Date", "date", 1], ["note", "Description", "area"], ["attachment", "Attachment", "file"]];
   var INFO = [["name", "Full name", "", 1], ["phone", "Phone"], ["email", "Email"], ["birthdate", "Date of Birth", "date"], ["address", "Address"],
     ["emergencyContact", "Emergency contact"], ["emergencyPhone", "Emergency phone"]];
 
@@ -43,7 +40,8 @@
   /* one entry's title on the left, its buttons on the right */
   function line(title, actions) { return '<div class="entry-line"><span>' + title + '</span><span class="entry-actions">' + actions + "</span></div>"; }
   function noteTitle(n) { return "<strong>" + esc(n.subject || "General note") + '</strong> <span class="text-muted">· ' + esc(TD.formatDate(n.date)) + "</span>"; }
-  function noteHtml(n) { return noteTitle(n) + (n.note ? "<br>" + esc(n.note) : ""); }
+  function noteHtml(n) { return noteTitle(n) + (n.note ? "<br>" + esc(n.note) : "") + clip(n); }
+  function clip(n) { return n.attachmentName ? '<div class="attachment">📎 ' + esc(n.attachmentName) + "</div>" : ""; }
   function teeth(n) { return TD.getDentalCharting(p.id).filter(function (t) { return String(t.toothNumber) === n; }); }
 
   var views = {
@@ -81,15 +79,7 @@
     },
     "Notes": function () {
       return head("Dental notes", add("Add note", "note")) + entries(TD.getDentalNotes(p.id).reverse(), function (n) {
-        return line(noteTitle(n), button("Edit", "note", n.id, "btn-soft") + button("Delete", "noteDelete", n.id, "btn-soft-danger")) + esc(n.note || "");
-      });
-    },
-    "Files": function () {
-      return head("Files", add("Add file", "file")) + entries(TD.getDentalRecords(p.id).reverse(), function (x) {
-        return line("<strong>" + esc(x.title) + '</strong> <span class="text-muted">· ' + esc(x.type || "other") + (x.date ? " · " + esc(TD.formatDate(x.date)) : "") + "</span>",
-            button("Edit", "file", x.id, "btn-soft") + button("Delete", "fileDelete", x.id, "btn-soft-danger")) +
-          (x.attachmentName ? "📎 " + esc(x.attachmentName) : "") +
-          (x.description ? (x.attachmentName ? "<br>" : "") + '<span class="text-muted">' + esc(x.description) + "</span>" : "");
+        return line(noteTitle(n), button("Edit", "note", n.id, "btn-soft") + button("Delete", "noteDelete", n.id, "btn-soft-danger")) + esc(n.note || "") + clip(n);
       });
     },
     "Documents": function () {
@@ -129,19 +119,38 @@
         var input = Array.isArray(type)
           ? "<select" + attrs + ">" + type.map(function (o) { return "<option" + (o === values[name] ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select>"
           : type === "area" ? "<textarea" + attrs + ">" + value + "</textarea>"
-          : type === "file" ? '<input type="file"' + attrs + ">" + (value ? '<span class="text-muted">Current: ' + value + "</span>" : "")
+          : type === "file" ? '<span class="file-pick"><span class="btn btn-soft">📎 Choose file</span>' +
+            '<input type="file" hidden name="' + name + '"><span class="file-name">' + (value || "No file attached") + "</span>" +
+            '<button type="button" class="file-clear"' + (value ? "" : " hidden") + ">Remove</button></span>"
           : '<input type="' + (type || "text") + '"' + attrs + ' value="' + value + '">';
-        return '<label class="form-group' + (type === "area" ? " full" : "") + '"><span class="form-label' + (f[3] ? " required" : "") + '">' + f[1] + "</span>" + input + "</label>";
+        return '<label class="form-group' + (type === "area" || type === "file" ? " full" : "") + '"><span class="form-label' + (f[3] ? " required" : "") + '">' + f[1] + "</span>" + input + "</label>";
       }).join("") +
       '<div class="form-actions form-group full"><button type="button" class="btn btn-outline">Cancel</button><button class="btn btn-primary">Save</button></div></form></div>';
     document.body.appendChild(box);
     box.querySelector(".btn-outline").onclick = function () { box.remove(); };
+    /* file picker: show the chosen name, let the doctor remove it */
+    Array.prototype.forEach.call(box.querySelectorAll(".file-pick"), function (pick) {
+      var input = pick.querySelector("input"), label = pick.querySelector(".file-name"), clear = pick.querySelector(".file-clear");
+      pick.dataset.value = values[input.name] || "";
+      input.onchange = function () {
+        if (!input.files[0]) return;
+        pick.dataset.value = label.textContent = input.files[0].name;
+        clear.hidden = false;
+      };
+      clear.onclick = function (e) {
+        e.preventDefault();
+        input.value = "";
+        pick.dataset.value = "";
+        label.textContent = "No file attached";
+        clear.hidden = true;
+      };
+    });
     box.querySelector("form").onsubmit = function (e) {
       e.preventDefault();
       var data = {};
       fields.forEach(function (f) {
         var input = e.target.elements[f[0]];
-        if (f[2] === "file") { if (input.files[0]) data[f[0]] = input.files[0].name; return; }
+        if (f[2] === "file") { data[f[0]] = input.closest(".file-pick").dataset.value; return; }
         data[f[0]] = input.value.trim();
       });
       if (fields.some(function (f) { return f[3] && !data[f[0]]; })) return TD.toast("Please fill in the required fields.");
@@ -185,8 +194,10 @@
     },
     note: function (id) {
       var old = TD.getDentalNotes(p.id).filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso() };
-      form(old.id ? "Edit note" : "New note", NOTE, old, function (d) {
-        TD.saveDentalNote(Object.assign({}, old, d, { patientId: p.id }));
+      form(old.id ? "Edit note" : "New note", NOTE, Object.assign({}, old, { attachment: old.attachmentName }), function (d) {
+        var note = Object.assign({}, old, d, { patientId: p.id, attachmentName: d.attachment });
+        delete note.attachment;
+        TD.saveDentalNote(note);
       });
     },
     noteDelete: function (id) {
@@ -201,20 +212,6 @@
         d.toothNumber = n;
         TD.saveDentalCharting(d); /* new entry each time keeps the history */
       }, entries(list.slice().reverse(), function (t) { return esc(t.createdAt.slice(0, 10) + " · " + t.condition + " · " + t.notes); }));
-    },
-    file: function (id) {
-      var old = TD.getDentalRecords(p.id).filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso(), type: "document" };
-      var values = Object.assign({}, old, { attachment: old.attachmentName });
-      form(old.id ? "Edit file" : "Add file", FILE, values, function (d) {
-        var record = Object.assign({}, old, d, { patientId: p.id, attachmentName: d.attachment || old.attachmentName || "", addedBy: old.addedBy || "Clinic" });
-        delete record.attachment;
-        TD.saveDentalRecord(record);
-      });
-    },
-    fileDelete: function (id) {
-      TD.dialog({ title: "Delete this file?", confirmLabel: "Delete", danger: true }, function () {
-        TD.deleteDentalRecord(id); render(); TD.toast("Deleted.");
-      });
     },
     rx: function (id) { documentForm("Prescription", RX, TD.getPrescriptions(p.id), id, TD.savePrescription); },
     cert: function (id) {

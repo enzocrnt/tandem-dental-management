@@ -8,6 +8,9 @@
    View only: the clinic keeps the contact details and medical
    history. Document requests go to tandemPatientRequests and
    the clinic approves or declines them on Document Requests.
+   Once approved, the patient can print it with the clinic's
+   letterhead (print-document.js): a certificate or prescription
+   prints the latest one the clinic issued on the owner profile.
 ===================================== */
 
 (function () {
@@ -20,7 +23,6 @@
 
   /* same document types as the owner Document Requests page */
   var TYPES = [
-    ["record", "Copy of dental records"],
     ["certificate", "Dental certificate"],
     ["prescription", "Prescription"],
     ["other", "Other document"],
@@ -97,7 +99,22 @@
   }
 
   function typeLabel(type) {
-    return (TYPES.filter(function (t) { return t[0] === type; })[0] || TYPES[3])[1];
+    var found = TYPES.filter(function (t) { return t[0] === type; })[0];
+    return found ? found[1] : "Other document";
+  }
+
+  /* what an approved request prints: the latest certificate or
+     prescription the clinic issued, or a request slip for anything else */
+  function printable(r) {
+    if (r.type === "certificate") {
+      var c = record.id ? TD.getCertificates(record.id).slice(-1)[0] : null;
+      return c ? function () { TDPrint.certificate(info.name, c); } : null;
+    }
+    if (r.type === "prescription") {
+      var rx = record.id ? TD.getPrescriptions(record.id).slice(-1)[0] : null;
+      return rx ? function () { TDPrint.prescription(info.name, rx); } : null;
+    }
+    return function () { TDPrint.requestSlip(info.name, r, typeLabel(r.type)); };
   }
 
   function toast(message) {
@@ -138,16 +155,18 @@
     var status = r.status || "pending";
     var cls = status === "approved" ? "badge-success" : status === "declined" ? "badge-danger" : "badge-warning";
     var sent = new Date(r.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    var ready = status === "approved" && printable(r);
     var note = status === "declined" && r.adminNotes
       ? '<small class="request-reason">Reason: ' + esc(r.adminNotes) + "</small>"
       : status === "approved"
-        ? '<small class="entry-sub">Ready to claim at the clinic.</small>'
+        ? '<small class="entry-sub">' + (ready ? "Ready to print." : "The clinic is still preparing it.") + "</small>"
         : "";
     return (
       '<div class="appt-line"><span><strong>' + esc(typeLabel(r.type)) + "</strong>" +
       '<small class="entry-sub">Sent ' + esc(sent) + "</small>" + note + "</span>" +
       '<span class="appt-actions"><span class="badge ' + cls + '">' +
-      esc(status.charAt(0).toUpperCase() + status.slice(1)) + "</span></span></div>"
+      esc(status.charAt(0).toUpperCase() + status.slice(1)) + "</span>" +
+      (ready ? button("Print", "print", r.id) : "") + "</span></div>"
     );
   }
 
@@ -315,6 +334,11 @@
       if (act === "tab") showTab(id);
       if (act === "appt") open("appointment-details.html", id);
       if (act === "pay") open("payment.html", id);
+      if (act === "print") {
+        var request = TD.getPatientRequest(id);
+        var run = request && printable(request);
+        if (run) run();
+      }
     });
 
     el("profile").addEventListener("submit", function (event) {

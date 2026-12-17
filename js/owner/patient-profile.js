@@ -33,8 +33,6 @@
   }
   var HISTORY = [["medicalConditions", "Medical conditions", "area"], ["allergies", "Allergies", "area"],
     ["medications", "Current medications", "area"], ["surgeries", "Surgeries / hospitalizations", "area"]];
-  var CLINIC = window.TDClinic.get();
-  var DOCTOR = CLINIC.doctorFullName, LICENSE = CLINIC.license;
   /* fields: [name, label, type, required, placeholder] */
   var RX = [["date", "Date", "date", 1], ["medication", "Medication", "", 1, "e.g. Amoxicillin"], ["strength", "Strength", "", 0, "e.g. 500 mg"],
     ["quantity", "Quantity", "", 0, "e.g. 21 capsules"], ["directions", "Directions", "area", 1, "e.g. Take 1 capsule every 8 hours for 7 days, after meals."]];
@@ -243,19 +241,6 @@
     });
   }
 
-  function print(title, body, date) {
-    var area = document.getElementById("printArea") || document.body.appendChild(document.createElement("div"));
-    area.id = "printArea";
-    area.innerHTML = '<header><img alt="" src="../../../assets/images/clinic-logo.png"><h2>' + esc(CLINIC.clinicName) + '</h2></header>' +
-      '<div class="doctor">' + esc(DOCTOR) + "<br>Doctor of Dental Medicine</div><h3>" + title + "</h3>" + body +
-      "<p>Acknowledged and signed on <b><u>" + esc(TD.formatDate(date)) + "</u></b>.</p>" +
-      '<div class="sign">' + esc(DOCTOR) + "<br>License No.: #" + esc(LICENSE) + "</div>" +
-      "<footer>Address: " + esc(CLINIC.address) + "<br>Contact No.: " + esc(CLINIC.phone) + " Email: " + esc(CLINIC.email) + "</footer>";
-    var img = area.querySelector("img");
-    img.onload = function () { window.print(); };
-    img.onerror = function () { img.onerror = function () { window.print(); }; img.src = "../../../assets/images/logo.png"; };
-  }
-
   var actions = {
     /* sections are picked from the tabs or the sidebar (Patients > Overview, ...) through the page hash */
     tab: function (id) { window.location.hash = slug(id); },
@@ -322,14 +307,11 @@
       });
     },
     rxPrint: function (id) {
-      var r = TD.getRecord(TD.KEYS.prescriptions, id);
-      print("PRESCRIPTION", "<p>Patient: <b><u>" + esc(p.name) + "</u></b></p><p>℞ " + esc(r.medication + " " + r.strength) + "</p><p>Quantity: " + esc(r.quantity) + "</p><p>" + esc(r.directions) + "</p>", r.date);
+      /* same letterhead the patient prints from an approved request (print-document.js) */
+      TDPrint.prescription(p.name, TD.getRecord(TD.KEYS.prescriptions, id));
     },
     certPrint: function (id) {
-      var c = TD.getRecord(TD.KEYS.certificates, id);
-      print("DENTAL CERTIFICATE", "<p>This is to certify that <b><u>" + esc(p.name) + "</u></b> has undergone the following dental procedures:</p><ol>" +
-        procedures(c).map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") +
-        "</ol><p><b>Remarks:</b></p><p>" + esc(c.remarks) + "</p>", c.date);
+      TDPrint.certificate(p.name, TD.getRecord(TD.KEYS.certificates, id));
     },
     remove: function () {
       var booked = TD.getAppointments().some(function (a) {

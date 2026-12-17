@@ -26,7 +26,7 @@
             <section class="details-header">
                 <div>
                     <h1>Rescheduling Decision</h1>
-                    <p class="section-description">Review the request and set the new schedule.</p>
+                    <p class="section-description">Review the patient's requested schedule.</p>
                 </div>
                 <div class="badge-row" id="dcBadges"></div>
             </section>
@@ -54,20 +54,20 @@
                                     <span class="value" id="dcProcedure">—</span>
                                 </div>
                                 <div class="detail-item">
+                                    <span class="label">Payment</span>
+                                    <span class="value" id="dcPayment">—</span>
+                                </div>
+                                <div class="detail-item">
                                     <span class="label">Current Schedule</span>
                                     <span class="value" id="dcSchedule">—</span>
                                 </div>
                                 <div class="detail-item">
-                                    <span class="label">Requested</span>
-                                    <span class="value" id="dcRequested">—</span>
+                                    <span class="label">Requested Schedule</span>
+                                    <span class="value" id="dcNewSchedule">—</span>
                                 </div>
                                 <div class="detail-item">
-                                    <span class="label">Payment</span>
-                                    <span class="value" id="dcPayment">—</span>
-                                </div>
-                                <div class="detail-item full">
-                                    <span class="label">Patient's Reason</span>
-                                    <span class="value" id="dcReason">—</span>
+                                    <span class="label">Requested On</span>
+                                    <span class="value" id="dcRequested">—</span>
                                 </div>
                             </div>
                         </div>
@@ -80,23 +80,16 @@
                         <div class="card-header">
                             <div>
                                 <h2 class="section-title">Your Decision</h2>
-                                <p class="section-description">Pick a new schedule to approve, or decline the request.</p>
+                                <p class="section-description">Approving moves the appointment to the requested schedule.</p>
                             </div>
                         </div>
                         <div class="card-body">
-                            <div class="form-group" id="newDateGroup">
-                                <label class="form-label required" for="newDate">New Date</label>
-                                <input type="date" id="newDate" class="form-control">
-                                <span class="form-error">Please choose a date.</span>
+                            <div class="alert alert-warning hidden" id="dcProblem">
+                                <span>!</span>
+                                <span id="dcProblemText"></span>
                             </div>
 
-                            <div class="form-group mt-12" id="newTimeGroup">
-                                <label class="form-label required" for="newTime">New Time</label>
-                                <select id="newTime" class="form-control" disabled></select>
-                                <span class="form-error">Please choose a time.</span>
-                            </div>
-
-                            <div class="btn-row mt-20">
+                            <div class="btn-row mt-12">
                                 <button type="button" class="btn btn-success" id="approveBtn">Approve &amp; Reschedule</button>
                                 <button type="button" class="btn btn-danger" id="declineBtn">Decline Request</button>
                             </div>

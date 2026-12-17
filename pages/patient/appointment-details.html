@@ -214,11 +214,25 @@
       </main>
     </div>
 
-    <!-- CONFIRM MODAL -->
+    <!-- CONFIRM / RESCHEDULE MODAL -->
     <div class="modal-overlay" id="requestModal">
       <div class="modal">
         <h3 id="modalTitle">Confirm Request</h3>
         <p id="modalText"></p>
+
+        <div id="rescheduleFields" class="hidden">
+          <div class="form-group mt-20" id="newDateGroup">
+            <label class="form-label required" for="newDate">New Date</label>
+            <input type="date" id="newDate" class="form-control" />
+            <span class="form-error" id="newDateError"></span>
+          </div>
+
+          <div class="form-group mt-12" id="newTimeGroup">
+            <label class="form-label required" for="newTime">New Time</label>
+            <select id="newTime" class="form-control" disabled></select>
+            <span class="form-error">Please choose a time.</span>
+          </div>
+        </div>
 
         <div class="form-actions">
           <button type="button" class="btn btn-outline" id="modalCancel">
@@ -251,6 +265,16 @@
           "for-verification": { cls: "badge-info", label: "Verifying Payment" },
           paid: { cls: "badge-success", label: "Paid" },
         };
+
+        var TIME_SLOTS = [
+          "09:00 AM",
+          "10:00 AM",
+          "11:00 AM",
+          "01:00 PM",
+          "02:00 PM",
+          "03:00 PM",
+          "04:00 PM",
+        ];
 
         var appointments = [];
         var appointment = null;
@@ -296,6 +320,20 @@
             Number(parts[0]),
             Number(parts[1]) - 1,
             Number(parts[2]),
+          );
+        }
+
+        function toIso(date) {
+          function pad(n) {
+            return n < 10 ? "0" + n : String(n);
+          }
+
+          return (
+            date.getFullYear() +
+            "-" +
+            pad(date.getMonth() + 1) +
+            "-" +
+            pad(date.getDate())
           );
         }
 
@@ -458,11 +496,13 @@
 
         function renderActions(appt) {
           var active = appt.status === "pending" || appt.status === "confirmed";
-          var needsPayment =
-            appt.paymentStatus === "unpaid" && appt.status !== "cancelled";
+          var unpaid = appt.paymentStatus === "unpaid";
           var hasRequest = Boolean(appt.request);
 
-          el("payBtn").classList.toggle("hidden", !needsPayment);
+          el("payBtn").classList.toggle(
+            "hidden",
+            !(unpaid && appt.status !== "cancelled"),
+          );
 
           var rescheduleBtn = el("rescheduleBtn");
           var hint = el("actionsHint");
@@ -473,13 +513,19 @@
           }
 
           el("actionsCard").classList.remove("hidden");
-          el("cancelBtn").classList.remove("hidden");
 
-          rescheduleBtn.classList.toggle("hidden", hasRequest);
+          /* the clinic can't see unpaid bookings, so no requests yet */
+          rescheduleBtn.classList.toggle("hidden", hasRequest || unpaid);
 
           if (hasRequest) {
             hint.textContent =
               "Your reschedule request is waiting for the clinic's decision. You can still cancel the appointment.";
+            return;
+          }
+
+          if (unpaid) {
+            hint.textContent =
+              "Pay the consultation fee to send your booking to the clinic. You can reschedule after that.";
             return;
           }
 
@@ -495,7 +541,7 @@
               "Reschedule requests must be sent at least 24 hours before your appointment. You can still cancel anytime.";
           } else {
             hint.textContent =
-              "Request a new time from the clinic, or cancel anytime. Cancelling doesn't need approval.";
+              "Request a new date and time, or cancel anytime. Cancelling doesn't need approval.";
           }
         }
 
@@ -510,8 +556,18 @@
           }
 
           if (appt.request) {
+            var requested =
+              appt.request.date && appt.request.time
+                ? " for " +
+                  formatLongDate(appt.request.date) +
+                  " at " +
+                  appt.request.time
+                : "";
+
             message.textContent =
-              "Your reschedule request has been sent. The clinic will review it shortly.";
+              "Your reschedule request" +
+              requested +
+              " has been sent. Your current schedule stays until the clinic approves it.";
 
             notice.classList.remove("hidden");
             return;
@@ -575,6 +631,88 @@
           renderRequestNotice(appointment);
         }
 
+        /* ---------- new schedule ---------- */
+
+        /* "" when the date can be requested, otherwise the reason it can't */
+        function dateProblem(iso) {
+          if (!iso) return "Please choose a date.";
+
+          if (iso < el("newDate").min) {
+            return "Please pick a date at least 2 days from today.";
+          }
+
+          if (parseDate(iso).getDay() === 0) {
+            return "The clinic is closed on Sundays.";
+          }
+
+          var fullDay = load("tandemBlockedDates", []).some(function (b) {
+            return b.date === iso && (!b.times || !b.times.length);
+          });
+
+          return fullDay ? "The clinic is closed on that date." : "";
+        }
+
+        function openTimes(iso) {
+          var taken = load("tandemAppointments", [])
+            .filter(function (a) {
+              return a.date === iso && a.status !== "cancelled";
+            })
+            .map(function (a) {
+              return a.time;
+            });
+
+          var closed = [];
+
+          load("tandemBlockedDates", []).forEach(function (b) {
+            if (b.date === iso && b.times) closed = closed.concat(b.times);
+          });
+
+          return TIME_SLOTS.filter(function (time) {
+            return taken.indexOf(time) === -1 && closed.indexOf(time) === -1;
+          });
+        }
+
+        function fillTimes() {
+          var iso = el("newDate").value;
+          var problem = dateProblem(iso);
+          var times = problem ? [] : openTimes(iso);
+          var select = el("newTime");
+
+          if (!problem && !times.length) {
+            problem = "No slots left on this date. Please choose another day.";
+          }
+
+          select.innerHTML = "";
+          select.add(
+            new Option(
+              times.length ? "Select a time" : "Choose a date first",
+              "",
+            ),
+          );
+
+          times.forEach(function (time) {
+            select.add(new Option(time, time));
+          });
+
+          select.disabled = !times.length;
+
+          el("newDateError").textContent = problem;
+          el("newDateGroup").classList.toggle(
+            "invalid",
+            Boolean(iso && problem),
+          );
+          el("newTimeGroup").classList.remove("invalid");
+        }
+
+        function resetSchedulePicker() {
+          var earliest = new Date();
+          earliest.setDate(earliest.getDate() + 2);
+
+          el("newDate").min = toIso(earliest);
+          el("newDate").value = "";
+          fillTimes();
+        }
+
         /* ---------- modal ---------- */
 
         function cancelText(appt) {
@@ -603,6 +741,8 @@
 
           var confirmBtn = el("modalConfirm");
 
+          el("rescheduleFields").classList.toggle("hidden", type === "cancel");
+
           if (type === "cancel") {
             el("modalTitle").textContent = "Cancel this appointment?";
             el("modalText").textContent = cancelText(appointment);
@@ -610,9 +750,10 @@
             confirmBtn.textContent = "Cancel Appointment";
             confirmBtn.className = "btn btn-danger";
           } else {
-            el("modalTitle").textContent = "Request a reschedule?";
+            resetSchedulePicker();
+            el("modalTitle").textContent = "Request a reschedule";
             el("modalText").textContent =
-              "The clinic will review your request and get back to you with a new schedule.";
+              "Choose your preferred date and time. The clinic will approve or decline it.";
             el("modalCancel").textContent = "Go Back";
             confirmBtn.textContent = "Send Request";
             confirmBtn.className = "btn btn-primary";
@@ -626,8 +767,25 @@
         }
 
         function sendRequest() {
+          var date = el("newDate").value;
+          var time = el("newTime").value;
+          var problem = dateProblem(date);
+
+          if (problem) {
+            el("newDateError").textContent = problem;
+            el("newDateGroup").classList.add("invalid");
+            return;
+          }
+
+          if (!time || openTimes(date).indexOf(time) === -1) {
+            el("newTimeGroup").classList.add("invalid");
+            return;
+          }
+
           appointment.request = {
             type: "reschedule",
+            date: date,
+            time: time,
             requestedAt: new Date().toISOString(),
           };
 
@@ -690,6 +848,12 @@
 
           el("cancelBtn").addEventListener("click", function () {
             openModal("cancel");
+          });
+
+          el("newDate").addEventListener("change", fillTimes);
+
+          el("newTime").addEventListener("change", function () {
+            el("newTimeGroup").classList.remove("invalid");
           });
 
           el("modalCancel").addEventListener("click", closeModal);

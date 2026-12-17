@@ -2,7 +2,9 @@
    TanDEM - OWNER RESCHEDULING REQUESTS
    Used by rescheduling-requests.html (list) and
    rescheduling-decision.html (decision).
-   Patient requests live on appointment.request = { type: "reschedule", ... }
+   The patient picks the new schedule:
+   appointment.request = { type: "reschedule", date, time, requestedAt }
+   The owner only approves or declines it.
 ===================================== */
 
 (function () {
@@ -23,10 +25,27 @@
     });
   }
 
-  function renderTabCounts() {
-    var c = TD.counts(list);
-    el("countReschedule").textContent = c.reschedule;
-    el("countCancel").textContent = c.cancel;
+  function requestedSchedule(a) {
+    var r = a.request;
+    return r.date && r.time ? TD.formatLongDate(r.date) + " · " + r.time : "Not specified";
+  }
+
+  /* "" when the requested slot can still be booked */
+  function slotProblem(a) {
+    var r = a.request;
+    if (!r.date || !r.time) return "This request has no new schedule. Please decline it.";
+
+    var problem = TD.dateProblem(r.date);
+    if (problem) return problem;
+
+    var select = document.createElement("select");
+    TD.fillTimeSelect(select, r.date, list, a.id);
+
+    var open = Array.prototype.some.call(select.options, function (o) {
+      return o.value === r.time && !o.disabled;
+    });
+
+    return open ? "" : "The requested time is no longer available.";
   }
 
   /* ---------- list page ---------- */
@@ -51,7 +70,7 @@
         '<span class="table-subtext">' + esc(a.id) + "</span></td>" +
         "<td>" + esc(a.procedure) + "</td>" +
         "<td>" + esc(TD.formatDate(a.date)) + " · " + esc(a.time) + "</td>" +
-        '<td class="cell-truncate">' + esc(a.request.reason || "No reason given") + "</td>" +
+        "<td>" + esc(requestedSchedule(a)) + "</td>" +
         "<td>" + (a.request.requestedAt ? esc(TD.timeAgo(a.request.requestedAt)) : "—") + "</td>" +
         '<td><a href="#" class="text-link" data-review="' + esc(a.id) + '">Review</a></td>' +
         "</tr>"
@@ -68,6 +87,16 @@
 
   /* ---------- decision page ---------- */
 
+  function finish(message) {
+    TD.saveAppointments(list);
+    el("approveBtn").disabled = true;
+    el("declineBtn").disabled = true;
+    TD.toast(message);
+    setTimeout(function () {
+      window.location.href = "rescheduling-requests.html";
+    }, 900);
+  }
+
   function initDecision() {
     var id = TD.getSelectedId();
     var appt = list.filter(function (a) { return a.id === id; })[0];
@@ -83,55 +112,33 @@
     el("dcId").textContent = appt.id;
     el("dcProcedure").textContent = appt.procedure;
     el("dcSchedule").textContent = TD.formatLongDate(appt.date) + " · " + appt.time;
+    el("dcNewSchedule").textContent = requestedSchedule(appt);
     el("dcRequested").textContent = appt.request.requestedAt ? TD.formatDateTime(appt.request.requestedAt) : "—";
     el("dcPayment").innerHTML = TD.paymentBadge(appt);
-    el("dcReason").textContent = appt.request.reason || "The patient didn't give a reason.";
 
-    var dateInput = el("newDate");
-    var timeSelect = el("newTime");
+    function showProblem() {
+      var problem = slotProblem(appt);
+      el("dcProblem").classList.toggle("hidden", !problem);
+      el("dcProblemText").textContent = problem;
+      el("approveBtn").disabled = Boolean(problem);
+      return problem;
+    }
 
-    dateInput.min = TD.todayIso();
-    TD.fillTimeSelect(timeSelect, "", list, appt.id);
-
-    dateInput.addEventListener("change", function () {
-      var problem = TD.dateProblem(dateInput.value);
-
-      if (problem) {
-        TD.setInvalid("newDateGroup", true, problem);
-        TD.fillTimeSelect(timeSelect, "", list, appt.id);
-        return;
-      }
-
-      TD.setInvalid("newDateGroup", false);
-      var available = TD.fillTimeSelect(timeSelect, dateInput.value, list, appt.id);
-      if (!available) {
-        TD.setInvalid("newDateGroup", true, "No slots left on this date. Please choose another day.");
-      }
-    });
+    showProblem();
 
     el("approveBtn").addEventListener("click", function () {
-      var problem = TD.dateProblem(dateInput.value);
-      var time = timeSelect.value;
-
-      TD.setInvalid("newDateGroup", Boolean(problem), problem);
-      TD.setInvalid("newTimeGroup", !problem && !time);
-
-      if (problem || !time) return;
+      /* check again: the slot may have been taken since the page loaded */
+      if (showProblem()) return;
 
       var oldText = TD.formatDate(appt.date) + " " + appt.time;
 
-      appt.date = dateInput.value;
-      appt.time = time;
+      appt.date = appt.request.date;
+      appt.time = appt.request.time;
       appt.lastRequestDecision = { type: TYPE, decision: "approved", at: new Date().toISOString() };
       appt.request = null;
 
       TD.addHistory(appt, "Reschedule approved: " + oldText + " → " + TD.formatDate(appt.date) + " " + appt.time);
-      TD.saveAppointments(list);
-
-      TD.toast("Rescheduled to " + TD.formatDate(appt.date) + " at " + appt.time + ".");
-      setTimeout(function () {
-        window.location.href = "rescheduling-requests.html";
-      }, 900);
+      finish("Rescheduled to " + TD.formatDate(appt.date) + " at " + appt.time + ".");
     });
 
     el("declineBtn").addEventListener("click", function () {
@@ -141,19 +148,14 @@
           text: "The appointment stays at its current schedule.",
           confirmLabel: "Decline Request",
           danger: true,
-          field: { label: "Reason", placeholder: "e.g. No other slots available that week", required: true },
+          field: { label: "Reason", placeholder: "e.g. Dentist unavailable at that time", required: true },
         },
         function (reason) {
           appt.lastRequestDecision = { type: TYPE, decision: "declined", reason: reason, at: new Date().toISOString() };
           appt.request = null;
 
           TD.addHistory(appt, "Reschedule request declined: " + reason);
-          TD.saveAppointments(list);
-
-          TD.toast("Request declined.");
-          setTimeout(function () {
-            window.location.href = "rescheduling-requests.html";
-          }, 900);
+          finish("Request declined.");
         }
       );
     });

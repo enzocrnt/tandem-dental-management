@@ -1,6 +1,7 @@
 /* =====================================
    TanDEM - OWNER APPOINTMENTS LIST
    Tabs, search, date filter and the walk-in booking form.
+   Cancelled appointments are not listed.
 ===================================== */
 
 (function () {
@@ -14,7 +15,6 @@
     { key: "pending", label: "Pending" },
     { key: "confirmed", label: "Confirmed" },
     { key: "completed", label: "Completed" },
-    { key: "cancelled", label: "Cancelled" },
     { key: "missed", label: "Missed" },
   ];
 
@@ -26,6 +26,11 @@
   }
 
   /* ---------- list ---------- */
+
+  /* the full list is kept for saving; this is only what's shown */
+  function listed() {
+    return list.filter(function (a) { return a.status !== "cancelled"; });
+  }
 
   function matches(a) {
     if (activeTab !== "all" && a.status !== activeTab) return false;
@@ -43,10 +48,12 @@
   }
 
   function renderTabs() {
+    var shown = listed();
+
     el("tabs").innerHTML = TABS.map(function (tab) {
       var count = tab.key === "all"
-        ? list.length
-        : list.filter(function (a) { return a.status === tab.key; }).length;
+        ? shown.length
+        : shown.filter(function (a) { return a.status === tab.key; }).length;
 
       return (
         '<button type="button" class="tab' + (tab.key === activeTab ? " active" : "") +
@@ -57,7 +64,7 @@
   }
 
   function renderTable() {
-    var rows = TD.sortByDateTime(list.filter(matches), true);
+    var rows = TD.sortByDateTime(listed().filter(matches), true);
     var body = el("apptTable");
 
     if (!rows.length) {
@@ -183,7 +190,7 @@
       source: "walk-in",
       createdAt: now,
       payment: paid
-        ? { method: "Cash (at clinic)", reference: "—", proofName: "", verifiedAt: now }
+        ? { method: "Cash (at clinic)", proofName: "", verifiedAt: now }
         : null,
       history: [{ text: "Booked by the clinic", at: now }],
     };

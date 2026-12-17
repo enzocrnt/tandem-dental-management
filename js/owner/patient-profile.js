@@ -43,7 +43,6 @@
     if (now.getMonth() < b.getMonth() || (now.getMonth() === b.getMonth() && now.getDate() < b.getDate())) y--;
     return y;
   }
-  function birth(iso) { return iso ? TD.formatDate(iso) + " (" + age(iso) + " years old)" : ""; }
   function entries(list, html) { return list.map(function (x) { return '<div class="entry">' + html(x) + "</div>"; }).join("") || '<p class="text-muted">Nothing recorded yet.</p>'; }
   function row(label, value) { return '<div class="info-row"><span class="label">' + label + '</span><span class="value">' + esc(value || "—") + "</span></div>"; }
   function noteHtml(n) { return "<strong>" + esc(n.date + " · " + n.type) + "</strong><br>" + esc(n.note); }
@@ -56,7 +55,9 @@
         return a.patientId ? a.patientId === p.id : TD.patientName(a) === p.name;
       }), true).slice(0, 5);
       return head("Contact information", edit("info")) +
-        INFO.slice(1).map(function (f) { return row(f[1], f[0] === "birthdate" ? birth(p.birthdate) : p[f[0]]); }).join("") +
+        INFO.slice(1).map(function (f) {
+          return f[0] === "birthdate" ? row(f[1], p.birthdate && TD.formatDate(p.birthdate)) + row("Age", p.birthdate && age(p.birthdate) + " years old") : row(f[1], p[f[0]]);
+        }).join("") +
         head("Health summary", edit("history")) + row("Conditions", h.medicalConditions) + row("Medications", h.medications) +
         "<h3>Recent appointments</h3>" + entries(appts, function (a) {
           return esc(TD.formatDate(a.date) + " · " + a.time + " · " + a.procedure) + " " + TD.statusBadge(a) + button("View", "appt", a.id);

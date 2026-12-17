@@ -28,7 +28,8 @@
      paymentStatus: unpaid | for-verification | paid,
      fee, notes, createdAt, source,
      payment: { method, reference, proofName, submittedAt, verifiedAt, rejectedReason, rejectedAt },
-     request: { type: "reschedule" | "cancel", requestedAt, reason } | null,
+     request: { type: "reschedule", date, time, requestedAt } | null,
+     (patients cancel instantly, so there is no "cancel" request)
      history: [ { text, at } ] }
 ===================================== */
 
@@ -44,6 +45,7 @@
   procedures: "tandemProcedures",
   blocked: "tandemBlockedDates",
   version: "tandemBaselineVersion",
+  ownerSession: "tandemOwnerSession",
 
   patients: "tandemPatients",
   medicalHistory: "tandemMedicalHistory",
@@ -60,7 +62,10 @@
   /* bump this number to force one more automatic reset */
   var BASELINE_VERSION = "1";
 
-  var CONSULTATION_FEE = 800;
+  /* fee and time slots come from Clinic > Settings (clinic-settings.js) */
+  var CLINIC = window.TDClinic ? window.TDClinic.get() : null;
+
+  var CONSULTATION_FEE = CLINIC ? CLINIC.fee : 800;
 
   var DEFAULT_PATIENT = {
     name: "Patricia Reyes",
@@ -68,7 +73,7 @@
     phone: "0917 123 4567",
   };
 
-  var TIME_SLOTS = [
+  var TIME_SLOTS = CLINIC ? window.TDClinic.sortSlots(CLINIC.slots) : [
     "09:00 AM",
     "10:00 AM",
     "11:00 AM",
@@ -313,6 +318,7 @@
   function resetDemo() {
     save(KEYS.appointments, seedAppointments());
     save(KEYS.blocked, []);
+    save(KEYS.patientRequests, []);
     save(KEYS.patient, DEFAULT_PATIENT);
 
     try {
@@ -869,7 +875,8 @@
   }
 
   function savePatientRequest(data) {
-    if (!data || !data.patientId) {
+    /* portal requests may come from a patient not yet in the directory */
+    if (!data || (!data.patientId && !data.patientName)) {
       throw new Error("A patient must be selected.");
     }
 

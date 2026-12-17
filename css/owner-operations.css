@@ -538,3 +538,81 @@ textarea.form-control {
     .toolbar .form-control { min-width: 0; width: 100%; }
     .toast { left: 16px; right: 16px; bottom: 16px; }
 }
+
+/* CLINIC SETTINGS */
+
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+}
+
+.slot-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.slot-option:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+.setting-hours {
+    padding: 10px 0;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+/* REPORTS */
+
+.report-range {
+    min-width: 180px;
+}
+
+.bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.bar-row {
+    display: grid;
+    grid-template-columns: minmax(90px, 140px) 1fr auto;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.bar-label {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.bar-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--primary-light);
+    overflow: hidden;
+}
+
+.bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary);
+}
+
+.bar-value {
+    min-width: 70px;
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}

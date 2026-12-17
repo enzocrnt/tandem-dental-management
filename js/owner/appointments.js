@@ -208,6 +208,11 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     list = TD.getAppointments();
+
+    /* the dashboard links here with #pending, #confirmed, ... */
+    var hashTab = window.location.hash.slice(1);
+    if (TABS.some(function (t) { return t.key === hashTab; })) activeTab = hashTab;
+
     render();
 
     el("tabs").addEventListener("click", function (event) {

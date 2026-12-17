@@ -18,11 +18,13 @@
     appointments: "tandemAppointments",
     selected: "tandemSelectedAppointment",
     blocked: "tandemBlockedDates",
+    procedures: "tandemProcedures",
   };
 
-  var CONSULTATION_FEE = 800;
+  var CLINIC = window.TDClinic ? window.TDClinic.get() : null;
+  var CONSULTATION_FEE = CLINIC ? CLINIC.fee : 800;
 
-  var TIME_SLOTS = [
+  var TIME_SLOTS = CLINIC ? window.TDClinic.sortSlots(CLINIC.slots) : [
     "09:00 AM",
     "10:00 AM",
     "11:00 AM",
@@ -123,6 +125,53 @@
 
   var form, dateInput, slotsBox, timeHint;
   var sumProcedure, sumDate, sumTime;
+
+  /* ---------- procedures (from the owner's Services page) ---------- */
+
+  var PROC_ICONS = [
+    ["icon-blue", "☺"],
+    ["icon-green", "✦"],
+    ["icon-orange", "◆"],
+    ["icon-red", "✚"],
+  ];
+
+  function escapeText(text) {
+    return String(text == null ? "" : text).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* Rebuilds the procedure cards from the owner's active services.
+     If the owner list was never saved, the cards in the HTML stay. */
+  function renderProcedures() {
+    var list = load(KEYS.procedures, null);
+    if (!Array.isArray(list)) return;
+
+    var grid = document.querySelector("#procedureGroup .option-grid");
+    if (!grid) return;
+
+    var active = list.filter(function (p) { return p.active; });
+
+    if (!active.length) {
+      grid.innerHTML =
+        '<p class="text-muted">No procedures are open for online booking right now. Please call the clinic.</p>';
+      return;
+    }
+
+    grid.innerHTML = active.map(function (p, i) {
+      var ic = PROC_ICONS[i % PROC_ICONS.length];
+      var meta = [p.description, p.duration ? p.duration + " mins" : ""].filter(Boolean).join(" · ");
+      return (
+        '<label class="option-card">' +
+        '<input type="checkbox" name="procedure" value="' + escapeText(p.name) + '" />' +
+        '<div class="option-card-body">' +
+        '<div class="icon-box ' + ic[0] + '">' + ic[1] + "</div>" +
+        '<div><div class="option-title">' + escapeText(p.name) + "</div>" +
+        '<div class="option-desc">' + escapeText(meta) + "</div></div>" +
+        "</div></label>"
+      );
+    }).join("");
+  }
 
   function getProcedureList() {
     return Array.prototype.map.call(
@@ -415,6 +464,8 @@
     var earliest = new Date();
     earliest.setDate(earliest.getDate() + 2);
     dateInput.min = toIso(earliest);
+
+    renderProcedures();
 
     /* events */
     document

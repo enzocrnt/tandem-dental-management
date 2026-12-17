@@ -28,41 +28,64 @@
             <a href="appointments/appointments.html#new" class="btn btn-primary">+ Walk-In Appointment</a>
         </section>
 
-        <section class="stats-grid">
-            <div class="card stat-card">
+        <section class="stats-grid" aria-label="Waiting on you">
+            <a href="appointments/appointments.html#pending" class="card stat-card stat-link">
                 <div>
                     <div class="stat-label">Pending Bookings</div>
                     <div class="stat-value" id="statBookings">0</div>
                     <div class="stat-caption">Awaiting review</div>
                 </div>
-                <div class="icon-box icon-green">▣</div>
-            </div>
+                <div class="icon-box icon-green" data-icon="appointments"></div>
+            </a>
 
-            <div class="card stat-card">
+            <a href="requests/rescheduling-requests.html" class="card stat-card stat-link" id="statRequestsLink">
                 <div>
                     <div class="stat-label">Pending Requests</div>
                     <div class="stat-value" id="statRequests">0</div>
-                    <div class="stat-caption">Rescheduling</div>
+                    <div class="stat-caption" id="statRequestsCaption">Reschedule and documents</div>
                 </div>
-                <div class="icon-box icon-orange">↻</div>
-            </div>
+                <div class="icon-box icon-orange" data-icon="documents"></div>
+            </a>
 
-            <div class="card stat-card">
+            <a href="schedule/schedule.html" class="card stat-card stat-link">
                 <div>
                     <div class="stat-label">Today's Appointments</div>
                     <div class="stat-value" id="statToday">0</div>
-                    <div class="stat-caption">Scheduled for today</div>
+                    <div class="stat-caption" id="statTodayCaption">Scheduled for today</div>
                 </div>
-                <div class="icon-box icon-blue">▦</div>
-            </div>
+                <div class="icon-box icon-blue" data-icon="clock"></div>
+            </a>
 
-            <div class="card stat-card">
+            <a href="appointments/payment-verification.html" class="card stat-card stat-link">
                 <div>
                     <div class="stat-label">Payments to Verify</div>
                     <div class="stat-value" id="statPayments">0</div>
                     <div class="stat-caption">Proof submitted</div>
                 </div>
-                <div class="icon-box icon-red">₱</div>
+                <div class="icon-box icon-red" data-icon="payments"></div>
+            </a>
+        </section>
+
+        <section class="insight-grid" aria-label="Clinic at a glance">
+            <div class="card insight-card">
+                <div class="stat-label">Collected Today</div>
+                <div class="insight-value" id="statCollectedToday">₱0.00</div>
+                <div class="stat-caption" id="statCollectedTodayCaption">0 payments verified</div>
+            </div>
+            <div class="card insight-card">
+                <div class="stat-label">Collected This Month</div>
+                <div class="insight-value" id="statCollectedMonth">₱0.00</div>
+                <div class="stat-caption" id="statCollectedMonthCaption">0 payments verified</div>
+            </div>
+            <a href="patients/patients.html" class="card insight-card stat-link">
+                <div class="stat-label">Patients</div>
+                <div class="insight-value" id="statPatients">0</div>
+                <div class="stat-caption" id="statPatientsCaption">0 new this month</div>
+            </a>
+            <div class="card insight-card next-up" id="nextUp">
+                <div class="stat-label">Next Up</div>
+                <div class="insight-value">—</div>
+                <div class="stat-caption">No more patients today</div>
             </div>
         </section>
 
@@ -82,6 +105,7 @@
                     <div class="appointment-toolbar">
                         <div class="appointment-filters">
                             <button class="filter-button active" data-filter="all">All</button>
+                            <button class="filter-button" data-filter="pending">Pending</button>
                             <button class="filter-button" data-filter="confirmed">Confirmed</button>
                             <button class="filter-button" data-filter="completed">Completed</button>
                             <button class="filter-button" data-filter="missed">Missed</button>
@@ -130,12 +154,13 @@
                     </div>
 
                     <div id="actionList"></div>
+                    <button type="button" class="show-all hidden" id="actionMore" aria-expanded="false"></button>
                 </section>
 
                 <section class="card">
                     <div class="card-header">
                         <h2 class="section-title">Notifications</h2>
-                        <a href="appointments/appointments.html" class="text-link">View All</a>
+                        <button type="button" class="text-link link-button" data-open-notifications>View All</button>
                     </div>
 
                     <div id="notificationList"></div>
@@ -148,6 +173,8 @@
     </main>
 
 </div>
+
+<script src="../../js/shared/clinic-settings.js"></script>
 
 <script src="../../js/shared/storage.js"></script>
 <script src="../../js/shared/owner-layout.js"></script>

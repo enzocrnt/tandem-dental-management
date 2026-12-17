@@ -188,7 +188,7 @@
                   <div>
                     <h2 class="section-title">2. Choose Date &amp; Time</h2>
                     <p class="section-description">
-                      Clinic hours: Monday to Saturday, 9:00 AM – 5:00 PM.
+                      Clinic hours: <span data-clinic="hours">Monday to Saturday, 9:00 AM – 5:00 PM</span>.
                     </p>
                   </div>
                 </div>
@@ -270,7 +270,7 @@
 
                   <div class="summary-total">
                     <span>Consultation Fee</span>
-                    <span class="amount">₱800.00</span>
+                    <span class="amount" data-clinic="fee">₱800.00</span>
                   </div>
 
                   <div class="alert alert-info mt-20">
@@ -349,6 +349,7 @@
       </div>
     </div>
 
+    <script src="../../js/shared/clinic-settings.js"></script>
     <script src="../../js/shared/patient-layout.js"></script>
     <script src="../../js/patient/booking.js"></script>
   </body>

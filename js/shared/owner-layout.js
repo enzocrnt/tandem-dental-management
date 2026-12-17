@@ -10,6 +10,23 @@
 
   var TD = window.TD;
 
+  /* ---------- owner session ----------
+     No session -> owner login, then back to this page. */
+  if (!TD.load(TD.KEYS.ownerSession, null)) {
+    var here = window.location.pathname.split("/pages/owner/")[1] || "dashboard.html";
+    window.location.replace(TD.url("login.html") + "?next=" + encodeURIComponent(here));
+    return;
+  }
+
+  function logout() {
+    try {
+      localStorage.removeItem(TD.KEYS.ownerSession);
+    } catch (e) {
+      /* storage unavailable: mockup keeps working */
+    }
+    window.location.href = TD.url("login.html");
+  }
+
   /* ---------- paid bookings only ----------
      Owner pages see walk-ins (booked by the clinic) and portal
      bookings once proof of payment has been sent. Unpaid ones stay
@@ -54,13 +71,12 @@
   var ICONS = {
     dashboard: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     appointments: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
-    requests: '<path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>',
-    "request-forms": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
-    schedule: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     payments: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
     patients: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     documents: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     services: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    reports: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>'
@@ -74,17 +90,109 @@
     );
   }
 
+  /* Sidebar groups. A group with `children` opens into sub-tabs.
+     `pages` lists extra pages (detail screens) that belong to an item. */
   var NAV = [
     { key: "dashboard", label: "Dashboard", href: "dashboard.html" },
-    { key: "appointments", label: "Appointments", href: "appointments/appointments.html" },
-    { key: "requests", label: "Rescheduling", href: "requests/rescheduling-requests.html" },
-    { key: "request-forms", label: "Request Forms", href: "request-forms/request-forms.html" },
-    { key: "schedule", label: "Schedule", href: "schedule/schedule.html" },
-    { key: "payments", label: "Payments", href: "payments/payments.html" },
-    { key: "patients", label: "Patients", href: "patients/patients.html" },
-    { key: "documents", label: "Documents", href: "documents/documents.html" },
-    { key: "services", label: "Services", href: "services/procedures.html" }
+    {
+      key: "appointments", label: "Appointments",
+      children: [
+        { label: "All Appointments", href: "appointments/appointments.html", pages: ["appointments/appointment-details.html"] },
+        { label: "Calendar", href: "schedule/schedule.html" },
+        { label: "Reschedule Requests", href: "requests/rescheduling-requests.html", pages: ["requests/rescheduling-decision.html"], count: "reschedule" }
+      ]
+    },
+    { key: "patients", label: "Patients", href: "patients/patients.html", pages: ["patients/patient-profile.html"] },
+    {
+      key: "payments", label: "Billing",
+      children: [
+        { label: "Payments", href: "payments/payments.html" },
+        { label: "Verify Payments", href: "appointments/payment-verification.html", count: "verify" }
+      ]
+    },
+    {
+      key: "documents", label: "Documents",
+      children: [
+        { label: "Overview", href: "documents/documents.html" },
+        { label: "Prescriptions", href: "documents/prescriptions.html" },
+        { label: "Certificates", href: "documents/certificates.html" },
+        { label: "Patient Requests", href: "request-forms/request-forms.html", count: "docRequests" }
+      ]
+    },
+    { key: "reports", label: "Reports", href: "reports/reports.html" },
+    {
+      key: "services", label: "Clinic",
+      children: [
+        { label: "Services", href: "services/procedures.html" },
+        { label: "Settings", href: "clinic/settings.html" }
+      ]
+    }
   ];
+
+  /* true when the current page is this item (or one of its detail pages) */
+  function isCurrent(item) {
+    var path = window.location.pathname;
+    return [item.href].concat(item.pages || []).some(function (href) {
+      return href && path.slice(-("/pages/owner/" + href).length) === "/pages/owner/" + href;
+    });
+  }
+
+  function navCounts() {
+    var c = TD.counts(TD.getAppointments());
+    var docs = (TD.getPatientRequests ? TD.getPatientRequests() : []).filter(function (r) {
+      return (r.status || "pending") === "pending";
+    }).length;
+    return { reschedule: c.pendingRequests, verify: c.toVerify, docRequests: docs };
+  }
+
+  var OPEN_KEY = "tandemOwnerNavOpen";
+
+  function pendingDocRequests() {
+    return (TD.getPatientRequests ? TD.getPatientRequests() : []).filter(function (r) {
+      return (r.status || "pending") === "pending";
+    });
+  }
+
+  /* everything waiting on the owner, newest first.
+     Used by the bell panel and the dashboard. */
+  function ownerNotifications() {
+    var esc = TD.escapeHtml;
+    var events = [];
+
+    TD.getAppointments().forEach(function (a) {
+      var name = esc(TD.patientName(a));
+      var active = a.status !== "cancelled";
+
+      if (a.createdAt && a.source !== "walk-in" && a.status === "pending") {
+        events.push({ at: a.createdAt, icon: "appointments", go: "appointments/appointment-details.html", id: a.id,
+          html: "<strong>New booking</strong> from " + name + " for " + esc(a.procedure) + "." });
+      }
+      if (active && a.payment && a.payment.submittedAt && a.paymentStatus === "for-verification") {
+        events.push({ at: a.payment.submittedAt, icon: "payments", go: "appointments/payment-verification.html", id: a.id,
+          html: "<strong>Payment proof</strong> submitted by " + name + "." });
+      }
+      if (active && a.request && a.request.type === "reschedule" && a.request.requestedAt) {
+        events.push({ at: a.request.requestedAt, icon: "appointments", go: "requests/rescheduling-decision.html", id: a.id,
+          html: "<strong>Reschedule request</strong> from " + name + "." });
+      }
+    });
+
+    pendingDocRequests().forEach(function (r) {
+      events.push({ at: r.createdAt || r.date, icon: "documents", go: "request-forms/request-forms.html", id: "",
+        html: "<strong>Document request</strong> from " + esc(r.patientName || "a patient") + "." });
+    });
+
+    return events.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+  }
+
+  function notificationHtml(e) {
+    return (
+      '<button type="button" class="notification-item" data-go="' + e.go + '" data-id="' + TD.escapeHtml(e.id) + '">' +
+      '<span class="notification-icon">' + icon(e.icon) + "</span>" +
+      '<span><span class="notification-text">' + e.html + "</span>" +
+      '<span class="notification-time">' + TD.escapeHtml(TD.timeAgo(e.at)) + "</span></span></button>"
+    );
+  }
 
   var toastTimer = null;
 
@@ -199,15 +307,48 @@
     if (!host) return;
 
     var active = document.body.getAttribute("data-nav");
-    var counts = TD.counts(TD.getAppointments());
-    var alerts = counts.pendingBookings + counts.pendingRequests + counts.toVerify;
+    var notes = ownerNotifications();
+    var doctor = window.TDClinic ? window.TDClinic.get().doctorName : "Dr. Michelle Tan";
+    var alerts = notes.length;
+
+    var badge = navCounts();
+    var opened = TD.load(OPEN_KEY, {});
+
+    function countPill(key) {
+      var n = key ? badge[key] : 0;
+      return n ? '<span class="sidebar-count">' + n + "</span>" : "";
+    }
+
+    function link(item, cls, iconHtml, force) {
+      var on = force || isCurrent(item);
+      return (
+        '<a href="' + TD.url(item.href) + '" class="' + cls + (on ? " active" : "") + '"' +
+        (on ? ' aria-current="page"' : "") + ">" + iconHtml +
+        "<span>" + item.label + "</span>" + countPill(item.count) + "</a>"
+      );
+    }
 
     var links = NAV.map(function (item) {
-      var on = item.key === active;
+      if (!item.children) {
+        return link(item, "sidebar-link", icon(item.key), item.key === active);
+      }
+
+      var hasCurrent = item.children.some(isCurrent) || item.key === active;
+      var open = hasCurrent || opened[item.key];
+      var total = item.children.reduce(function (sum, c) { return sum + (c.count ? badge[c.count] : 0); }, 0);
+      var id = "subnav-" + item.key;
+
       return (
-        '<a href="' + TD.url(item.href) + '" class="sidebar-link' + (on ? " active" : "") + '"' +
-        (on ? ' aria-current="page"' : "") + ">" +
-        icon(item.key) + "<span>" + item.label + "</span></a>"
+        '<div class="sidebar-group' + (open ? " open" : "") + (hasCurrent ? " current" : "") + '">' +
+          '<button type="button" class="sidebar-link sidebar-toggle" data-group="' + item.key + '" aria-expanded="' + (open ? "true" : "false") + '" aria-controls="' + id + '">' +
+            icon(item.key) + "<span>" + item.label + "</span>" +
+            (open || !total ? "" : '<span class="sidebar-count">' + total + "</span>") +
+            '<svg class="sidebar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>' +
+          "</button>" +
+          '<div class="sidebar-sub" id="' + id + '">' +
+            item.children.map(function (child) { return link(child, "sidebar-sublink", ""); }).join("") +
+          "</div>" +
+        "</div>"
       );
     }).join("");
 
@@ -219,7 +360,7 @@
         "<span>TanDEM</span>" +
       "</a>" +
       '<nav class="sidebar-nav" aria-label="Owner navigation">' + links + "</nav>" +
-      '<a href="' + TD.url("../patient/login.html") + '" class="sidebar-link sidebar-logout">' +
+      '<a href="' + TD.url("login.html") + '" class="sidebar-link sidebar-logout" id="logoutLink">' +
         icon("logout") + "<span>Log Out</span></a>";
 
     var topbar = document.createElement("header");
@@ -229,12 +370,18 @@
         icon("menu") + "</button>" +
       '<div class="topbar-actions">' +
         '<button type="button" class="notification-button" id="notifyBtn" aria-label="Notifications">' +
-          icon("bell") + (alerts ? '<span class="notification-dot"></span>' : "") +
+          icon("bell") + (alerts ? '<span class="notification-dot">' + (alerts > 9 ? "9+" : alerts) + "</span>" : "") +
         "</button>" +
+        '<div class="notification-panel" id="notifyPanel" hidden>' +
+          '<div class="notification-panel-head"><strong>Notifications</strong><span>' + alerts + " waiting</span></div>" +
+          '<div class="notification-panel-list">' +
+            (notes.length ? notes.slice(0, 8).map(notificationHtml).join("") : '<p class="notification-empty">You\'re all caught up.</p>') +
+          "</div>" +
+        "</div>" +
         '<div class="owner-profile">' +
-          '<div class="owner-avatar">MT</div>' +
+          '<div class="owner-avatar">' + TD.escapeHtml(TD.initials(doctor.replace(/^Dr\.?\s*/i, ""))) + "</div>" +
           "<div>" +
-            '<div class="owner-profile-name">Dr. Michelle Tan</div>' +
+            '<div class="owner-profile-name">' + TD.escapeHtml(doctor) + "</div>" +
             '<div class="owner-profile-role">Clinic Owner</div>' +
           "</div>" +
         "</div>" +
@@ -246,6 +393,18 @@
     document.body.classList.add("owner-layout");
     host.replaceWith(sidebar, topbar, backdrop);
 
+    sidebar.addEventListener("click", function (event) {
+      var toggle = event.target.closest(".sidebar-toggle");
+      if (!toggle) return;
+      var group = toggle.parentNode;
+      var open = !group.classList.contains("open");
+      group.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      var state = TD.load(OPEN_KEY, {});
+      state[toggle.getAttribute("data-group")] = open;
+      TD.save(OPEN_KEY, state);
+    });
+
     document.getElementById("menuBtn").addEventListener("click", function () {
       document.body.classList.toggle("sidebar-open");
     });
@@ -254,17 +413,51 @@
       document.body.classList.remove("sidebar-open");
     });
 
-    document.getElementById("notifyBtn").addEventListener("click", function () {
-      toast(
-        alerts
-          ? alerts + " item" + (alerts === 1 ? "" : "s") + " need your attention. Check the dashboard."
-          : "You're all caught up."
-      );
+    document.getElementById("logoutLink").addEventListener("click", function (event) {
+      event.preventDefault();
+      logout();
+    });
+
+    var panel = document.getElementById("notifyPanel");
+    var bell = document.getElementById("notifyBtn");
+    bell.setAttribute("aria-expanded", "false");
+    bell.setAttribute("aria-controls", "notifyPanel");
+
+    TD.toggleNotifications = function (show) {
+      panel.hidden = show === undefined ? !panel.hidden : !show;
+      bell.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+    };
+
+    bell.addEventListener("click", function (event) {
+      event.stopPropagation();
+      TD.toggleNotifications();
+    });
+
+    panel.addEventListener("click", function (event) {
+      var item = event.target.closest("[data-go]");
+      if (item) TD.open(item.getAttribute("data-go"), item.getAttribute("data-id"));
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!panel.hidden && !panel.contains(event.target) && !event.target.closest("[data-open-notifications]")) {
+        TD.toggleNotifications(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !panel.hidden) {
+        TD.toggleNotifications(false);
+        bell.focus();
+      }
     });
   }
 
   TD.toast = toast;
   TD.dialog = dialog;
+  TD.icon = icon;
+  TD.ownerNotifications = ownerNotifications;
+  TD.notificationHtml = notificationHtml;
+  TD.pendingDocRequests = pendingDocRequests;
 
   document.addEventListener("DOMContentLoaded", renderHeader);
 })();

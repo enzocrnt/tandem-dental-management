@@ -58,6 +58,7 @@
     patients: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     documents: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     services: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>'
@@ -125,6 +126,53 @@
   }
 
   var OPEN_KEY = "tandemOwnerNavOpen";
+
+  function pendingDocRequests() {
+    return (TD.getPatientRequests ? TD.getPatientRequests() : []).filter(function (r) {
+      return (r.status || "pending") === "pending";
+    });
+  }
+
+  /* everything waiting on the owner, newest first.
+     Used by the bell panel and the dashboard. */
+  function ownerNotifications() {
+    var esc = TD.escapeHtml;
+    var events = [];
+
+    TD.getAppointments().forEach(function (a) {
+      var name = esc(TD.patientName(a));
+      var active = a.status !== "cancelled";
+
+      if (a.createdAt && a.source !== "walk-in" && a.status === "pending") {
+        events.push({ at: a.createdAt, icon: "appointments", go: "appointments/appointment-details.html", id: a.id,
+          html: "<strong>New booking</strong> from " + name + " for " + esc(a.procedure) + "." });
+      }
+      if (active && a.payment && a.payment.submittedAt && a.paymentStatus === "for-verification") {
+        events.push({ at: a.payment.submittedAt, icon: "payments", go: "appointments/payment-verification.html", id: a.id,
+          html: "<strong>Payment proof</strong> submitted by " + name + "." });
+      }
+      if (active && a.request && a.request.type === "reschedule" && a.request.requestedAt) {
+        events.push({ at: a.request.requestedAt, icon: "appointments", go: "requests/rescheduling-decision.html", id: a.id,
+          html: "<strong>Reschedule request</strong> from " + name + "." });
+      }
+    });
+
+    pendingDocRequests().forEach(function (r) {
+      events.push({ at: r.createdAt || r.date, icon: "documents", go: "request-forms/request-forms.html", id: "",
+        html: "<strong>Document request</strong> from " + esc(r.patientName || "a patient") + "." });
+    });
+
+    return events.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+  }
+
+  function notificationHtml(e) {
+    return (
+      '<button type="button" class="notification-item" data-go="' + e.go + '" data-id="' + TD.escapeHtml(e.id) + '">' +
+      '<span class="notification-icon">' + icon(e.icon) + "</span>" +
+      '<span><span class="notification-text">' + e.html + "</span>" +
+      '<span class="notification-time">' + TD.escapeHtml(TD.timeAgo(e.at)) + "</span></span></button>"
+    );
+  }
 
   var toastTimer = null;
 
@@ -239,8 +287,8 @@
     if (!host) return;
 
     var active = document.body.getAttribute("data-nav");
-    var counts = TD.counts(TD.getAppointments());
-    var alerts = counts.pendingBookings + counts.pendingRequests + counts.toVerify;
+    var notes = ownerNotifications();
+    var alerts = notes.length;
 
     var badge = navCounts();
     var opened = TD.load(OPEN_KEY, {});
@@ -301,8 +349,14 @@
         icon("menu") + "</button>" +
       '<div class="topbar-actions">' +
         '<button type="button" class="notification-button" id="notifyBtn" aria-label="Notifications">' +
-          icon("bell") + (alerts ? '<span class="notification-dot"></span>' : "") +
+          icon("bell") + (alerts ? '<span class="notification-dot">' + (alerts > 9 ? "9+" : alerts) + "</span>" : "") +
         "</button>" +
+        '<div class="notification-panel" id="notifyPanel" hidden>' +
+          '<div class="notification-panel-head"><strong>Notifications</strong><span>' + alerts + " waiting</span></div>" +
+          '<div class="notification-panel-list">' +
+            (notes.length ? notes.slice(0, 8).map(notificationHtml).join("") : '<p class="notification-empty">You\'re all caught up.</p>') +
+          "</div>" +
+        "</div>" +
         '<div class="owner-profile">' +
           '<div class="owner-avatar">MT</div>' +
           "<div>" +
@@ -338,17 +392,46 @@
       document.body.classList.remove("sidebar-open");
     });
 
-    document.getElementById("notifyBtn").addEventListener("click", function () {
-      toast(
-        alerts
-          ? alerts + " item" + (alerts === 1 ? "" : "s") + " need your attention. Check the dashboard."
-          : "You're all caught up."
-      );
+    var panel = document.getElementById("notifyPanel");
+    var bell = document.getElementById("notifyBtn");
+    bell.setAttribute("aria-expanded", "false");
+    bell.setAttribute("aria-controls", "notifyPanel");
+
+    TD.toggleNotifications = function (show) {
+      panel.hidden = show === undefined ? !panel.hidden : !show;
+      bell.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+    };
+
+    bell.addEventListener("click", function (event) {
+      event.stopPropagation();
+      TD.toggleNotifications();
+    });
+
+    panel.addEventListener("click", function (event) {
+      var item = event.target.closest("[data-go]");
+      if (item) TD.open(item.getAttribute("data-go"), item.getAttribute("data-id"));
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!panel.hidden && !panel.contains(event.target) && !event.target.closest("[data-open-notifications]")) {
+        TD.toggleNotifications(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !panel.hidden) {
+        TD.toggleNotifications(false);
+        bell.focus();
+      }
     });
   }
 
   TD.toast = toast;
   TD.dialog = dialog;
+  TD.icon = icon;
+  TD.ownerNotifications = ownerNotifications;
+  TD.notificationHtml = notificationHtml;
+  TD.pendingDocRequests = pendingDocRequests;
 
   document.addEventListener("DOMContentLoaded", renderHeader);
 })();

@@ -1,7 +1,7 @@
 /* =====================================
    TanDEM - OWNER APPOINTMENT DETAILS
    Confirm / decline bookings, mark visits, cancel,
-   record walk-in payments.
+   record walk-in payments, bill the visit once it is done.
    Reads the appointment id from tandemSelectedAppointment.
 ===================================== */
 
@@ -69,7 +69,7 @@
     var p = appt.payment || {};
     var html =
       '<div class="info-row"><span class="label">Status</span><span class="value">' + TD.paymentBadge(appt) + "</span></div>" +
-      '<div class="info-row"><span class="label">Amount</span><span class="value">' + esc(TD.formatPeso(appt.fee)) + "</span></div>";
+      '<div class="info-row"><span class="label">Consultation Fee</span><span class="value">' + esc(TD.formatPeso(appt.fee)) + "</span></div>";
 
     if (p.method) {
       html +=
@@ -96,6 +96,239 @@
     }
 
     el("paymentInfo").innerHTML = html;
+  }
+
+  /* ---------- bill card ---------- */
+
+  function billRow(label, value, cls) {
+    return (
+      '<div class="info-row' + (cls ? " " + cls : "") + '"><span class="label">' + esc(label) +
+      '</span><span class="value">' + esc(value) + "</span></div>"
+    );
+  }
+
+  function renderBill() {
+    var box = el("billInfo");
+    var done = appt.status === "completed";
+
+    if (!appt.bill) {
+      box.innerHTML = done
+        ? '<p class="text-muted">No bill yet. Add the procedures done and the price quoted at the visit.</p>' +
+          '<button type="button" class="btn btn-primary btn-block mt-12" data-action="bill">Create Bill</button>'
+        : '<p class="text-muted">The bill is filled in once the visit is marked as completed. ' +
+          "Until then, only the consultation fee applies.</p>";
+      return;
+    }
+
+    var balance = TD.balanceDue(appt);
+    var html = appt.bill.items.map(function (item) {
+      return billRow(item.label, TD.formatSignedPeso(item.amount), item.kind === "credit" ? "bill-credit" : "");
+    }).join("");
+
+    html +=
+      billRow("Total", TD.formatPeso(appt.bill.total), "bill-total") +
+      billRow("Already paid", TD.formatPeso(TD.amountPaid(appt))) +
+      billRow(balance < 0 ? "Overpaid" : "Balance", TD.formatPeso(Math.abs(balance)), balance > 0 ? "bill-balance" : "") +
+      '<button type="button" class="btn btn-outline btn-block mt-12" data-action="bill">Edit Bill</button>';
+
+    box.innerHTML = html;
+  }
+
+  /* ---------- bill form (modal) ---------- */
+
+  var CONSULTATION_LABEL = "Consultation";
+  var CREDIT_LABEL = "Consultation fee credited";
+
+  function services() {
+    return TD.getProcedures().filter(function (p) { return p.active !== false; });
+  }
+
+  /* starting rows: the saved bill, or the consultation plus the booked procedure */
+  function startingBill() {
+    if (appt.bill) {
+      var rows = appt.bill.items
+        .filter(function (i) { return i.kind !== "credit"; })
+        .map(function (i) { return { kind: i.kind, label: i.label, amount: Number(i.amount) }; });
+      var credited = appt.bill.items.some(function (i) { return i.kind === "credit"; });
+      return { rows: rows, credit: credited };
+    }
+
+    var start = [{ kind: "consultation", label: CONSULTATION_LABEL, amount: Number(appt.fee || 0) }];
+    var booked = services().filter(function (p) {
+      return p.name.toLowerCase() === String(appt.procedure || "").toLowerCase();
+    })[0];
+
+    /* a plain consultation booking has nothing extra to add */
+    if (booked && booked.name.toLowerCase().indexOf("consultation") === -1) {
+      start.push({ kind: "procedure", label: booked.name, amount: Number(booked.price || 0) });
+    }
+
+    return { rows: start, credit: start.length > 1 };
+  }
+
+  function openBillForm() {
+    var state = startingBill();
+
+    var overlay = document.createElement("div");
+    overlay.className = "modal-overlay show";
+
+    var options = services().map(function (p, i) {
+      return '<option value="' + i + '">' + esc(p.name) + " · " + esc(TD.formatPeso(p.price)) + "</option>";
+    }).join("");
+
+    overlay.innerHTML =
+      '<div class="modal wide">' +
+      "<h3>" + (appt.bill ? "Edit bill" : "Bill this visit") + "</h3>" +
+      "<p>Prices come from Services. Change any amount to match what was quoted at the visit.</p>" +
+      '<div class="bill-rows" id="billRows"></div>' +
+      '<div class="bill-add">' +
+      '<select class="form-control" id="billAdd">' +
+      '<option value="">+ Add a procedure…</option>' + options +
+      '<option value="other">Other item</option>' +
+      "</select></div>" +
+      '<label class="checkbox-row mt-12"><input type="checkbox" id="billCredit"' + (state.credit ? " checked" : "") +
+      "> Credit the consultation fee (free once a procedure is done)</label>" +
+      '<div class="bill-summary" id="billSummary"></div>' +
+      '<div class="bill-error hidden" id="billError"></div>' +
+      '<div class="form-actions">' +
+      '<button type="button" class="btn btn-outline" data-bill="cancel">Go back</button>' +
+      '<button type="button" class="btn btn-primary" data-bill="save">Save Bill</button>' +
+      "</div></div>";
+
+    document.body.appendChild(overlay);
+
+    var rowsBox = overlay.querySelector("#billRows");
+    var summary = overlay.querySelector("#billSummary");
+    var creditBox = overlay.querySelector("#billCredit");
+    var errorBox = overlay.querySelector("#billError");
+
+    function consultationAmount() {
+      var c = state.rows.filter(function (r) { return r.kind === "consultation"; })[0];
+      return c ? Number(c.amount) || 0 : 0;
+    }
+
+    function creditAmount() {
+      return creditBox.checked ? -consultationAmount() : 0;
+    }
+
+    function total() {
+      return state.rows.reduce(function (t, r) { return t + (Number(r.amount) || 0); }, 0) + creditAmount();
+    }
+
+    function renderSummary() {
+      var t = total();
+      var balance = t - TD.amountPaid(appt);
+      var html = "";
+
+      if (creditBox.checked) {
+        html += billRow(CREDIT_LABEL, TD.formatSignedPeso(creditAmount()), "bill-credit");
+      }
+
+      html +=
+        billRow("Total", TD.formatPeso(t), "bill-total") +
+        billRow("Already paid", TD.formatPeso(TD.amountPaid(appt))) +
+        billRow(balance < 0 ? "Overpaid" : "Balance", TD.formatPeso(Math.abs(balance)), balance > 0 ? "bill-balance" : "");
+
+      summary.innerHTML = html;
+    }
+
+    function renderRows() {
+      rowsBox.innerHTML = state.rows.map(function (r, i) {
+        var fixed = r.kind === "consultation";
+        return (
+          '<div class="bill-row" data-row="' + i + '">' +
+          '<input type="text" class="form-control" data-field="label" value="' + esc(r.label) + '"' +
+          (fixed ? " readonly" : "") + ' placeholder="Item">' +
+          '<div class="bill-amount"><span>₱</span>' +
+          '<input type="number" class="form-control" data-field="amount" min="0" step="1" value="' + esc(String(r.amount)) + '"></div>' +
+          '<button type="button" class="bill-remove" data-remove="' + i + '" aria-label="Remove"' + (fixed ? " disabled" : "") + ">×</button>" +
+          "</div>"
+        );
+      }).join("");
+      renderSummary();
+    }
+
+    function close() {
+      overlay.remove();
+    }
+
+    function save() {
+      var bad = state.rows.some(function (r) {
+        return !String(r.label).trim() || r.amount === "" || !(Number(r.amount) >= 0);
+      });
+
+      if (bad) {
+        errorBox.textContent = "Every item needs a name and an amount of 0 or more.";
+        errorBox.classList.remove("hidden");
+        return;
+      }
+
+      var items = state.rows.map(function (r) {
+        return { kind: r.kind, label: String(r.label).trim(), amount: Number(r.amount) };
+      });
+
+      if (creditBox.checked && consultationAmount() > 0) {
+        items.push({ kind: "credit", label: CREDIT_LABEL, amount: creditAmount() });
+      }
+
+      var editing = Boolean(appt.bill);
+      appt.bill = { items: items, total: total(), savedAt: new Date().toISOString() };
+
+      var breakdown = items.map(function (i) {
+        return i.label + " " + TD.formatSignedPeso(i.amount);
+      }).join(", ");
+
+      close();
+      commit(
+        editing ? "Bill updated." : "Bill saved.",
+        (editing ? "Bill updated: " : "Bill saved: ") + breakdown + ". Total " + TD.formatPeso(appt.bill.total)
+      );
+    }
+
+    rowsBox.addEventListener("input", function (event) {
+      var row = event.target.closest("[data-row]");
+      if (!row) return;
+      var r = state.rows[Number(row.getAttribute("data-row"))];
+      r[event.target.getAttribute("data-field")] = event.target.value;
+      errorBox.classList.add("hidden");
+      renderSummary();
+    });
+
+    rowsBox.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-remove]");
+      if (!button || button.disabled) return;
+      state.rows.splice(Number(button.getAttribute("data-remove")), 1);
+      renderRows();
+    });
+
+    overlay.querySelector("#billAdd").addEventListener("change", function (event) {
+      var value = event.target.value;
+      if (!value) return;
+
+      if (value === "other") {
+        state.rows.push({ kind: "procedure", label: "", amount: 0 });
+      } else {
+        var p = services()[Number(value)];
+        state.rows.push({ kind: "procedure", label: p.name, amount: Number(p.price || 0) });
+        /* the consultation becomes free once a procedure is done */
+        creditBox.checked = true;
+      }
+
+      event.target.value = "";
+      renderRows();
+
+      var inputs = rowsBox.querySelectorAll('[data-field="' + (value === "other" ? "label" : "amount") + '"]');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    });
+
+    creditBox.addEventListener("change", renderSummary);
+
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay || event.target.closest('[data-bill="cancel"]')) close();
+      if (event.target.closest('[data-bill="save"]')) save();
+    });
+
+    renderRows();
   }
 
   /* ---------- actions ---------- */
@@ -166,6 +399,7 @@
 
     renderRequestNotice();
     renderActions();
+    renderBill();
     renderPayment();
     renderLog();
   }
@@ -210,6 +444,10 @@
       recordPayment();
     }
 
+    if (action === "bill") {
+      openBillForm();
+    }
+
     if (action === "confirm") {
       appt.status = "confirmed";
       commit("Appointment confirmed.", "Appointment confirmed");
@@ -218,6 +456,8 @@
     if (action === "complete") {
       appt.status = "completed";
       commit("Marked as completed.", "Visit marked as completed");
+      /* bill the visit right away while the quote is fresh */
+      openBillForm();
     }
 
     if (action === "missed") {

@@ -28,6 +28,9 @@
      paymentStatus: unpaid | for-verification | paid,
      fee, notes, createdAt, source,
      payment: { method, proofName, submittedAt, verifiedAt, rejectedReason, rejectedAt },
+     bill: { items: [ { kind, label, amount } ], total, savedAt } | missing
+        kind: consultation | procedure | credit (credit amounts are negative)
+        filled in by the clinic after the visit, with the quoted prices
      request: { type: "reschedule", date, time, requestedAt } | null,
      (patients cancel instantly, so there is no "cancel" request)
      history: [ { text, at } ] }
@@ -411,6 +414,29 @@
 
   function patientName(a) {
     return a.patientName || (load(KEYS.patient, null) || {}).name || "Patient";
+  }
+
+  /* ---------- billing ---------- */
+
+  /* what the visit costs: the bill total once the clinic has billed it,
+     otherwise just the consultation fee from booking */
+  function billTotal(a) {
+    return a.bill ? Number(a.bill.total || 0) : Number(a.fee || 0);
+  }
+
+  /* money actually received for this appointment */
+  function amountPaid(a) {
+    return a.paymentStatus === "paid" ? Number(a.fee || 0) : 0;
+  }
+
+  function balanceDue(a) {
+    return billTotal(a) - amountPaid(a);
+  }
+
+  /* -₱800.00 shows as −₱800.00 */
+  function formatSignedPeso(amount) {
+    var n = Number(amount || 0);
+    return n < 0 ? "−" + formatPeso(-n) : formatPeso(n);
   }
 
   function addHistory(a, text) {
@@ -909,6 +935,8 @@
     toIso: toIso, todayIso: todayIso, parseDate: parseDate, addDays: addDays,
     formatDate: formatDate, formatLongDate: formatLongDate, formatDateTime: formatDateTime,
     formatPeso: formatPeso, timeAgo: timeAgo, timeToMinutes: timeToMinutes,
+    formatSignedPeso: formatSignedPeso,
+    billTotal: billTotal, amountPaid: amountPaid, balanceDue: balanceDue,
     escapeHtml: escapeHtml, initials: initials,
     url: url, getSelectedId: getSelectedId, open: open,
     getAppointments: getAppointments, saveAppointments: saveAppointments,

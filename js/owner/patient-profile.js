@@ -161,7 +161,10 @@
       '<section class="details-header profile-header"><h1>' + esc(p.name) + '</h1><div class="btn-row">' +
       button("+ Note", "quick", "note") + button("+ Prescription", "quick", "rx") + button("+ Certificate", "quick", "cert") +
       button("Remove patient", "remove", "", "btn-outline btn-remove") + "</div></section>" +
-      '<section class="card"><div class="panel">' + views[tab]() + "</div></section>";
+      /* section tabs above the card, same sections as the sidebar under Patients */
+      '<section class="card"><div class="tabs">' + TABS.map(function (t) {
+        return '<button type="button" class="tab' + (t === tab ? " active" : "") + '" data-act="tab" data-id="' + t + '">' + t + "</button>";
+      }).join("") + '</div><div class="panel">' + views[tab]() + "</div></section>";
   }
 
   /* one popup for every form */
@@ -268,7 +271,7 @@
   }
 
   var actions = {
-    /* sections are picked from the sidebar (Patients > Overview, Tooth Chart, ...) through the page hash */
+    /* sections are picked from the tabs or the sidebar (Patients > Overview, ...) through the page hash */
     tab: function (id) { window.location.hash = slug(id); },
     /* header shortcuts: open the section the record lives on, then its form ready to fill */
     quick: function (kind) {

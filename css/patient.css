@@ -614,6 +614,14 @@ textarea.form-control {
   color: var(--text-secondary);
 }
 
+/* starting price on the booking procedure cards */
+.option-price {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
 /* Time slots */
 
 .time-slots {

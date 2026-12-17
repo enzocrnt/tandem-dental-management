@@ -141,10 +141,26 @@
     });
   }
 
+  function formatPeso(amount) {
+    return "₱" + Number(amount || 0).toLocaleString("en-PH", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
+  }
+
+  /* starting price shown on each card, so patients have an idea of the cost.
+     The consultation itself is covered by the consultation fee paid online. */
+  function priceText(p) {
+    if (String(p.name || "").toLowerCase().indexOf("consultation") !== -1) {
+      return "Covered by the consultation fee";
+    }
+    return Number(p.price) > 0 ? "Starts at " + formatPeso(p.price) : "";
+  }
+
   /* Rebuilds the procedure cards from the owner's active services.
      If the owner list was never saved, the cards in the HTML stay. */
   function renderProcedures() {
-    var list = load(KEYS.procedures, null);
+    var list = window.TD ? window.TD.getProcedures() : load(KEYS.procedures, null);
     if (!Array.isArray(list)) return;
 
     var grid = document.querySelector("#procedureGroup .option-grid");
@@ -167,7 +183,9 @@
         '<div class="option-card-body">' +
         '<div class="icon-box ' + ic[0] + '">' + ic[1] + "</div>" +
         '<div><div class="option-title">' + escapeText(p.name) + "</div>" +
-        '<div class="option-desc">' + escapeText(meta) + "</div></div>" +
+        '<div class="option-desc">' + escapeText(meta) + "</div>" +
+        (priceText(p) ? '<div class="option-price">' + escapeText(priceText(p)) + "</div>" : "") +
+        "</div>" +
         "</div></label>"
       );
     }).join("");

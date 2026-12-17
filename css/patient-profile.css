@@ -30,14 +30,46 @@
 .appt-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 @media (max-width: 900px) { .overview-grid { grid-template-columns: 1fr; } }
 .entry { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px; white-space: pre-wrap; }
-.arch { display: grid; grid-template-columns: repeat(16, minmax(30px, 1fr)); gap: 4px; margin-bottom: 16px; overflow-x: auto; }
-.tooth { height: 48px; border: 1.5px solid var(--border); border-radius: 8px 8px 14px 14px; background: white; font-weight: 700; font-size: 11px; }
-.tooth.healthy { background: var(--success-light); border-color: var(--success); }
-.tooth.watch, .tooth.other { background: var(--warning-light); border-color: var(--warning); }
-.tooth.caries { background: var(--danger-light); border-color: var(--danger); }
-.tooth.restored { background: var(--info-light); border-color: var(--info); }
-.tooth.missing, .tooth.extracted { background: #e3e8e6; border-style: dashed; }
-@media (max-width: 760px) { .arch { grid-template-columns: repeat(8, 1fr); } }
+/* TOOTH CHART */
+.chart-hint { margin: 2px 0 14px; font-size: 12px; }
+.chart-wrap { overflow-x: auto; padding: 6px 0 4px; }
+.chart { min-width: 760px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); }
+.chart-side { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.jaw-label { margin: 6px 0 2px; text-align: center; font-size: 11px; font-weight: 700; color: var(--text-secondary); }
+.arch { display: flex; justify-content: center; }
+.arch.lower { padding-bottom: 4px; }
+.quadrant { display: flex; align-items: flex-end; gap: 3px; padding: 0 10px; }
+.arch.lower .quadrant { align-items: flex-start; }
+.quadrant:first-child { border-right: 2px dashed var(--border); }
+.tooth { --crown: #fffdf8; --edge: #cbbfa8; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 1px; border: none; border-radius: 10px; background: transparent; cursor: pointer; transition: transform 0.15s ease, background 0.15s ease; }
+.tooth:hover { background: white; transform: translateY(-2px); box-shadow: var(--shadow); }
+.arch.lower .tooth:hover { transform: translateY(2px); }
+.tooth svg { display: block; width: auto; height: 104px; overflow: visible; }
+.tooth .root { fill: #f1ebdf; stroke: #d6ccb9; stroke-width: 1.2; }
+.tooth .crown { fill: var(--crown); stroke: var(--edge); stroke-width: 1.6; }
+.tooth .cross { fill: none; stroke: none; stroke-width: 2.5; stroke-linecap: round; }
+.tooth-no { font-size: 10px; font-weight: 700; color: var(--text-secondary); }
+.tooth.healthy { --crown: #d9f2e6; --edge: var(--success); }
+.tooth.watch { --crown: #ffecc7; --edge: var(--warning); }
+.tooth.caries { --crown: #ffd9d6; --edge: var(--danger); }
+.tooth.restored { --crown: #d6e9f8; --edge: var(--info); }
+.tooth.other { --crown: #e9e2fa; --edge: #8a6fd1; }
+.tooth.missing svg, .tooth.extracted svg { opacity: 0.45; }
+.tooth.missing .crown, .tooth.missing .root, .tooth.extracted .crown, .tooth.extracted .root { fill: transparent; stroke: #9aa6a2; stroke-dasharray: 3 3; }
+.tooth.extracted .cross { stroke: var(--danger); }
+.tooth.healthy .tooth-no, .tooth.watch .tooth-no, .tooth.caries .tooth-no, .tooth.restored .tooth-no, .tooth.other .tooth-no { color: var(--edge); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 11px; color: var(--text-secondary); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.legend-item i { width: 12px; height: 12px; border-radius: 4px; border: 1.5px solid #cbbfa8; background: #fffdf8; }
+.legend-item b { color: var(--text-primary); }
+.legend-item.healthy i { background: #d9f2e6; border-color: var(--success); }
+.legend-item.watch i { background: #ffecc7; border-color: var(--warning); }
+.legend-item.caries i { background: #ffd9d6; border-color: var(--danger); }
+.legend-item.restored i { background: #d6e9f8; border-color: var(--info); }
+.legend-item.other i { background: #e9e2fa; border-color: #8a6fd1; }
+.legend-item.missing i, .legend-item.extracted i { background: transparent; border: 1.5px dashed #9aa6a2; }
+.tooth-history { margin-top: 14px; max-height: 180px; overflow-y: auto; }
+.tooth-history .entry { padding: 8px 0; }
 #printArea { display: none; }
 @media print {
     body > *:not(#printArea) { display: none !important; }

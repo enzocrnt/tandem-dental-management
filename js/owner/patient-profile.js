@@ -3,7 +3,34 @@
   "use strict";
   var TD = window.TD, esc = TD.escapeHtml, p, tab = "Overview";
   var TABS = ["Overview", "Tooth Chart", "Notes", "Documents"];
-  var STATUS = ["healthy", "watch", "caries", "restored", "missing", "extracted", "other"];
+  var STATUS = [["healthy", "Healthy"], ["watch", "Observe"], ["caries", "Caries"], ["restored", "Restored"],
+    ["missing", "Missing"], ["extracted", "Extracted"], ["other", "Other"]];
+  function statusLabel(v) { return (STATUS.filter(function (x) { return x[0] === v; })[0] || [v, v])[1]; }
+
+  /* TOOTH DRAWINGS (FDI numbering). Each shape is drawn as an upper tooth:
+     roots at the top, crown at the bottom. Lower teeth are the same shape flipped. */
+  var SHAPES = {
+    molar: { w: 48, roots: ["M10 55C8 35 9 18 13 6C16 12 18 30 20 52Z", "M21 52C22 34 23 18 25 8C27 18 27 34 28 52Z", "M38 55C40 35 39 18 35 6C32 12 30 30 28 52Z"],
+      crown: "M6 52Q24 46 42 52Q46 70 42 88Q38 96 33 92Q28 97 24 93Q20 97 15 92Q10 96 6 88Q2 70 6 52Z" },
+    premolar: { w: 38, roots: ["M13 54C11 34 14 16 19 5C24 16 27 34 25 54Z"],
+      crown: "M6 52Q19 46 32 52Q36 70 32 86Q26 96 19 90Q12 96 6 86Q2 70 6 52Z" },
+    canine: { w: 34, roots: ["M11 54C9 32 12 12 17 2C22 12 25 32 23 54Z"],
+      crown: "M5 52Q17 46 29 52Q32 68 27 82Q22 92 17 97Q12 92 7 82Q2 68 5 52Z" },
+    incisor: { w: 32, roots: ["M11 54C10 34 13 16 16 6C19 16 22 34 21 54Z"],
+      crown: "M5 52Q16 47 27 52Q30 70 28 92Q16 96 4 92Q2 70 5 52Z" }
+  };
+  function shapeOf(n) {
+    var d = Number(String(n).slice(1));
+    return d >= 6 ? "molar" : d >= 4 ? "premolar" : d === 3 ? "canine" : "incisor";
+  }
+  function toothSvg(n, lower) {
+    var sh = SHAPES[shapeOf(n)];
+    return '<svg viewBox="0 0 ' + sh.w + ' 100" width="' + sh.w + '" height="100" aria-hidden="true"><g' +
+      (lower ? ' transform="translate(0 100) scale(1 -1)"' : "") + ">" +
+      sh.roots.map(function (r) { return '<path class="root" d="' + r + '"/>'; }).join("") +
+      '<path class="crown" d="' + sh.crown + '"/>' +
+      '<path class="cross" d="M8 58L' + (sh.w - 8) + ' 90M' + (sh.w - 8) + ' 58L8 90"/></g></svg>';
+  }
   var HISTORY = [["medicalConditions", "Medical conditions", "area"], ["allergies", "Allergies", "area"],
     ["medications", "Current medications", "area"], ["surgeries", "Surgeries / hospitalizations", "area"]];
   var CLINIC = window.TDClinic.get();
@@ -71,13 +98,28 @@
         "</div>";
     },
     "Tooth Chart": function () {
-      return '<p class="text-muted">Click a tooth to add a note. Colors show its latest status.</p>' +
-        ["18 17 16 15 14 13 12 11 21 22 23 24 25 26 27 28", "48 47 46 45 44 43 42 41 31 32 33 34 35 36 37 38"].map(function (arch, i) {
-          return "<h3>" + (i ? "Lower" : "Upper") + ' arch</h3><div class="arch">' + arch.split(" ").map(function (n) {
-            var last = teeth(n).slice(-1)[0], s = last ? last.condition : "";
-            return '<button type="button" class="tooth ' + esc(s) + '" data-act="tooth" data-id="' + n + '" title="' + esc(s || "No entry") + '">' + n + "</button>";
-          }).join("") + "</div>";
-        }).join("") + '<p class="text-muted">Green healthy · orange observe/other · red caries · blue restored · gray missing/extracted</p>';
+      var counts = {};
+      function tooth(n, lower) {
+        var last = teeth(n).slice(-1)[0], st = last ? last.condition : "";
+        if (st) counts[st] = (counts[st] || 0) + 1;
+        var tip = "Tooth " + n + " · " + (st ? statusLabel(st) + (last.notes ? ": " + last.notes : "") : "No entry yet");
+        return '<button type="button" class="tooth ' + esc(st) + '" data-act="tooth" data-id="' + n + '" title="' + esc(tip) + '">' +
+          (lower ? '<span class="tooth-no">' + n + "</span>" + toothSvg(n, true) : toothSvg(n) + '<span class="tooth-no">' + n + "</span>") + "</button>";
+      }
+      function arch(right, left, lower) {
+        return '<div class="arch' + (lower ? " lower" : "") + '"><div class="quadrant">' + right.split(" ").map(function (n) { return tooth(n, lower); }).join("") +
+          '</div><div class="quadrant">' + left.split(" ").map(function (n) { return tooth(n, lower); }).join("") + "</div></div>";
+      }
+      var chart = arch("18 17 16 15 14 13 12 11", "21 22 23 24 25 26 27 28") + arch("48 47 46 45 44 43 42 41", "31 32 33 34 35 36 37 38", true);
+      return head("Tooth chart") +
+        '<p class="text-muted chart-hint">Click a tooth to record its status. Each tooth shows its latest entry.</p>' +
+        '<div class="chart-wrap"><div class="chart">' +
+        '<div class="chart-side"><span>Patient\'s right</span><span>Patient\'s left</span></div>' +
+        '<div class="jaw-label">Upper</div>' + chart.replace('<div class="arch lower">', '<div class="jaw-label">Lower</div><div class="arch lower">') +
+        "</div></div>" +
+        '<div class="chart-legend">' + STATUS.map(function (x) {
+          return '<span class="legend-item ' + x[0] + '"><i></i>' + x[1] + (counts[x[0]] ? " <b>" + counts[x[0]] + "</b>" : "") + "</span>";
+        }).join("") + '<span class="legend-item"><i></i>No entry</span></div>';
     },
     "Notes": function () {
       return head("Dental notes", add("Add note", "note")) + entries(TD.getDentalNotes(p.id).reverse(), function (n) {
@@ -124,7 +166,10 @@
             }).join("") || '<span class="text-muted">No services set up yet.</span>') + "</div></div>";
         }
         var input = Array.isArray(type)
-          ? "<select" + attrs + ">" + type.map(function (o) { return "<option" + (o === values[name] ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select>"
+          ? "<select" + attrs + ">" + type.map(function (o) {
+              var v = Array.isArray(o) ? o[0] : o, text = Array.isArray(o) ? o[1] : o;
+              return '<option value="' + esc(v) + '"' + (v === values[name] ? " selected" : "") + ">" + esc(text) + "</option>";
+            }).join("") + "</select>"
           : type === "area" ? "<textarea" + attrs + ">" + value + "</textarea>"
           : type === "file" ? '<span class="file-pick"><span class="btn btn-soft">📎 Choose file</span>' +
             '<input type="file" hidden name="' + name + '"><span class="file-name">' + (value || "No file attached") + "</span>" +
@@ -225,11 +270,14 @@
     },
     tooth: function (n) {
       var list = teeth(n), last = list.slice(-1)[0] || {};
-      form("Tooth " + n, [["condition", "Status", STATUS], ["notes", "Note", "area"]], { condition: last.condition }, function (d) {
+      form("Tooth " + n + " · " + shapeOf(n).charAt(0).toUpperCase() + shapeOf(n).slice(1), [["condition", "Status", STATUS], ["notes", "Note", "area", 0, "e.g. Small cavity on the chewing surface."]], { condition: last.condition }, function (d) {
         d.patientId = p.id;
         d.toothNumber = n;
         TD.saveDentalCharting(d); /* new entry each time keeps the history */
-      }, entries(list.slice().reverse(), function (t) { return esc(t.createdAt.slice(0, 10) + " · " + t.condition + " · " + t.notes); }));
+      }, list.length ? '<div class="tooth-history"><span class="form-label">History</span>' + entries(list.slice().reverse(), function (t) {
+        return '<span class="legend-item ' + esc(t.condition) + '"><i></i>' + esc(statusLabel(t.condition)) + '</span> <span class="text-muted">· ' +
+          esc(TD.formatDate(t.createdAt.slice(0, 10))) + "</span>" + (t.notes ? "<br>" + esc(t.notes) : "");
+      }) + "</div>" : "");
     },
     rx: function (id) { documentForm("Prescription", RX, TD.getPrescriptions(p.id), id, TD.savePrescription); },
     cert: function (id) {

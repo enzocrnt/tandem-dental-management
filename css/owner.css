@@ -3,87 +3,148 @@
    TanDEM - OWNER DASHBOARD
 ===================================== */
 
-/* TOP NAVIGATION */
-
-.owner-header {
-    height: 68px;
-    background: white;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 36px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
+:root {
+    --sidebar-w: 240px;
 }
 
-.owner-brand {
+/* SIDEBAR LAYOUT */
+
+.owner-layout .page-container {
+    padding-left: var(--sidebar-w);
+}
+
+.owner-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 150;
+    width: var(--sidebar-w);
     display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px 14px 18px;
+    background: linear-gradient(180deg, var(--primary-dark), #0f4a40);
+    color: white;
+}
+
+.sidebar-brand {
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 10px;
-    font-size: 19px;
+    padding: 4px 0 22px;
+    font-size: 21px;
     font-weight: 750;
-    color: var(--primary-dark);
 }
 
-.owner-brand img {
-    width: 30px;
-    height: 30px;
+.sidebar-brand img {
+    width: 52px;
+    height: 52px;
+    padding: 7px;
+    border-radius: 14px;
+    background: white;
     object-fit: contain;
 }
 
-
-/* OWNER NAVIGATION */
-
-.owner-nav {
+.sidebar-nav {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    height: 100%;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: thin;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    overflow-y: auto;
 }
 
-.owner-nav a {
-    height: 100%;
+.sidebar-link {
     display: flex;
     align-items: center;
-    flex-shrink: 0;
-    white-space: nowrap;
-    color: var(--text-secondary);
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.78);
     font-size: 13px;
     font-weight: 600;
-    border-bottom: 3px solid transparent;
-    padding-top: 3px;
-    transition: color 0.2s ease, border-color 0.2s ease;
+    transition: background 0.2s ease, color 0.2s ease;
 }
 
-.owner-nav a:hover,
-.owner-nav a.active {
-    color: var(--primary);
-    border-bottom-color: var(--primary);
+.sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
 }
 
-.owner-nav a:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: -3px;
+.sidebar-link.active {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
+.sidebar-link:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
 
-.owner-header-actions {
+.nav-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.sidebar-logout {
+    margin-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 0 0 10px 10px;
+    padding-top: 16px;
+}
+
+/* TOP BAR (bell + profile) */
+
+.owner-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 36px;
+    background: rgba(247, 249, 248, 0.88);
+    backdrop-filter: blur(8px);
+}
+
+.topbar-actions {
     display: flex;
     align-items: center;
     gap: 18px;
+}
+
+.menu-button {
+    display: none;
+    margin-right: auto;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    color: var(--text-primary);
+}
+
+.sidebar-backdrop {
+    display: none;
+}
+
+.owner-layout .content-container {
+    padding-top: 8px;
 }
 
 .notification-button {
     position: relative;
     border: none;
     background: transparent;
-    font-size: 19px;
     color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+}
+
+.notification-button .nav-icon {
+    width: 21px;
+    height: 21px;
 }
 
 .notification-dot {
@@ -325,32 +386,43 @@
     }
 }
 
-@media (max-width: 768px) {
-    .owner-header {
+@media (max-width: 900px) {
+    .owner-layout .page-container {
+        padding-left: 0;
+    }
+
+    .owner-sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+    }
+
+    .sidebar-open .owner-sidebar {
+        transform: translateX(0);
+    }
+
+    .sidebar-open .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 140;
+        background: rgba(38, 59, 56, 0.45);
+    }
+
+    .menu-button {
+        display: inline-flex;
+    }
+
+    .owner-topbar {
         padding: 0 16px;
-        height: auto;
-        min-height: 65px;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-
-    .owner-nav {
-        order: 3;
-        width: 100%;
-        height: 42px;
-        gap: 20px;
-        overflow-x: auto;
-    }
-
-    .owner-header-actions {
-        gap: 12px;
     }
 
     .owner-profile-name,
     .owner-profile-role {
         display: none;
     }
+}
 
+@media (max-width: 768px) {
     .dashboard-heading {
         align-items: flex-start;
         flex-direction: column;

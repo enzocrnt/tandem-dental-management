@@ -129,10 +129,8 @@
     box.innerHTML = html;
   }
 
-  // in events():
   text: "Reschedule requested by patient",
 
-  // replace renderRequestNotice():
   function renderRequestNotice() {
     var notice = el("requestNotice");
 

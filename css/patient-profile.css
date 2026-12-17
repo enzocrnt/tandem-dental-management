@@ -10,6 +10,8 @@
 .overview-box { padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius-md); }
 .overview-box .entry:last-child { border-bottom: none; }
 .appt-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; white-space: normal; }
+.entry-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.entry-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .appt-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 @media (max-width: 900px) { .overview-grid { grid-template-columns: 1fr; } }
 .entry { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px; white-space: pre-wrap; }

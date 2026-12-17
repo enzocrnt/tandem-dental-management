@@ -82,7 +82,11 @@
         }).join("") + '<p class="text-muted">Green healthy · orange observe/other · red caries · blue restored · gray missing/extracted</p>';
     },
     "Notes": function () {
-      return head("Dental notes", add("Add note", "note")) + entries(TD.getDentalNotes(p.id).reverse(), noteHtml);
+      return head("Dental notes", add("Add note", "note")) + entries(TD.getDentalNotes(p.id).reverse(), function (n) {
+        return '<div class="entry-line"><strong>' + esc(n.date + " · " + n.type) + '</strong><span class="entry-actions">' +
+          button("Edit", "note", n.id, "btn-primary") + button("Delete", "noteDelete", n.id, "btn-danger") + "</span></div>" + esc(n.note) +
+          (n.recordedBy ? '<br><span class="text-muted">Recorded by ' + esc(n.recordedBy) + "</span>" : "");
+      });
     },
     "Treatment Plans": function () {
       return head("Treatment plans", add("New plan", "plan")) + entries(TD.getTreatmentPlans(p.id).reverse(), function (x) {
@@ -185,8 +189,16 @@
       var h = history();
       form("Medical history", HISTORY, h, function (d) { TD.saveMedicalHistory(Object.assign({}, h, d, { patientId: p.id })); });
     },
-    note: function () {
-      form("New note", NOTE, { date: TD.todayIso() }, function (d) { d.patientId = p.id; TD.saveDentalNote(d); });
+    note: function (id) {
+      var old = TD.getDentalNotes(p.id).filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso() };
+      form(old.id ? "Edit note" : "New note", NOTE, old, function (d) {
+        TD.saveDentalNote(Object.assign({}, old, d, { patientId: p.id }));
+      });
+    },
+    noteDelete: function (id) {
+      TD.dialog({ title: "Delete this note?", confirmLabel: "Delete", danger: true }, function () {
+        TD.deleteDentalNote(id); render(); TD.toast("Deleted.");
+      });
     },
     tooth: function (n) {
       var list = teeth(n), last = list.slice(-1)[0] || {};

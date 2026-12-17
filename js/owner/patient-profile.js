@@ -102,7 +102,7 @@
       function tooth(n, lower) {
         var last = teeth(n).slice(-1)[0], st = last ? last.condition : "";
         if (st) counts[st] = (counts[st] || 0) + 1;
-        var tip = "Tooth " + n + " · " + (st ? statusLabel(st) + (last.notes ? ": " + last.notes : "") : "No entry yet");
+        var tip = "Tooth " + n + " · " + (st ? statusLabel(st) + (last.notes ? ": " + last.notes : "") : "No status");
         return '<button type="button" class="tooth ' + esc(st) + '" data-act="tooth" data-id="' + n + '" title="' + esc(tip) + '">' +
           (lower ? '<span class="tooth-no">' + n + "</span>" + toothSvg(n, true) : toothSvg(n) + '<span class="tooth-no">' + n + "</span>") + "</button>";
       }
@@ -119,7 +119,7 @@
         "</div></div>" +
         '<div class="chart-legend">' + STATUS.map(function (x) {
           return '<span class="legend-item ' + x[0] + '"><i></i>' + x[1] + (counts[x[0]] ? " <b>" + counts[x[0]] + "</b>" : "") + "</span>";
-        }).join("") + '<span class="legend-item"><i></i>No entry</span></div>';
+        }).join("") + '<span class="legend-item"><i></i>No status</span></div>';
     },
     "Notes": function () {
       return head("Dental notes", add("Add note", "note")) + entries(TD.getDentalNotes(p.id).reverse(), function (n) {

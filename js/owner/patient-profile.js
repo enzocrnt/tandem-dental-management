@@ -2,11 +2,10 @@
 (function () {
   "use strict";
   var TD = window.TD, esc = TD.escapeHtml, p, tab = "Overview";
-  var TABS = ["Overview", "Medical History", "Tooth Chart", "Notes", "Treatment Plans", "Files", "Documents"];
+  var TABS = ["Overview", "Tooth Chart", "Notes", "Treatment Plans", "Files", "Documents"];
   var STATUS = ["healthy", "watch", "caries", "restored", "missing", "extracted", "other"];
   var HISTORY = [["medicalConditions", "Medical conditions", "area"], ["allergies", "Allergies", "area"],
-    ["medications", "Current medications", "area"], ["surgeries", "Surgeries / hospitalizations", "area"],
-    ["emergencyContact", "Emergency contact"], ["emergencyPhone", "Emergency phone"]];
+    ["medications", "Current medications", "area"], ["surgeries", "Surgeries / hospitalizations", "area"]];
   var CLINIC = window.TDClinic.get();
   var DOCTOR = CLINIC.doctorFullName, LICENSE = CLINIC.license;
   var RX = [["date", "Date", "date", 1], ["medication", "Medication", "", 1], ["strength", "Strength"],
@@ -28,7 +27,8 @@
   var FILE = [["title", "Title", "", 1], ["date", "Date", "date", 1],
     ["type", "Type", ["document", "imaging", "laboratory", "referral", "other"]],
     ["attachment", "Attachment", "file"], ["description", "Description", "area"]];
-  var INFO = [["name", "Full name", "", 1], ["phone", "Phone"], ["email", "Email"], ["birthdate", "Date of Birth", "date"], ["address", "Address"]];
+  var INFO = [["name", "Full name", "", 1], ["phone", "Phone"], ["email", "Email"], ["birthdate", "Date of Birth", "date"], ["address", "Address"],
+    ["emergencyContact", "Emergency contact"], ["emergencyPhone", "Emergency phone"]];
 
   function history() { return TD.getMedicalHistory(p.id).slice(-1)[0] || {}; }
   function button(label, action, id, style) {
@@ -60,19 +60,17 @@
           INFO.slice(1).map(function (f) {
             return f[0] === "birthdate" ? row(f[1], p.birthdate && TD.formatDate(p.birthdate)) + row("Age", p.birthdate && age(p.birthdate) + " years old") : row(f[1], p[f[0]]);
           }).join("")) +
-        box(head("Health summary", edit("history")) + row("Conditions", h.medicalConditions) +
-          (h.allergies ? '<div class="info-row allergy-row"><span class="label">Allergies</span><span class="value">⚠ ' + esc(h.allergies) + "</span></div>" : row("Allergies", "")) +
-          row("Medications", h.medications)) +
+        box(head("Medical history", edit("history")) + HISTORY.map(function (f) {
+          return f[0] === "allergies" && h.allergies
+            ? '<div class="info-row allergy-row"><span class="label">' + f[1] + '</span><span class="value">⚠ ' + esc(h.allergies) + "</span></div>"
+            : row(f[1], h[f[0]]);
+        }).join("")) +
         box(head("Recent appointments") + entries(appts, function (a) {
           return '<div class="appt-line"><span>' + esc(TD.formatDate(a.date) + " · " + a.time) + "<br><strong>" + esc(a.procedure) + "</strong></span>" +
             '<span class="appt-actions">' + TD.statusBadge(a) + button("View", "appt", a.id) + "</span></div>";
         })) +
         box(head("Latest notes", button("View all", "tab", "Notes")) + entries(TD.getDentalNotes(p.id).slice(-3).reverse(), noteHtml)) +
         "</div>";
-    },
-    "Medical History": function () {
-      var h = history();
-      return head("Medical history", edit("history")) + HISTORY.map(function (f) { return row(f[1], h[f[0]]); }).join("");
     },
     "Tooth Chart": function () {
       return '<p class="text-muted">Click a tooth to add a note. Colors show its latest status.</p>' +

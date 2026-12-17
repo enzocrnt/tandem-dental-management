@@ -84,7 +84,7 @@
         box(head("Contact information", edit("info")) +
           INFO.slice(1).map(function (f) {
             return f[0] === "birthdate" ? row(f[1], p.birthdate && TD.formatDate(p.birthdate)) + row("Age", p.birthdate && age(p.birthdate) + " years old") : row(f[1], p[f[0]]);
-          }).join("")) +
+          }).join("") + row("Date Account Created", p.createdAt && TD.formatDate(p.createdAt.slice(0, 10)))) +
         box(head("Medical history", edit("history")) + HISTORY.map(function (f) {
           return f[0] === "allergies" && h.allergies && !/^(none|n\/a|no)\b/i.test(h.allergies.trim())
             ? '<div class="info-row allergy-row"><span class="label">' + f[1] + '</span><span class="value">⚠ ' + esc(h.allergies) + "</span></div>"
@@ -143,9 +143,7 @@
 
   function render() {
     document.getElementById("profile").innerHTML =
-      '<section class="details-header profile-header"><div><h1>' + esc(p.name) + "</h1>" +
-      (p.createdAt ? '<span class="patient-since">Patient since ' + esc(new Date(p.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })) + "</span>" : "") +
-      '</div><div class="btn-row">' +
+      '<section class="details-header profile-header"><h1>' + esc(p.name) + '</h1><div class="btn-row">' +
       button("+ Note", "quick", "note") + button("+ Prescription", "quick", "rx") + button("+ Certificate", "quick", "cert") +
       button("Remove patient", "remove", "", "btn-outline btn-remove") + "</div></section>" +
       '<section class="card"><div class="tabs">' + TABS.map(function (t) {

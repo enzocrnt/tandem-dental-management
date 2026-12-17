@@ -68,6 +68,7 @@
 .legend-item.restored i { background: #d6e9f8; border-color: var(--info); }
 .legend-item.other i { background: #e9e2fa; border-color: #8a6fd1; }
 .legend-item.missing i, .legend-item.extracted i { background: transparent; border: 1.5px dashed #9aa6a2; }
+.modal h3:has(.tooth-reset) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tooth-history { margin-top: 14px; max-height: 180px; overflow-y: auto; }
 .tooth-history .entry { padding: 8px 0; }
 #printArea { display: none; }

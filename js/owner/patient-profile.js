@@ -5,7 +5,7 @@
   var TABS = ["Overview", "Tooth Chart", "Notes", "Documents"];
   var STATUS = [["healthy", "Healthy"], ["watch", "Observe"], ["caries", "Caries"], ["restored", "Restored"],
     ["missing", "Missing"], ["extracted", "Extracted"], ["other", "Other"]];
-  function statusLabel(v) { return (STATUS.filter(function (x) { return x[0] === v; })[0] || [v, v])[1]; }
+  function statusLabel(v) { return v ? (STATUS.filter(function (x) { return x[0] === v; })[0] || [v, v])[1] : "No status"; }
 
   /* TOOTH DRAWINGS (FDI numbering). Each shape is drawn as an upper tooth:
      roots at the top, crown at the bottom. Lower teeth are the same shape flipped. */
@@ -215,6 +215,7 @@
       render();
       TD.toast("Saved.");
     };
+    return box;
   }
 
   function documentForm(title, fields, list, id, save) {
@@ -270,7 +271,7 @@
     },
     tooth: function (n) {
       var list = teeth(n), last = list.slice(-1)[0] || {};
-      form("Tooth " + n + " · " + shapeOf(n).charAt(0).toUpperCase() + shapeOf(n).slice(1), [["condition", "Status", STATUS], ["notes", "Note", "area", 0, "e.g. Small cavity on the chewing surface."]], { condition: last.condition }, function (d) {
+      var box = form("Tooth " + n + " · " + shapeOf(n).charAt(0).toUpperCase() + shapeOf(n).slice(1), [["condition", "Status", STATUS], ["notes", "Note", "area", 0, "e.g. Small cavity on the chewing surface."]], { condition: last.condition }, function (d) {
         d.patientId = p.id;
         d.toothNumber = n;
         TD.saveDentalCharting(d); /* new entry each time keeps the history */
@@ -278,6 +279,19 @@
         return '<span class="legend-item ' + esc(t.condition) + '"><i></i>' + esc(statusLabel(t.condition)) + '</span> <span class="text-muted">· ' +
           esc(TD.formatDate(t.createdAt.slice(0, 10))) + "</span>" + (t.notes ? "<br>" + esc(t.notes) : "");
       }) + "</div>" : "");
+      /* reset: back to the plain tooth color, saved as a "No status" entry so the history stays */
+      if (!last.condition) return;
+      var reset = document.createElement("button");
+      reset.type = "button";
+      reset.className = "btn btn-soft-danger btn-sm tooth-reset";
+      reset.textContent = "Reset to no status";
+      box.querySelector(".modal h3").appendChild(reset);
+      reset.onclick = function () {
+        TD.saveDentalCharting({ patientId: p.id, toothNumber: n, condition: "", notes: "" });
+        box.remove();
+        render();
+        TD.toast("Tooth " + n + " reset.");
+      };
     },
     rx: function (id) { documentForm("Prescription", RX, TD.getPrescriptions(p.id), id, TD.savePrescription); },
     cert: function (id) {

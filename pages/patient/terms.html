@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Terms of Service | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/patient.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- HEADER (replaced by the sidebar via patient-layout.js) -->
+      <header class="patient-header">
+        <a href="dashboard.html" class="patient-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <div class="patient-header-actions">
+          <a href="profile.html" class="patient-user">
+            <div class="patient-avatar" id="headerAvatar">P</div>
+            <div>
+              <div class="patient-user-name" id="headerName">Patient</div>
+              <div class="patient-user-role">Patient</div>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="patient-container">
+        <section class="page-heading">
+          <h1>Terms of Service</h1>
+          <p>How booking works at the clinic and how we take care of your information.</p>
+        </section>
+
+        <section class="patient-grid">
+          <section class="card">
+            <div class="card-header">
+              <h2 class="section-title">Terms and Conditions</h2>
+            </div>
+            <div class="card-body">
+              <ul class="terms-list" data-terms="terms"></ul>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="section-title">Privacy Policy</h2>
+            </div>
+            <div class="card-body">
+              <ul class="terms-list" data-terms="privacy"></ul>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="../../js/shared/clinic-settings.js"></script>
+    <script src="../../js/shared/patient-layout.js"></script>
+    <script src="../../js/shared/storage.js"></script>
+    <script src="../../js/shared/terms-content.js"></script>
+    <script src="../../js/patient/page-header.js"></script>
+  </body>
+</html>

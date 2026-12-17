@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../../css/style.css" />
     <link rel="stylesheet" href="../../css/components.css" />
     <link rel="stylesheet" href="../../css/patient.css" />
+    <link rel="stylesheet" href="../../css/patient-profile.css" />
   </head>
 
   <body>
@@ -19,124 +20,21 @@
           <span>TanDEM</span>
         </a>
 
-        <nav class="patient-nav">
-          <a href="dashboard.html">Dashboard</a>
-          <a href="book-appointment.html">Book Appointment</a>
-          <a href="profile.html" class="active">Profile</a>
-        </nav>
-
         <div class="patient-header-actions">
           <a href="profile.html" class="patient-user">
-            <div class="patient-avatar" id="headerAvatar">PR</div>
-
+            <div class="patient-avatar" id="headerAvatar">P</div>
             <div>
-              <div class="patient-user-name" id="headerName">
-                Patricia Reyes
-              </div>
+              <div class="patient-user-name" id="headerName">Patient</div>
               <div class="patient-user-role">Patient</div>
             </div>
           </a>
-
-          <a href="login.html" class="btn btn-outline btn-sm">Log Out</a>
         </div>
       </header>
 
-      <!-- MAIN CONTENT -->
+      <!-- MAIN CONTENT: header + tabs + section, built by profile.js
+           (same layout as the owner patient profile) -->
       <main class="patient-container">
-        <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
-
-        <section class="page-heading">
-          <h1>My Profile</h1>
-          <p>Your details, kept up to date by the clinic.</p>
-        </section>
-
-        <section class="profile-layout">
-          <!-- LEFT: SUMMARY -->
-          <div class="stack">
-            <section class="card profile-summary">
-              <div class="profile-avatar-lg" id="profileAvatar">PR</div>
-              <h2 id="profileName">Patricia Reyes</h2>
-              <p id="profileEmail">patricia.reyes@email.com</p>
-              <p id="profilePhone">0917 123 4567</p>
-
-            </section>
-
-            <section class="card">
-              <div class="card-header">
-                <h2 class="section-title">My Appointments</h2>
-              </div>
-
-              <div class="card-body">
-                <div class="info-row">
-                  <span class="label">Upcoming</span>
-                  <span class="value" id="statUpcoming">0</span>
-                </div>
-
-                <div class="info-row">
-                  <span class="label">Completed</span>
-                  <span class="value" id="statCompleted">0</span>
-                </div>
-
-                <div class="info-row">
-                  <span class="label">Total Booked</span>
-                  <span class="value" id="statTotal">0</span>
-                </div>
-              </div>
-            </section>
-          </div>
-
-          <!-- RIGHT: DETAILS -->
-          <div class="stack">
-            <section class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="section-title">Contact Information</h2>
-                  <p class="section-description">
-                    Kept by the clinic. Tell Dr. Tan if anything has changed.
-                  </p>
-                </div>
-              </div>
-
-              <div class="card-body" id="contactInfo"></div>
-            </section>
-
-            <section class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="section-title">Medical History</h2>
-                  <p class="section-description">
-                    Updated by the clinic at your visits.
-                  </p>
-                </div>
-              </div>
-
-              <div class="card-body" id="medicalInfo"></div>
-            </section>
-
-            <section class="card">
-              <div class="card-header">
-                <h2 class="section-title">Clinic Information</h2>
-              </div>
-
-              <div class="card-body">
-                <div class="info-row">
-                  <span class="label">Dentist</span>
-                  <span class="value" data-clinic="doctor">Dr. Michelle Tan</span>
-                </div>
-
-                <div class="info-row">
-                  <span class="label">Clinic Hours</span>
-                  <span class="value" data-clinic="hoursShort">Mon – Sat<br />9:00 AM – 5:00 PM</span>
-                </div>
-
-                <div class="info-row">
-                  <span class="label">Consultation Fee</span>
-                  <span class="value" data-clinic="fee">₱800.00</span>
-                </div>
-              </div>
-            </section>
-          </div>
-        </section>
+        <div id="profile"></div>
       </main>
     </div>
 

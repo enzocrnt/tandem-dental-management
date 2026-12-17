@@ -13,6 +13,14 @@
    - tandemBlockedDates         -> [ { date, reason, times? } ]
         times missing/empty = the whole day is closed
         times = ["12:00 PM", ...] = only those hours are closed
+   - tandemBaselineVersion      -> version of the baseline data last applied
+
+   BASELINE / RESET
+   - TD.resetDemo() puts the app back to its base form: no active
+     booking, no requests, no payments to verify, no notifications.
+     Only PAST appointments remain, as reference logs.
+   - It runs every time the patient login page loads (see login.js)
+     and once automatically whenever BASELINE_VERSION changes.
 
    Appointment shape:
    { id, patientName, procedure, date "YYYY-MM-DD", time "09:00 AM",
@@ -35,6 +43,7 @@
   selectedPatientId: "tandemSelectedPatientId",
   procedures: "tandemProcedures",
   blocked: "tandemBlockedDates",
+  version: "tandemBaselineVersion",
 
   patients: "tandemPatients",
   medicalHistory: "tandemMedicalHistory",
@@ -48,7 +57,16 @@
   patientRequests: "tandemPatientRequests"
 };
 
+  /* bump this number to force one more automatic reset */
+  var BASELINE_VERSION = "1";
+
   var CONSULTATION_FEE = 800;
+
+  var DEFAULT_PATIENT = {
+    name: "Patricia Reyes",
+    email: "patricia.reyes@email.com",
+    phone: "0917 123 4567",
+  };
 
   var TIME_SLOTS = [
     "09:00 AM",
@@ -194,8 +212,9 @@
     window.location.href = url(path);
   }
 
-  /* ---------- seed data ---------- */
+  /* ---------- baseline data (past logs only) ---------- */
 
+  /* a working day `offset` days from today (Sundays are skipped) */
   function workday(offset) {
     var d = new Date();
     d.setDate(d.getDate() + offset);
@@ -203,61 +222,80 @@
     return toIso(d);
   }
 
-  function ago(minutes) {
-    return new Date(Date.now() - minutes * 60000).toISOString();
+  /* ISO timestamp: `dayShift` days from the iso date, at `hour`:00 */
+  function stamp(iso, dayShift, hour) {
+    var d = parseDate(addDays(iso, dayShift));
+    d.setHours(hour, 0, 0, 0);
+    return d.toISOString();
   }
 
-  function paidPayment(method, ref, file, minutesAgo) {
-    return {
-      method: method, reference: ref, proofName: file,
-      submittedAt: ago(minutesAgo), verifiedAt: ago(minutesAgo - 30),
-    };
-  }
+  /* builds one finished appointment (completed, missed or cancelled)
+     with its payment and activity log. Leave `name` empty for the
+     signed-in patient's own visits. */
+  function pastAppt(o) {
+    var date = workday(-o.ago);
+    var hour = Math.floor(timeToMinutes(o.time) / 60);
+    var cancelled = o.status === "cancelled";
 
-  function appt(id, name, procedure, date, time, status, paymentStatus, extra) {
     var a = {
-      id: id, patientName: name, procedure: procedure, date: date, time: time,
-      status: status, paymentStatus: paymentStatus, fee: CONSULTATION_FEE,
-      notes: "", createdAt: ago(2000),
+      id: o.id,
+      procedure: o.procedure,
+      date: date,
+      time: o.time,
+      status: o.status,
+      paymentStatus: cancelled ? "unpaid" : "paid",
+      fee: CONSULTATION_FEE,
+      notes: o.notes || "",
+      createdAt: stamp(date, -3, 10),
+      history: [],
     };
-    for (var k in extra || {}) a[k] = extra[k];
+
+    if (o.name) a.patientName = o.name;
+
+    if (cancelled) {
+      a.history.push({ text: "Appointment cancelled by the clinic", at: stamp(date, -1, 15) });
+    } else {
+      a.payment = {
+        method: o.method,
+        reference: o.ref,
+        proofName: o.file,
+        submittedAt: stamp(date, -3, 11),
+        verifiedAt: stamp(date, -3, 12),
+      };
+      a.history.push({ text: "Payment verified. Appointment confirmed", at: stamp(date, -3, 12) });
+      a.history.push({
+        text: o.status === "missed" ? "Patient marked as missed" : "Visit marked as completed",
+        at: stamp(date, 0, hour + 1),
+      });
+    }
+
     return a;
   }
 
+  /* Base form: nothing active, nothing pending. Past logs only. */
   function seedAppointments() {
-    var today = todayIso();
     return [
-      appt("TD-2026-110", "Sarah Jennings", "Dental Cleaning", today, "09:00 AM", "confirmed", "paid",
-        { payment: paidPayment("GCash", "5012345001", "receipt-110.png", 3000) }),
-      appt("TD-2026-111", "Maya Lim", "Dental Consultation", today, "10:00 AM", "completed", "paid",
-        { payment: paidPayment("Maya", "7788123001", "receipt-111.png", 3200) }),
-      appt("TD-2026-112", "Elena Rodriguez", "Dental Cleaning", today, "11:00 AM", "missed", "paid",
-        { payment: paidPayment("GCash", "5012345002", "receipt-112.png", 3400) }),
-      appt("TD-2026-113", "Marcus Brown", "Dental Filling", today, "01:00 PM", "confirmed", "paid",
-        { payment: paidPayment("Bank Transfer", "BK20260113", "receipt-113.pdf", 3600) }),
-      appt("TD-2026-114", "Daniel Cruz", "Tooth Extraction", today, "02:00 PM", "confirmed", "paid",
-        { payment: paidPayment("GCash", "5012345003", "receipt-114.png", 3800) }),
+      /* signed-in patient (Patricia Reyes) */
+      pastAppt({ id: "TD-2026-075", ago: 75, time: "09:00 AM", procedure: "Dental Cleaning",
+        status: "completed", method: "GCash", ref: "5012345075", file: "receipt-075.png" }),
+      pastAppt({ id: "TD-2026-088", ago: 27, time: "10:00 AM", procedure: "Dental Filling",
+        status: "completed", method: "Maya", ref: "7788123088", file: "receipt-088.png" }),
 
-      appt("TD-2026-101", "Patricia Reyes", "Dental Cleaning", "2026-12-18", "09:00 AM", "confirmed", "paid",
-        { payment: paidPayment("GCash", "5012345101", "receipt-101.png", 4000) }),
-      appt("TD-2026-102", "Patricia Reyes", "Dental Consultation", "2026-12-22", "02:00 PM", "pending", "unpaid", {}),
-      appt("TD-2026-088", "Patricia Reyes", "Dental Filling", "2026-11-20", "10:30 AM", "completed", "paid",
-        { payment: paidPayment("Maya", "7788123088", "receipt-088.png", 60000) }),
-
-      appt("TD-2026-103", "Sarah Williams", "Dental Cleaning", workday(2), "09:00 AM", "pending", "unpaid",
-        { createdAt: ago(10), notes: "Sensitive gums on the lower left." }),
-      appt("TD-2026-104", "James Carter", "Tooth Extraction", workday(3), "10:00 AM", "pending", "for-verification",
-        { createdAt: ago(90), payment: { method: "GCash", reference: "5012345678901", proofName: "gcash-receipt.png", submittedAt: ago(30) } }),
-      appt("TD-2026-105", "Maria Santos", "Dental Filling", workday(4), "11:00 AM", "confirmed", "paid",
-        { createdAt: ago(3000), payment: paidPayment("GCash", "5012345105", "receipt-105.png", 2800),
-          request: { type: "reschedule", requestedAt: ago(60), reason: "I have a work conflict on that day." } }),
-      appt("TD-2026-106", "David Miller", "Dental Consultation", workday(5), "01:00 PM", "confirmed", "paid",
-        { createdAt: ago(3100), payment: paidPayment("Maya", "7788123106", "receipt-106.png", 2900),
-          request: { type: "reschedule", requestedAt: ago(180), reason: "I have a conflict that afternoon." } }),
-
-      appt("TD-2026-090", "Liza Mercado", "Dental Filling", workday(-3), "03:00 PM", "completed", "paid",
-        { payment: paidPayment("GCash", "5012345090", "receipt-090.png", 6000) }),
-      appt("TD-2026-091", "Paolo Reyes", "Dental Cleaning", workday(-2), "11:00 AM", "cancelled", "unpaid", {}),
+      /* other patients (owner reference logs) */
+      pastAppt({ id: "TD-2026-090", ago: 3, time: "03:00 PM", name: "Liza Mercado", procedure: "Dental Filling",
+        status: "completed", method: "GCash", ref: "5012345090", file: "receipt-090.png" }),
+      pastAppt({ id: "TD-2026-091", ago: 2, time: "11:00 AM", name: "Paolo Reyes", procedure: "Dental Cleaning",
+        status: "cancelled" }),
+      pastAppt({ id: "TD-2026-092", ago: 5, time: "09:00 AM", name: "Sarah Jennings", procedure: "Dental Cleaning",
+        status: "completed", method: "GCash", ref: "5012345092", file: "receipt-092.png" }),
+      pastAppt({ id: "TD-2026-093", ago: 6, time: "10:00 AM", name: "Maya Lim", procedure: "Dental Consultation",
+        status: "completed", method: "Maya", ref: "7788123093", file: "receipt-093.png" }),
+      pastAppt({ id: "TD-2026-094", ago: 8, time: "11:00 AM", name: "Elena Rodriguez", procedure: "Dental Cleaning",
+        status: "missed", method: "GCash", ref: "5012345094", file: "receipt-094.png" }),
+      pastAppt({ id: "TD-2026-095", ago: 10, time: "01:00 PM", name: "Marcus Brown", procedure: "Dental Filling",
+        status: "completed", method: "Bank Transfer", ref: "BK20260095", file: "receipt-095.pdf" }),
+      pastAppt({ id: "TD-2026-096", ago: 12, time: "02:00 PM", name: "Daniel Cruz", procedure: "Tooth Extraction",
+        status: "completed", method: "GCash", ref: "5012345096", file: "receipt-096.png" }),
     ];
   }
 
@@ -268,6 +306,22 @@
       { id: "proc_3", name: "Dental Filling", description: "Repair cavities and damage.", duration: 60, price: 1800, active: true },
       { id: "proc_4", name: "Tooth Extraction", description: "Safe removal of a tooth.", duration: 60, price: 2500, active: true },
     ];
+  }
+
+  /* Puts the app back to its base form. Clinical records (patient
+     directory, notes, prescriptions...) are left untouched. */
+  function resetDemo() {
+    save(KEYS.appointments, seedAppointments());
+    save(KEYS.blocked, []);
+    save(KEYS.patient, DEFAULT_PATIENT);
+
+    try {
+      localStorage.removeItem(KEYS.selected);
+    } catch (e) {
+      /* storage unavailable: mockup keeps working */
+    }
+
+    save(KEYS.version, BASELINE_VERSION);
   }
 
   /* ---------- data access ---------- */
@@ -832,11 +886,19 @@
     return deleteRecord(KEYS.patientRequests, id);
   }
 
+  /* One-time automatic reset whenever the baseline version changes
+     (also covers the very first launch). */
+  if (load(KEYS.version, null) !== BASELINE_VERSION) {
+    resetDemo();
+  }
+
   window.TD = {
     KEYS: KEYS,
     TIME_SLOTS: TIME_SLOTS,
     MONTHS: MONTHS,
     CONSULTATION_FEE: CONSULTATION_FEE,
+    BASELINE_VERSION: BASELINE_VERSION,
+    resetDemo: resetDemo,
     load: load, save: save,
     toIso: toIso, todayIso: todayIso, parseDate: parseDate, addDays: addDays,
     formatDate: formatDate, formatLongDate: formatLongDate, formatDateTime: formatDateTime,
@@ -878,7 +940,7 @@
 
     getDentalCharting: getDentalCharting,
     saveDentalCharting: saveDentalCharting,
-     deleteDentalCharting: deleteDentalCharting,
+    deleteDentalCharting: deleteDentalCharting,
 
     getDentalNotes: getDentalNotes,
     saveDentalNote: saveDentalNote,

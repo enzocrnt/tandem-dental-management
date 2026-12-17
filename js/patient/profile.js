@@ -5,6 +5,7 @@
    Storage keys:
    - tandemPatient       -> { name, email, phone }
    - tandemAppointments  -> used for the appointment counts
+                            (this patient's own appointments only)
 ===================================== */
 
 (function () {
@@ -96,7 +97,10 @@
   }
 
   function renderStats() {
-    var appointments = load(KEYS.appointments, []);
+    /* only this patient's own appointments are counted */
+    var appointments = load(KEYS.appointments, []).filter(function (a) {
+      return !a.patientName || a.patientName === patient.name;
+    });
 
     var today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -195,6 +199,7 @@
 
     fillForm();
     renderPatient();
+    renderStats();
     setEditing(false);
     showToast("Profile updated.");
   }

@@ -2,6 +2,11 @@
    TanDEM - PATIENT DASHBOARD (P5)
    Front-end mockup only: data lives in localStorage.
 
+   Data comes from storage.js (window.TD). On a fresh launch the
+   patient starts with NO active booking: only past appointments
+   (reference logs) are shown, and there are no notifications.
+   Only this patient's own appointments are listed.
+
    Storage keys shared across patient pages:
    - tandemPatient              -> { name, email, phone }
    - tandemAppointments         -> [ { id, procedure, date, time, status, paymentStatus, fee } ]
@@ -23,41 +28,12 @@
     phone: "0917 123 4567",
   };
 
-  var SEED_APPOINTMENTS = [
-    {
-      id: "TD-2026-101",
-      procedure: "Dental Cleaning",
-      date: "2026-12-18",
-      time: "09:00 AM",
-      status: "confirmed",
-      paymentStatus: "paid",
-      fee: 800,
-    },
-    {
-      id: "TD-2026-102",
-      procedure: "Dental Consultation",
-      date: "2026-12-22",
-      time: "02:00 PM",
-      status: "pending",
-      paymentStatus: "unpaid",
-      fee: 800,
-    },
-    {
-      id: "TD-2026-088",
-      procedure: "Dental Filling",
-      date: "2026-11-20",
-      time: "10:30 AM",
-      status: "completed",
-      paymentStatus: "paid",
-      fee: 800,
-    },
-  ];
-
   var STATUS_BADGES = {
     pending: { cls: "badge-warning", label: "Pending Approval" },
     confirmed: { cls: "badge-success", label: "Confirmed" },
     completed: { cls: "badge-info", label: "Completed" },
     cancelled: { cls: "badge-danger", label: "Cancelled" },
+    missed: { cls: "badge-danger", label: "Missed" },
   };
 
   var PAYMENT_BADGES = {
@@ -327,11 +303,15 @@
       save(KEYS.patient, patient);
     }
 
-    var appointments = load(KEYS.appointments, null);
-    if (!appointments) {
-      appointments = SEED_APPOINTMENTS;
-      save(KEYS.appointments, appointments);
-    }
+    /* storage.js seeds the base form (past logs only) when empty */
+    var allAppointments = window.TD
+      ? window.TD.getAppointments()
+      : load(KEYS.appointments, []);
+
+    /* this patient's own appointments only */
+    var appointments = allAppointments.filter(function (a) {
+      return !a.patientName || a.patientName === patient.name;
+    });
 
     /* greeting + header */
     var firstName = patient.name.split(" ")[0];
@@ -382,7 +362,7 @@
       });
     }
 
-    /* payment due alert + quick action */
+    /* payment due alert */
     var unpaid = upcoming.filter(function (a) {
       return a.paymentStatus === "unpaid";
     })[0];

@@ -301,6 +301,16 @@
     el("sumFee").textContent = formatPeso(appointment.fee);
     el("consultationFee").textContent = formatPeso(appointment.fee);
 
+    /* the clinic rejected the last proof: show why before they upload again */
+    var rejected = appointment.payment && appointment.payment.rejectedReason;
+    if (rejected) {
+      el("rejectedNoticeText").textContent =
+        "The clinic rejected your last proof of payment. Reason: " +
+        String(rejected).replace(/\.+$/, "") +
+        ". Please upload a new one.";
+      el("rejectedNotice").classList.remove("hidden");
+    }
+
     renderMethod();
 
     /* method change */

@@ -490,7 +490,7 @@
             items.push({
               state: "done",
               title: "Appointment cancelled",
-              text: "This appointment is no longer active.",
+              text: cancelMessage(appt),
             });
             return items;
           }
@@ -624,12 +624,26 @@
           }
         }
 
+        /* who cancelled, and the clinic's reason when it gave one */
+        function cancelMessage(appt) {
+          if (appt.cancelledBy === "clinic") {
+            return (
+              "The clinic cancelled this appointment." +
+              (appt.cancelReason ? " Reason: " + appt.cancelReason : "")
+            );
+          }
+          if (appt.cancelledBy === "patient") {
+            return "You cancelled this appointment.";
+          }
+          return "This appointment has been cancelled.";
+        }
+
         function renderRequestNotice(appt) {
           var notice = el("requestNotice");
           var message = el("requestNoticeText");
 
           if (appt.status === "cancelled") {
-            message.textContent = "This appointment has been cancelled.";
+            message.textContent = cancelMessage(appt);
             notice.classList.remove("hidden");
             return;
           }
@@ -880,6 +894,9 @@
           appointment.status = "cancelled";
           appointment.request = null;
           appointment.lastRequestDecision = null;
+          appointment.cancelledBy = "patient";
+          appointment.cancelReason = "";
+          appointment.cancelledAt = new Date().toISOString();
 
           appointment.history = appointment.history || [];
           appointment.history.push({

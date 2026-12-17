@@ -9,6 +9,21 @@
 (function () {
   "use strict";
 
+  var SESSION_KEY = "tandemPatientSession";
+
+  /* ---------- patient session ----------
+     No session -> patient login. */
+  var session = null;
+  try {
+    session = JSON.parse(localStorage.getItem(SESSION_KEY));
+  } catch (e) {
+    session = null;
+  }
+  if (!session) {
+    window.location.replace("login.html");
+    return;
+  }
+
   var header = document.querySelector(".patient-header");
   if (!header) return;
 
@@ -70,7 +85,7 @@
         '<div class="patient-user-role">Patient</div>' +
       "</div>" +
     "</a>" +
-    '<a href="login.html" class="sidebar-link sidebar-logout">' +
+    '<a href="login.html" class="sidebar-link sidebar-logout" id="logoutLink">' +
       icon("logout") + "<span>Log Out</span></a>";
 
   /* slim bar that only shows on phones/tablets */
@@ -90,6 +105,14 @@
 
   document.getElementById("menuBtn").addEventListener("click", function () {
     document.body.classList.toggle("sidebar-open");
+  });
+
+  document.getElementById("logoutLink").addEventListener("click", function () {
+    try {
+      localStorage.removeItem(SESSION_KEY);
+    } catch (e) {
+      /* storage unavailable: mockup keeps working */
+    }
   });
 
   backdrop.addEventListener("click", function () {

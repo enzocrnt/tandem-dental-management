@@ -51,10 +51,13 @@
           </a>
 
           <h1>Verify your email</h1>
-
           <p>
-            We've sent a six-digit verification code to your registered
-            email address. Enter the code below to continue.
+            We've sent a six-digit verification code to
+            <strong id="otpEmail">your email</strong>. Enter the code below to
+            continue.
+          </p>
+          <p class="form-hint demo-hint">
+            Demo: no email is sent, so any six digits will work.
           </p>
 
           <form
@@ -117,6 +120,7 @@
 
     <!-- SCRIPTS -->
     <script src="../../js/shared/clinic-settings.js"></script>
+    <script src="../../js/shared/storage.js"></script>
     <script src="../../js/shared/validation.js"></script>
     <script src="../../js/patient/otp-verification.js"></script>
 

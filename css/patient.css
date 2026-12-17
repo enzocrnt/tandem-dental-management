@@ -416,6 +416,16 @@
   text-align: right;
 }
 
+/* allergies in red on the profile, like the owner patient profile */
+.info-row.allergy-row .value {
+  color: var(--danger);
+}
+
+/* clinic's reason under a declined document request */
+.request-reason {
+  color: var(--danger);
+}
+
 /* bill total on the appointment details page */
 .info-row.bill-total {
   font-size: 14px;

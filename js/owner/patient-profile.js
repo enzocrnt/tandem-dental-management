@@ -54,17 +54,21 @@
       var appts = TD.sortByDateTime(TD.getAppointments().filter(function (a) {
         return a.patientId ? a.patientId === p.id : TD.patientName(a) === p.name;
       }), true).slice(0, 5);
-      return head("Contact information", edit("info")) +
-        INFO.slice(1).map(function (f) {
-          return f[0] === "birthdate" ? row(f[1], p.birthdate && TD.formatDate(p.birthdate)) + row("Age", p.birthdate && age(p.birthdate) + " years old") : row(f[1], p[f[0]]);
-        }).join("") +
-        head("Health summary", edit("history")) + row("Conditions", h.medicalConditions) +
-        (h.allergies ? '<div class="info-row allergy-row"><span class="label">Allergies</span><span class="value">⚠ ' + esc(h.allergies) + "</span></div>" : row("Allergies", "")) +
-        row("Medications", h.medications) +
-        "<h3>Recent appointments</h3>" + entries(appts, function (a) {
-          return esc(TD.formatDate(a.date) + " · " + a.time + " · " + a.procedure) + " " + TD.statusBadge(a) + button("View", "appt", a.id);
-        }) +
-        "<h3>Latest notes</h3>" + entries(TD.getDentalNotes(p.id).slice(-3).reverse(), noteHtml);
+      function box(html) { return '<div class="overview-box">' + html + "</div>"; }
+      return '<div class="overview-grid">' +
+        box(head("Contact information", edit("info")) +
+          INFO.slice(1).map(function (f) {
+            return f[0] === "birthdate" ? row(f[1], p.birthdate && TD.formatDate(p.birthdate)) + row("Age", p.birthdate && age(p.birthdate) + " years old") : row(f[1], p[f[0]]);
+          }).join("")) +
+        box(head("Health summary", edit("history")) + row("Conditions", h.medicalConditions) +
+          (h.allergies ? '<div class="info-row allergy-row"><span class="label">Allergies</span><span class="value">⚠ ' + esc(h.allergies) + "</span></div>" : row("Allergies", "")) +
+          row("Medications", h.medications)) +
+        box(head("Recent appointments") + entries(appts, function (a) {
+          return '<div class="appt-line"><span>' + esc(TD.formatDate(a.date) + " · " + a.time) + "<br><strong>" + esc(a.procedure) + "</strong></span>" +
+            '<span class="appt-actions">' + TD.statusBadge(a) + button("View", "appt", a.id) + "</span></div>";
+        })) +
+        box(head("Latest notes", button("View all", "tab", "Notes")) + entries(TD.getDentalNotes(p.id).slice(-3).reverse(), noteHtml)) +
+        "</div>";
     },
     "Medical History": function () {
       var h = history();

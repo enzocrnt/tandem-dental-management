@@ -684,6 +684,12 @@ textarea.form-control {
     font-weight: 700;
 }
 
+.bill-actions > .btn {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+}
+
 .bill-error {
     margin-top: 10px;
     font-size: 11px;

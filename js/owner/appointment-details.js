@@ -100,10 +100,6 @@
       html += '<button type="button" class="btn btn-primary btn-block mt-12" data-action="pay">Record Payment</button>';
     }
 
-    if (TD.inPayments(appt)) {
-      html += '<a class="btn btn-outline btn-block mt-12" href="' + esc(TD.paymentsUrl(appt.id)) + '">View in Payments</a>';
-    }
-
     el("paymentInfo").innerHTML = html;
   }
 
@@ -116,6 +112,15 @@
     );
   }
 
+  /* bill button (create / edit) beside the link to this appointment's row in Payments */
+  function billButtons(billButton) {
+    var link = TD.inPayments(appt)
+      ? '<a class="btn btn-outline" href="' + esc(TD.paymentsUrl(appt.id)) + '">View in Payments</a>'
+      : "";
+    if (!billButton && !link) return "";
+    return '<div class="btn-row bill-actions mt-12">' + billButton + link + "</div>";
+  }
+
   function renderBill() {
     var box = el("billInfo");
     var done = appt.status === "completed";
@@ -123,9 +128,10 @@
     if (!appt.bill) {
       box.innerHTML = done
         ? '<p class="text-muted">No bill yet. Add the procedures done and the price quoted at the visit.</p>' +
-          '<button type="button" class="btn btn-primary btn-block mt-12" data-action="bill">Create Bill</button>'
+          billButtons('<button type="button" class="btn btn-primary" data-action="bill">Create Bill</button>')
         : '<p class="text-muted">The bill is filled in once the visit is marked as completed. ' +
-          "Until then, only the consultation fee applies.</p>";
+          "Until then, only the consultation fee applies.</p>" +
+          billButtons("");
       return;
     }
 
@@ -135,7 +141,7 @@
 
     html +=
       billRow("Total", TD.formatPeso(appt.bill.total), "bill-total") +
-      '<button type="button" class="btn btn-outline btn-block mt-12" data-action="bill">Edit Bill</button>';
+      billButtons('<button type="button" class="btn btn-outline" data-action="bill">Edit Bill</button>');
 
     box.innerHTML = html;
   }

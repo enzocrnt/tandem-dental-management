@@ -72,52 +72,65 @@
 
 <div class="modal-overlay" id="walkinModal">
 
-    <div class="modal wide">
+    <div class="modal booking-modal">
 
         <h3>New Appointment</h3>
 
-        <p>Book a walk-in or phone-in patient. It is confirmed right away.</p>
+        <p>Book a walk-in or phone-in patient on any open slot, even today. It is confirmed right away.</p>
 
         <form id="walkinForm" novalidate>
 
-            <div class="form-grid mt-20">
-
-                <div class="form-group full" id="gNameGroup">
-                    <label class="form-label required" for="gName">Patient Name</label>
-                    <input type="text" id="gName" class="form-control"
-                           placeholder="e.g. Juan Dela Cruz" autocomplete="off">
-                    <span class="form-error">Please enter the patient's full name.</span>
+            <div class="booking-step" id="gPatientGroup">
+                <h4 class="booking-step-title">1. Patient</h4>
+                <div class="patient-picker">
+                    <input type="search" id="gPatient" class="form-control"
+                           placeholder="Search name, email or phone..." autocomplete="off">
+                    <div class="patient-results hidden" id="gPatientResults"></div>
                 </div>
+                <span class="form-hint" id="gPatientHint">Not in the list? Ask the patient to create an account first.</span>
+                <span class="form-error">Please choose a patient from the list.</span>
+            </div>
 
-                <div class="form-group full" id="gProcedureGroup">
-                    <label class="form-label required" for="gProcedure">Procedure</label>
-                    <select id="gProcedure" class="form-control"></select>
-                    <span class="form-error">Please choose a procedure.</span>
-                </div>
+            <div class="booking-step" id="gProcedureGroup">
+                <h4 class="booking-step-title">2. Procedures</h4>
+                <div class="option-grid" id="gProcedures"></div>
+                <span class="form-error">Please select at least one procedure.</span>
+            </div>
 
+            <div class="booking-step">
+                <h4 class="booking-step-title">3. Date &amp; Time</h4>
                 <div class="form-group" id="gDateGroup">
                     <label class="form-label required" for="gDate">Date</label>
                     <input type="date" id="gDate" class="form-control">
                     <span class="form-error">Please choose a date.</span>
                 </div>
-
-                <div class="form-group" id="gTimeGroup">
-                    <label class="form-label required" for="gTime">Time</label>
-                    <select id="gTime" class="form-control" disabled></select>
-                    <span class="form-error">Please choose a time.</span>
+                <div class="form-group mt-20" id="gTimeGroup">
+                    <label class="form-label required">Available Times</label>
+                    <!-- filled by TD.fillTimeSelect, shown as the slot buttons below -->
+                    <select id="gTime" class="hidden" aria-hidden="true" tabindex="-1"></select>
+                    <div class="time-slots" id="gSlots"></div>
+                    <span class="form-hint" id="gTimeHint">Select a date to see available times.</span>
+                    <span class="form-error">Please choose a time slot.</span>
                 </div>
+            </div>
 
-                <div class="form-group full">
-                    <label class="form-label" for="gAmount">Amount Paid (₱)</label>
-                    <input type="number" id="gAmount" class="form-control" min="0" step="0.01"
-                           placeholder="Leave blank if not yet paid">
-                </div>
-
-                <div class="form-group full">
-                    <label class="form-label" for="gNotes">Notes</label>
+            <div class="booking-step">
+                <h4 class="booking-step-title">4. Notes</h4>
+                <div class="form-group">
+                    <label class="form-label" for="gNotes">Anything the dentist should know?</label>
                     <textarea id="gNotes" class="form-control" placeholder="Optional"></textarea>
                 </div>
+            </div>
 
+            <div class="booking-fee">
+                <div class="booking-fee-row">
+                    <span>Consultation Fee</span>
+                    <strong data-clinic="fee">₱800.00</strong>
+                </div>
+                <label class="check-row">
+                    <input type="checkbox" id="gPaid">
+                    <span>Paid at the clinic</span>
+                </label>
             </div>
 
             <div class="form-actions">

@@ -94,99 +94,173 @@
     renderTable();
   }
 
-  /* ---------- walk-in modal ---------- */
+  /* ---------- walk-in modal ----------
+     Same steps as the patient booking page, but the clinic can
+     book today or tomorrow (the patient page starts 2 days out)
+     and picks a patient who already has an account. */
 
-  function fillProcedures() {
-    var select = el("gProcedure");
-    select.innerHTML = '<option value="">Select a procedure</option>';
+  var picked = null; /* the chosen patient record */
+  var pickedTime = "";
 
-    TD.getProcedures()
-      .filter(function (p) { return p.active; })
-      .forEach(function (p) {
-        var option = document.createElement("option");
-        option.value = p.name;
-        option.textContent = p.name;
-        select.appendChild(option);
-      });
+  function patients() {
+    return TD.getPatients().filter(function (p) { return !p.archived; });
+  }
+
+  /* pending or confirmed: a patient can only have one at a time, like on the booking page */
+  function activeAppointment(p) {
+    return TD.getAppointments().filter(function (a) {
+      return (a.patientId === p.id || TD.patientName(a) === p.name) &&
+        (a.status === "pending" || a.status === "confirmed");
+    })[0];
+  }
+
+  function renderResults() {
+    var q = el("gPatient").value.trim().toLowerCase();
+    var box = el("gPatientResults");
+
+    if (!q || (picked && el("gPatient").value === picked.name)) {
+      box.classList.add("hidden");
+      return;
+    }
+
+    var found = patients().filter(function (p) {
+      return [p.name, p.email, p.phone].join(" ").toLowerCase().indexOf(q) !== -1;
+    }).slice(0, 6);
+
+    box.innerHTML = found.length
+      ? found.map(function (p) {
+        return '<button type="button" class="patient-result" data-patient="' + esc(p.id) + '">' +
+          "<strong>" + esc(p.name) + "</strong>" +
+          "<span>" + esc([p.email, p.phone].filter(Boolean).join(" · ") || "No contact details") + "</span></button>";
+      }).join("")
+      : '<p class="patient-empty">No patient found. Ask them to create an account first.</p>';
+    box.classList.remove("hidden");
+  }
+
+  function pickPatient(id) {
+    picked = TD.getPatient(id);
+    el("gPatient").value = picked.name;
+    el("gPatientResults").classList.add("hidden");
+
+    var active = activeAppointment(picked);
+    TD.setInvalid("gPatientGroup", Boolean(active), active
+      ? picked.name + " already has an appointment on " + TD.formatDate(active.date) + " · " + active.time + "."
+      : "");
+    el("gPatientHint").textContent = active ? "" : [picked.email, picked.phone].filter(Boolean).join(" · ");
+  }
+
+  function renderProcedures() {
+    var icons = [["icon-blue", "☺"], ["icon-green", "✦"], ["icon-orange", "◆"], ["icon-red", "✚"]];
+    var active = TD.getProcedures().filter(function (p) { return p.active; });
+
+    el("gProcedures").innerHTML = active.length
+      ? active.map(function (p, i) {
+        var ic = icons[i % icons.length];
+        var meta = [p.description, p.duration ? p.duration + " mins" : ""].filter(Boolean).join(" · ");
+        return '<label class="option-card"><input type="checkbox" name="gProcedure" value="' + esc(p.name) + '">' +
+          '<div class="option-card-body"><div class="icon-box ' + ic[0] + '">' + ic[1] + "</div>" +
+          '<div><div class="option-title">' + esc(p.name) + '</div><div class="option-desc">' + esc(meta) + "</div></div>" +
+          "</div></label>";
+      }).join("")
+      : '<p class="text-muted">No active procedures. Add one under Clinic › Services.</p>';
+  }
+
+  function pickedProcedures() {
+    return Array.prototype.map.call(
+      document.querySelectorAll('input[name="gProcedure"]:checked'),
+      function (input) { return input.value; }
+    );
+  }
+
+  /* slot buttons built from the shared time select, so booked, closed
+     and already-passed hours are worked out in one place */
+  function renderSlots() {
+    var iso = el("gDate").value;
+    var problem = iso ? TD.dateProblem(iso) : "";
+    var box = el("gSlots");
+
+    pickedTime = "";
+    TD.setInvalid("gTimeGroup", false);
+    TD.setInvalid("gDateGroup", Boolean(problem), problem);
+
+    if (!iso || problem) {
+      box.innerHTML = "";
+      el("gTimeHint").textContent = "Select a date to see available times.";
+      return;
+    }
+
+    var available = TD.fillTimeSelect(el("gTime"), iso, list);
+
+    box.innerHTML = Array.prototype.slice.call(el("gTime").options, 1).map(function (o) {
+      var reason = o.disabled ? o.textContent.replace(o.value, "").replace(/[()\s]/g, "") : "";
+      return '<button type="button" class="time-slot" data-time="' + esc(o.value) + '"' +
+        (o.disabled ? ' disabled title="' + esc(reason.charAt(0).toUpperCase() + reason.slice(1)) + '"' : "") +
+        ">" + esc(o.value) + "</button>";
+    }).join("");
+
+    el("gTimeHint").textContent = available
+      ? available + " slot" + (available === 1 ? "" : "s") + " available."
+      : "No slots left on this date. Please choose another day.";
   }
 
   function openModal() {
     el("walkinForm").reset();
-    ["gNameGroup", "gProcedureGroup", "gDateGroup", "gTimeGroup"].forEach(function (id) {
+    ["gPatientGroup", "gProcedureGroup", "gDateGroup", "gTimeGroup"].forEach(function (id) {
       TD.setInvalid(id, false);
     });
 
-    fillProcedures();
+    picked = null;
+    el("gPatientResults").classList.add("hidden");
+    el("gPatientHint").textContent = "Not in the list? Ask the patient to create an account first.";
+    renderProcedures();
     el("gDate").min = TD.todayIso();
-    TD.fillTimeSelect(el("gTime"), "", list);
+    renderSlots();
 
     el("walkinModal").classList.add("show");
-    el("gName").focus();
+    el("gPatient").focus();
   }
 
   function closeModal() {
     el("walkinModal").classList.remove("show");
   }
 
-  function onDateChange() {
-    var iso = el("gDate").value;
-    var problem = TD.dateProblem(iso);
-
-    if (problem) {
-      TD.setInvalid("gDateGroup", true, problem);
-      TD.fillTimeSelect(el("gTime"), "", list);
-      return;
-    }
-
-    TD.setInvalid("gDateGroup", false);
-    var available = TD.fillTimeSelect(el("gTime"), iso, list);
-
-    if (!available) {
-      TD.setInvalid("gDateGroup", true, "No slots left on this date. Please choose another day.");
-    }
-  }
-
-  /* adds a walk-in to the Patient Directory if the name isn't there yet */
-  function addToDirectory(name) {
-    var exists = TD.getPatients().some(function (p) {
-      return String(p.name || "").toLowerCase() === name.toLowerCase();
-    });
-
-    if (!exists) TD.savePatient({ name: name, source: "walk-in" });
-  }
-
   function handleSubmit(event) {
     event.preventDefault();
 
-    var name = el("gName").value.trim().replace(/\s+/g, " ");
-    var procedure = el("gProcedure").value;
+    var procedures = pickedProcedures();
     var date = el("gDate").value;
-    var time = el("gTime").value;
-
-    var nameOk = name.length >= 2 && /^[A-Za-zÀ-ÿ.'\- ]+$/.test(name);
     var dateProblem = TD.dateProblem(date);
+    var active = picked && activeAppointment(picked);
+    var patientOk = picked && el("gPatient").value === picked.name && !active;
 
-    TD.setInvalid("gNameGroup", !nameOk, "Use letters, spaces, periods, hyphens and apostrophes only.");
-    TD.setInvalid("gProcedureGroup", !procedure);
+    TD.setInvalid("gPatientGroup", !patientOk, active
+      ? picked.name + " already has an appointment on " + TD.formatDate(active.date) + " · " + active.time + "."
+      : "Please choose a patient from the list.");
+    TD.setInvalid("gProcedureGroup", !procedures.length);
     TD.setInvalid("gDateGroup", Boolean(dateProblem), dateProblem);
-    TD.setInvalid("gTimeGroup", !dateProblem && !time);
+    TD.setInvalid("gTimeGroup", !dateProblem && !pickedTime);
 
-    if (!nameOk || !procedure || dateProblem || !time) return;
+    if (!patientOk || !procedures.length || dateProblem || !pickedTime) {
+      var first = el("walkinForm").querySelector(".invalid");
+      if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
 
     var now = new Date().toISOString();
-    var amount = Number(el("gAmount").value);
-    var paid = amount > 0;
+    var paid = el("gPaid").checked;
 
     var appointment = {
       id: TD.nextId(list),
-      patientName: name,
-      procedure: procedure,
+      patientId: picked.id,
+      patientName: picked.name,
+      procedure: procedures.join(", "),
+      procedures: procedures,
       date: date,
-      time: time,
+      time: pickedTime,
       notes: el("gNotes").value.trim(),
       status: "confirmed",
       paymentStatus: paid ? "paid" : "unpaid",
-      fee: paid ? amount : TD.CONSULTATION_FEE,
+      fee: TD.CONSULTATION_FEE,
       source: "walk-in",
       createdAt: now,
       payment: paid
@@ -197,11 +271,10 @@
 
     list.push(appointment);
     TD.saveAppointments(list);
-    addToDirectory(name);
 
     closeModal();
     render();
-    TD.toast("Appointment " + appointment.id + " booked for " + name + ".");
+    TD.toast("Appointment " + appointment.id + " booked for " + picked.name + ".");
   }
 
   /* ---------- init ---------- */
@@ -248,7 +321,28 @@
     el("walkinModal").addEventListener("click", function (event) {
       if (event.target === el("walkinModal")) closeModal();
     });
-    el("gDate").addEventListener("change", onDateChange);
+    el("gDate").addEventListener("change", renderSlots);
+    el("gPatient").addEventListener("input", function () {
+      if (picked && el("gPatient").value !== picked.name) picked = null;
+      TD.setInvalid("gPatientGroup", false);
+      renderResults();
+    });
+    el("gPatientResults").addEventListener("click", function (event) {
+      var row = event.target.closest("[data-patient]");
+      if (row) pickPatient(row.getAttribute("data-patient"));
+    });
+    el("gProcedures").addEventListener("change", function () {
+      TD.setInvalid("gProcedureGroup", false);
+    });
+    el("gSlots").addEventListener("click", function (event) {
+      var slot = event.target.closest("[data-time]");
+      if (!slot || slot.disabled) return;
+      pickedTime = slot.getAttribute("data-time");
+      el("gSlots").querySelectorAll(".time-slot").forEach(function (b) {
+        b.classList.toggle("selected", b === slot);
+      });
+      TD.setInvalid("gTimeGroup", false);
+    });
     el("walkinForm").addEventListener("submit", handleSubmit);
 
     /* the dashboard's "+ New Appointment" links here with #new */

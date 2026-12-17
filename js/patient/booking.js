@@ -419,8 +419,18 @@
     var appointments = load(KEYS.appointments, []);
     var notes = document.getElementById("notes").value.trim();
 
+    /* who booked: the owner pages and the patient directory match on these */
+    var patient = load(KEYS.patient, {}) || {};
+    var record = window.TD
+      ? window.TD.getPatients().filter(function (p) {
+          return String(p.name || "").toLowerCase() === String(patient.name || "").toLowerCase();
+        })[0]
+      : null;
+
     var appointment = {
       id: nextAppointmentId(appointments),
+      patientName: patient.name || "",
+      patientId: record ? record.id : "",
       procedure: getProcedure(),
       procedures: getProcedureList(),
       date: dateInput.value,

@@ -77,16 +77,15 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     sync();
-    var now = new Date();
+    var today = TD.todayIso();
     el("totalPatients").textContent = patients.length;
     el("patientsWithAppointments").textContent = patients.filter(function (p) { return mine(p).length; }).length;
-    el("patientsWithRecords").textContent = patients.filter(function (p) {
-      return [TD.getMedicalHistory, TD.getDentalCharting, TD.getDentalNotes]
-        .some(function (get) { return get(p.id).length; });
+    el("patientsUpcoming").textContent = patients.filter(function (p) {
+      return mine(p).some(function (a) { return (a.status === "pending" || a.status === "confirmed") && a.date >= today; });
     }).length;
-    el("newPatients").textContent = patients.filter(function (p) {
-      var d = new Date(p.createdAt);
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    el("patientsWithAllergies").textContent = patients.filter(function (p) {
+      var allergy = String((TD.getMedicalHistory(p.id).slice(-1)[0] || {}).allergies || "").trim();
+      return allergy && !/^(none|n\/a|no)\b/i.test(allergy); /* "None" means no allergy */
     }).length;
     render();
     el("patientSearch").addEventListener("input", render);

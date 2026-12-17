@@ -135,12 +135,14 @@
       return;
     }
 
-    var html = appt.bill.items.map(function (item) {
-      return billRow(item.label, TD.formatSignedPeso(item.amount), item.kind === "credit" ? "bill-credit" : "");
-    }).join("");
+    var html = "prepaid" in appt.bill
+      ? breakdownHtml(appt.bill.items, appt.bill.prepaid)
+      /* bills saved before the breakdown layout */
+      : appt.bill.items.map(function (item) {
+        return billRow(item.label, TD.formatSignedPeso(item.amount), item.kind === "credit" ? "bill-credit" : "");
+      }).join("") + billRow("Total", TD.formatPeso(appt.bill.total), "bill-total");
 
     html +=
-      billRow("Total", TD.formatPeso(appt.bill.total), "bill-total") +
       billButtons('<button type="button" class="btn btn-outline" data-action="bill">Edit Bill</button>');
 
     box.innerHTML = html;
@@ -148,38 +150,74 @@
 
   /* ---------- bill form (modal) ---------- */
 
-  var CONSULTATION_LABEL = "Consultation";
-  var CREDIT_LABEL = "Consultation fee credited";
+  /* The bill lists only the procedures done, each with its price.
+     The consultation fee the patient already paid counts toward the
+     total, so the breakdown shows what was collected in cash:
+       Tooth Extraction   ₱2,500
+       Consultation Fee     ₱800
+       Paid cash on hand  ₱1,700
+       Total              ₱2,500 */
 
   function services() {
     return TD.getProcedures().filter(function (p) { return p.active !== false; });
   }
 
-  /* starting rows: the saved bill, or the consultation plus the booked procedure */
-  function startingBill() {
+  function isConsultation(name) {
+    return String(name || "").toLowerCase().indexOf("consultation") !== -1;
+  }
+
+  function sumItems(items) {
+    return items.reduce(function (t, i) { return t + (Number(i.amount) || 0); }, 0);
+  }
+
+  /* the visit total: the procedures, or the consultation alone if nothing else was done */
+  function billTotalOf(items, prepaid) {
+    return items.length ? sumItems(items) : prepaid;
+  }
+
+  function breakdownHtml(items, prepaid) {
+    var total = billTotalOf(items, prepaid);
+    var html = items.map(function (i) {
+      return billRow(i.label || "Item", TD.formatPeso(Number(i.amount) || 0));
+    }).join("");
+
+    if (prepaid > 0) html += billRow("Consultation Fee", TD.formatPeso(prepaid));
+    html += billRow("Paid cash on hand", TD.formatPeso(Math.max(total - prepaid, 0)));
+    html += billRow("Total", TD.formatPeso(total), "bill-total");
+    return html;
+  }
+
+  /* consultation fee paid before the bill (online, or at booking for a walk-in) */
+  function prepaidFee() {
+    if (appt.bill && "prepaid" in appt.bill) return Number(appt.bill.prepaid) || 0;
+    return appt.paymentStatus === "paid" ? Number(appt.fee || 0) : 0;
+  }
+
+  /* starting rows: the saved bill, or the booked procedures with their Services prices */
+  function startingRows() {
     if (appt.bill) {
-      var rows = appt.bill.items
-        .filter(function (i) { return i.kind !== "credit"; })
-        .map(function (i) { return { kind: i.kind, label: i.label, amount: Number(i.amount) }; });
-      var credited = appt.bill.items.some(function (i) { return i.kind === "credit"; });
-      return { rows: rows, credit: credited };
+      return appt.bill.items
+        .filter(function (i) { return i.kind === "procedure"; })
+        .map(function (i) { return { label: i.label, amount: Number(i.amount) }; });
     }
 
-    var start = [{ kind: "consultation", label: CONSULTATION_LABEL, amount: Number(appt.fee || 0) }];
-    var booked = services().filter(function (p) {
-      return p.name.toLowerCase() === String(appt.procedure || "").toLowerCase();
-    })[0];
+    var booked = (appt.procedures && appt.procedures.length ? appt.procedures : String(appt.procedure || "").split(","))
+      .map(function (name) { return name.trim(); })
+      .filter(Boolean);
+    /* the consultation is covered by the fee once another procedure is done */
+    var done = booked.some(function (n) { return !isConsultation(n); })
+      ? booked.filter(function (n) { return !isConsultation(n); })
+      : booked;
 
-    /* a plain consultation booking has nothing extra to add */
-    if (booked && booked.name.toLowerCase().indexOf("consultation") === -1) {
-      start.push({ kind: "procedure", label: booked.name, amount: Number(booked.price || 0) });
-    }
-
-    return { rows: start, credit: start.length > 1 };
+    return done.map(function (name) {
+      var service = services().filter(function (p) { return p.name.toLowerCase() === name.toLowerCase(); })[0];
+      return { label: name, amount: service ? Number(service.price || 0) : 0 };
+    });
   }
 
   function openBillForm() {
-    var state = startingBill();
+    var rows = startingRows();
+    var prepaid = prepaidFee();
 
     var overlay = document.createElement("div");
     overlay.className = "modal-overlay show";
@@ -191,15 +229,13 @@
     overlay.innerHTML =
       '<div class="modal wide">' +
       "<h3>" + (appt.bill ? "Edit bill" : "Bill this visit") + "</h3>" +
-      "<p>Prices come from Services. Change any amount to match what the patient paid at the visit. Saving logs the bill as paid.</p>" +
+      "<p>Add the procedures done. Prices come from Services and can be changed. Saving logs the bill as paid.</p>" +
       '<div class="bill-rows" id="billRows"></div>' +
       '<div class="bill-add">' +
       '<select class="form-control" id="billAdd">' +
       '<option value="">+ Add a procedure…</option>' + options +
       '<option value="other">Other item</option>' +
       "</select></div>" +
-      '<label class="checkbox-row mt-12"><input type="checkbox" id="billCredit"' + (state.credit ? " checked" : "") +
-      "> Credit the consultation fee (free once a procedure is done)</label>" +
       '<div class="bill-summary" id="billSummary"></div>' +
       '<div class="bill-error hidden" id="billError"></div>' +
       '<div class="form-actions">' +
@@ -211,44 +247,20 @@
 
     var rowsBox = overlay.querySelector("#billRows");
     var summary = overlay.querySelector("#billSummary");
-    var creditBox = overlay.querySelector("#billCredit");
     var errorBox = overlay.querySelector("#billError");
 
-    function consultationAmount() {
-      var c = state.rows.filter(function (r) { return r.kind === "consultation"; })[0];
-      return c ? Number(c.amount) || 0 : 0;
-    }
-
-    function creditAmount() {
-      return creditBox.checked ? -consultationAmount() : 0;
-    }
-
-    function total() {
-      return state.rows.reduce(function (t, r) { return t + (Number(r.amount) || 0); }, 0) + creditAmount();
-    }
-
     function renderSummary() {
-      var html = "";
-
-      if (creditBox.checked) {
-        html += billRow(CREDIT_LABEL, TD.formatSignedPeso(creditAmount()), "bill-credit");
-      }
-
-      html += billRow("Total", TD.formatPeso(total()), "bill-total");
-
-      summary.innerHTML = html;
+      summary.innerHTML = breakdownHtml(rows, prepaid);
     }
 
     function renderRows() {
-      rowsBox.innerHTML = state.rows.map(function (r, i) {
-        var fixed = r.kind === "consultation";
+      rowsBox.innerHTML = rows.map(function (r, i) {
         return (
           '<div class="bill-row" data-row="' + i + '">' +
-          '<input type="text" class="form-control" data-field="label" value="' + esc(r.label) + '"' +
-          (fixed ? " readonly" : "") + ' placeholder="Item">' +
+          '<input type="text" class="form-control" data-field="label" value="' + esc(r.label) + '" placeholder="Item">' +
           '<div class="bill-amount"><span>₱</span>' +
           '<input type="number" class="form-control" data-field="amount" min="0" step="1" value="' + esc(String(r.amount)) + '"></div>' +
-          '<button type="button" class="bill-remove" data-remove="' + i + '" aria-label="Remove"' + (fixed ? " disabled" : "") + ">×</button>" +
+          '<button type="button" class="bill-remove" data-remove="' + i + '" aria-label="Remove">×</button>' +
           "</div>"
         );
       }).join("");
@@ -260,52 +272,52 @@
     }
 
     function save() {
-      var bad = state.rows.some(function (r) {
+      var bad = rows.some(function (r) {
         return !String(r.label).trim() || r.amount === "" || !(Number(r.amount) >= 0);
       });
 
-      if (bad) {
-        errorBox.textContent = "Every item needs a name and an amount of 0 or more.";
+      if (!rows.length || bad) {
+        errorBox.textContent = rows.length
+          ? "Every item needs a name and an amount of 0 or more."
+          : "Add at least one procedure.";
         errorBox.classList.remove("hidden");
         return;
       }
 
-      var items = state.rows.map(function (r) {
-        return { kind: r.kind, label: String(r.label).trim(), amount: Number(r.amount) };
+      var items = rows.map(function (r) {
+        return { kind: "procedure", label: String(r.label).trim(), amount: Number(r.amount) };
       });
-
-      if (creditBox.checked && consultationAmount() > 0) {
-        items.push({ kind: "credit", label: CREDIT_LABEL, amount: creditAmount() });
-      }
+      var total = billTotalOf(items, prepaid);
+      var cash = Math.max(total - prepaid, 0);
 
       var editing = Boolean(appt.bill);
       /* the patient pays at the visit, so the bill is saved as paid */
-      appt.bill = { items: items, total: total(), savedAt: new Date().toISOString() };
+      appt.bill = { items: items, prepaid: prepaid, cash: cash, total: total, savedAt: new Date().toISOString() };
 
       var breakdown = items.map(function (i) {
-        return i.label + " " + TD.formatSignedPeso(i.amount);
+        return i.label + " " + TD.formatPeso(i.amount);
       }).join(", ");
 
       close();
       commit(
         editing ? "Bill updated." : "Bill saved.",
-        (editing ? "Bill updated: " : "Bill paid at clinic: ") + breakdown + ". Total " + TD.formatPeso(appt.bill.total)
+        (editing ? "Bill updated: " : "Bill paid at clinic: ") + breakdown +
+          ". Cash on hand " + TD.formatPeso(cash) + ". Total " + TD.formatPeso(total)
       );
     }
 
     rowsBox.addEventListener("input", function (event) {
       var row = event.target.closest("[data-row]");
       if (!row) return;
-      var r = state.rows[Number(row.getAttribute("data-row"))];
-      r[event.target.getAttribute("data-field")] = event.target.value;
+      rows[Number(row.getAttribute("data-row"))][event.target.getAttribute("data-field")] = event.target.value;
       errorBox.classList.add("hidden");
       renderSummary();
     });
 
     rowsBox.addEventListener("click", function (event) {
       var button = event.target.closest("[data-remove]");
-      if (!button || button.disabled) return;
-      state.rows.splice(Number(button.getAttribute("data-remove")), 1);
+      if (!button) return;
+      rows.splice(Number(button.getAttribute("data-remove")), 1);
       renderRows();
     });
 
@@ -314,22 +326,19 @@
       if (!value) return;
 
       if (value === "other") {
-        state.rows.push({ kind: "procedure", label: "", amount: 0 });
+        rows.push({ label: "", amount: 0 });
       } else {
         var p = services()[Number(value)];
-        state.rows.push({ kind: "procedure", label: p.name, amount: Number(p.price || 0) });
-        /* the consultation becomes free once a procedure is done */
-        creditBox.checked = true;
+        rows.push({ label: p.name, amount: Number(p.price || 0) });
       }
 
       event.target.value = "";
+      errorBox.classList.add("hidden");
       renderRows();
 
       var inputs = rowsBox.querySelectorAll('[data-field="' + (value === "other" ? "label" : "amount") + '"]');
       if (inputs.length) inputs[inputs.length - 1].focus();
     });
-
-    creditBox.addEventListener("change", renderSummary);
 
     overlay.addEventListener("click", function (event) {
       if (event.target === overlay || event.target.closest('[data-bill="cancel"]')) close();

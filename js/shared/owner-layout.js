@@ -54,9 +54,6 @@
   var ICONS = {
     dashboard: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     appointments: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
-    requests: '<path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>',
-    "request-forms": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
-    schedule: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     payments: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
     patients: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     documents: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -74,17 +71,60 @@
     );
   }
 
+  /* Sidebar groups. A group with `children` opens into sub-tabs.
+     `pages` lists extra pages (detail screens) that belong to an item. */
   var NAV = [
     { key: "dashboard", label: "Dashboard", href: "dashboard.html" },
-    { key: "appointments", label: "Appointments", href: "appointments/appointments.html" },
-    { key: "requests", label: "Rescheduling", href: "requests/rescheduling-requests.html" },
-    { key: "request-forms", label: "Request Forms", href: "request-forms/request-forms.html" },
-    { key: "schedule", label: "Schedule", href: "schedule/schedule.html" },
-    { key: "payments", label: "Payments", href: "payments/payments.html" },
-    { key: "patients", label: "Patients", href: "patients/patients.html" },
-    { key: "documents", label: "Documents", href: "documents/documents.html" },
-    { key: "services", label: "Services", href: "services/procedures.html" }
+    {
+      key: "appointments", label: "Appointments",
+      children: [
+        { label: "All Appointments", href: "appointments/appointments.html", pages: ["appointments/appointment-details.html"] },
+        { label: "Calendar", href: "schedule/schedule.html" },
+        { label: "Reschedule Requests", href: "requests/rescheduling-requests.html", pages: ["requests/rescheduling-decision.html"], count: "reschedule" }
+      ]
+    },
+    { key: "patients", label: "Patients", href: "patients/patients.html", pages: ["patients/patient-profile.html"] },
+    {
+      key: "payments", label: "Billing",
+      children: [
+        { label: "Payments", href: "payments/payments.html" },
+        { label: "Verify Payments", href: "appointments/payment-verification.html", count: "verify" }
+      ]
+    },
+    {
+      key: "documents", label: "Documents",
+      children: [
+        { label: "Overview", href: "documents/documents.html" },
+        { label: "Prescriptions", href: "documents/prescriptions.html" },
+        { label: "Certificates", href: "documents/certificates.html" },
+        { label: "Patient Requests", href: "request-forms/request-forms.html", count: "docRequests" }
+      ]
+    },
+    {
+      key: "services", label: "Clinic",
+      children: [
+        { label: "Services", href: "services/procedures.html" }
+      ]
+    }
   ];
+
+  /* true when the current page is this item (or one of its detail pages) */
+  function isCurrent(item) {
+    var path = window.location.pathname;
+    return [item.href].concat(item.pages || []).some(function (href) {
+      return href && path.slice(-("/pages/owner/" + href).length) === "/pages/owner/" + href;
+    });
+  }
+
+  function navCounts() {
+    var c = TD.counts(TD.getAppointments());
+    var docs = (TD.getPatientRequests ? TD.getPatientRequests() : []).filter(function (r) {
+      return (r.status || "pending") === "pending";
+    }).length;
+    return { reschedule: c.pendingRequests, verify: c.toVerify, docRequests: docs };
+  }
+
+  var OPEN_KEY = "tandemOwnerNavOpen";
 
   var toastTimer = null;
 
@@ -202,12 +242,44 @@
     var counts = TD.counts(TD.getAppointments());
     var alerts = counts.pendingBookings + counts.pendingRequests + counts.toVerify;
 
-    var links = NAV.map(function (item) {
-      var on = item.key === active;
+    var badge = navCounts();
+    var opened = TD.load(OPEN_KEY, {});
+
+    function countPill(key) {
+      var n = key ? badge[key] : 0;
+      return n ? '<span class="sidebar-count">' + n + "</span>" : "";
+    }
+
+    function link(item, cls, iconHtml, force) {
+      var on = force || isCurrent(item);
       return (
-        '<a href="' + TD.url(item.href) + '" class="sidebar-link' + (on ? " active" : "") + '"' +
-        (on ? ' aria-current="page"' : "") + ">" +
-        icon(item.key) + "<span>" + item.label + "</span></a>"
+        '<a href="' + TD.url(item.href) + '" class="' + cls + (on ? " active" : "") + '"' +
+        (on ? ' aria-current="page"' : "") + ">" + iconHtml +
+        "<span>" + item.label + "</span>" + countPill(item.count) + "</a>"
+      );
+    }
+
+    var links = NAV.map(function (item) {
+      if (!item.children) {
+        return link(item, "sidebar-link", icon(item.key), item.key === active);
+      }
+
+      var hasCurrent = item.children.some(isCurrent) || item.key === active;
+      var open = hasCurrent || opened[item.key];
+      var total = item.children.reduce(function (sum, c) { return sum + (c.count ? badge[c.count] : 0); }, 0);
+      var id = "subnav-" + item.key;
+
+      return (
+        '<div class="sidebar-group' + (open ? " open" : "") + (hasCurrent ? " current" : "") + '">' +
+          '<button type="button" class="sidebar-link sidebar-toggle" data-group="' + item.key + '" aria-expanded="' + (open ? "true" : "false") + '" aria-controls="' + id + '">' +
+            icon(item.key) + "<span>" + item.label + "</span>" +
+            (open || !total ? "" : '<span class="sidebar-count">' + total + "</span>") +
+            '<svg class="sidebar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>' +
+          "</button>" +
+          '<div class="sidebar-sub" id="' + id + '">' +
+            item.children.map(function (child) { return link(child, "sidebar-sublink", ""); }).join("") +
+          "</div>" +
+        "</div>"
       );
     }).join("");
 
@@ -245,6 +317,18 @@
 
     document.body.classList.add("owner-layout");
     host.replaceWith(sidebar, topbar, backdrop);
+
+    sidebar.addEventListener("click", function (event) {
+      var toggle = event.target.closest(".sidebar-toggle");
+      if (!toggle) return;
+      var group = toggle.parentNode;
+      var open = !group.classList.contains("open");
+      group.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      var state = TD.load(OPEN_KEY, {});
+      state[toggle.getAttribute("data-group")] = open;
+      TD.save(OPEN_KEY, state);
+    });
 
     document.getElementById("menuBtn").addEventListener("click", function () {
       document.body.classList.toggle("sidebar-open");

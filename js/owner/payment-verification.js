@@ -3,7 +3,8 @@
    Reads appointments with paymentStatus "for-verification"
    (set by Seb's payment.js).
    Approve -> paymentStatus "paid" (+ booking confirmed if pending)
-   Reject  -> paymentStatus "unpaid" so the patient can resubmit
+   Reject  -> paymentStatus "unpaid": the booking leaves the owner
+              side until the patient uploads a new proof
 ===================================== */
 
 (function () {
@@ -83,14 +84,13 @@
       '<div class="detail-item"><span class="label">Schedule</span><span class="value">' + esc(TD.formatDate(current.date)) + " · " + esc(current.time) + "</span></div>" +
       '<div class="detail-item"><span class="label">Amount Due</span><span class="value">' + esc(TD.formatPeso(current.fee)) + "</span></div>" +
       '<div class="detail-item"><span class="label">Payment Method</span><span class="value">' + esc(p.method || "—") + "</span></div>" +
-      '<div class="detail-item"><span class="label">Reference No.</span><span class="value">' + esc(p.reference || "—") + "</span></div>" +
       '<div class="detail-item"><span class="label">Submitted</span><span class="value">' + (p.submittedAt ? esc(TD.formatDateTime(p.submittedAt)) : "—") + "</span></div>" +
       "</div>" +
       '<div class="proof-box mt-20"><span class="icon-box icon-green">▤</span>' +
       "<strong>" + esc(p.proofName || "No file name") + "</strong>" +
       '<span class="text-muted" style="font-size:11px">Receipt preview isn\'t available in this mockup.</span></div>' +
-      '<div class="alert alert-info mt-20"><span>ⓘ</span><span>Match the reference number and the amount (' +
-      esc(TD.formatPeso(current.fee)) + ") with your " + esc(p.method || "payment") + " records before approving.</span></div>" +
+      '<div class="alert alert-info mt-20"><span>ⓘ</span><span>Check that your ' + esc(p.method || "payment") +
+      " records show " + esc(TD.formatPeso(current.fee)) + " from this patient before approving.</span></div>" +
       '<div class="btn-row mt-20">' +
       '<button type="button" class="btn btn-success btn-lg" data-action="approve" data-id="' + esc(current.id) + '">Approve Payment</button>' +
       '<button type="button" class="btn btn-danger btn-lg" data-action="reject" data-id="' + esc(current.id) + '">Reject Proof</button>' +
@@ -141,10 +141,10 @@
     TD.dialog(
       {
         title: "Reject this proof of payment?",
-        text: "The patient will be asked to upload a new proof.",
+        text: "The patient will be asked to upload a new proof. The booking is hidden from your pages until they do.",
         confirmLabel: "Reject Proof",
         danger: true,
-        field: { label: "Reason", placeholder: "e.g. Reference number doesn't match", required: true },
+        field: { label: "Reason", placeholder: "e.g. Amount doesn't match", required: true },
       },
       function (reason) {
         a.paymentStatus = "unpaid";

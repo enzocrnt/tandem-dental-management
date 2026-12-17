@@ -1,6 +1,7 @@
 /* =====================================
    TanDEM - OWNER LAYOUT
    Shared sidebar, top bar, toast and dialog.
+   Also hides unpaid portal bookings from every owner page.
    Requires storage.js to load first.
 ===================================== */
 
@@ -8,6 +9,47 @@
   "use strict";
 
   var TD = window.TD;
+
+  /* ---------- paid bookings only ----------
+     Owner pages see walk-ins (booked by the clinic) and portal
+     bookings once proof of payment has been sent. Unpaid ones stay
+     in storage and still hold their time slot. */
+
+  var readAll = TD.getAppointments;
+  var writeAll = TD.saveAppointments;
+  var baseNextId = TD.nextId;
+  var baseFillTimeSelect = TD.fillTimeSelect;
+
+  function isVisible(a) {
+    return a.source === "walk-in" || (a.paymentStatus || "unpaid") !== "unpaid";
+  }
+
+  function hiddenNotIn(list) {
+    var ids = {};
+    list.forEach(function (a) { ids[a.id] = true; });
+    return readAll().filter(function (a) { return !isVisible(a) && !ids[a.id]; });
+  }
+
+  TD.getAppointments = function () {
+    return readAll().filter(isVisible);
+  };
+
+  /* keep the hidden bookings when an owner page saves its list */
+  TD.saveAppointments = function (list) {
+    writeAll(list.concat(hiddenNotIn(list)));
+  };
+
+  /* avoid reusing a hidden booking's ID */
+  TD.nextId = function (list) {
+    return baseNextId(list.concat(hiddenNotIn(list)));
+  };
+
+  /* avoid double-booking a slot held by a hidden booking */
+  TD.fillTimeSelect = function (select, iso, list, ignoreId) {
+    return baseFillTimeSelect(select, iso, list.concat(hiddenNotIn(list)), ignoreId);
+  };
+
+  /* ---------- layout ---------- */
 
   var ICONS = {
     dashboard: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',

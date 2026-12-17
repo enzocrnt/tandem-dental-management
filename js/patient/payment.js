@@ -2,10 +2,11 @@
    TanDEM - PAY CONSULTATION FEE (P8)
    Validates the payment form, marks the appointment
    "for-verification" in localStorage, then redirects
-   to the payment feedback page.
+   to the payment feedback page. The clinic only sees
+   the booking after this step.
 
    Adds to the appointment object (optional field):
-   - payment: { method, reference, proofName, submittedAt }
+   - payment: { method, proofName, submittedAt }
 ===================================== */
 
 (function () {
@@ -15,6 +16,7 @@
     patient: "tandemPatient",
     appointments: "tandemAppointments",
     selected: "tandemSelectedAppointment",
+    blocked: "tandemBlockedDates",
   };
 
   var MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -122,6 +124,17 @@
     if (group) group.classList.toggle("invalid", invalid);
   }
 
+  /* the clinic may have closed this slot while it was unpaid
+     (and therefore not visible to the clinic) */
+  function isSlotClosed(appt) {
+    return load(KEYS.blocked, []).some(function (b) {
+      return (
+        b.date === appt.date &&
+        (!b.times || !b.times.length || b.times.indexOf(appt.time) !== -1)
+      );
+    });
+  }
+
   /* ---------- payment method ---------- */
 
   function getMethod() {
@@ -177,31 +190,6 @@
 
   /* ---------- validation ---------- */
 
-  function cleanReference() {
-    return el("referenceNumber").value.replace(/\s+/g, "");
-  }
-
-  function validateReference() {
-    var value = cleanReference();
-    var errorBox = el("referenceError");
-
-    if (!value) {
-      errorBox.textContent = "Please enter your reference number.";
-      setInvalid("referenceGroup", true);
-      return false;
-    }
-
-    if (!/^[A-Za-z0-9-]{6,30}$/.test(value)) {
-      errorBox.textContent =
-        "Use 6 to 30 letters or numbers (no special characters).";
-      setInvalid("referenceGroup", true);
-      return false;
-    }
-
-    setInvalid("referenceGroup", false);
-    return true;
-  }
-
   function validateProof() {
     if (!selectedFile) {
       showProofError("Please upload your proof of payment.");
@@ -220,10 +208,9 @@
     var methodOk = Boolean(getMethod());
     setInvalid("methodGroup", !methodOk);
 
-    var referenceOk = validateReference();
     var proofOk = validateProof();
 
-    if (!methodOk || !referenceOk || !proofOk) {
+    if (!methodOk || !proofOk) {
       var firstError = document.querySelector(".form-group.invalid");
       if (firstError) {
         firstError.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -238,7 +225,6 @@
     appointment.paymentStatus = "for-verification";
     appointment.payment = {
       method: METHODS[getMethod()].label,
-      reference: cleanReference(),
       proofName: selectedFile.name,
       submittedAt: new Date().toISOString(),
     };
@@ -258,6 +244,11 @@
     ["payView", "notFound", "unavailable"].forEach(function (id) {
       el(id).classList.toggle("hidden", id !== sectionId);
     });
+  }
+
+  function showUnavailable(message) {
+    el("unavailableText").textContent = message;
+    showOnly("unavailable");
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -282,18 +273,23 @@
     }
 
     if (appointment.status === "cancelled") {
-      el("unavailableText").textContent =
-        "This appointment was cancelled, so no payment is needed.";
-      showOnly("unavailable");
+      showUnavailable("This appointment was cancelled, so no payment is needed.");
       return;
     }
 
     if (appointment.paymentStatus !== "unpaid") {
-      el("unavailableText").textContent =
+      showUnavailable(
         appointment.paymentStatus === "paid"
           ? "This appointment has already been paid."
-          : "Your proof of payment is already with the clinic for verification.";
-      showOnly("unavailable");
+          : "Your proof of payment is already with the clinic for verification.",
+      );
+      return;
+    }
+
+    if (isSlotClosed(appointment)) {
+      showUnavailable(
+        "The clinic has since closed this time slot. Please don't send payment. Cancel this appointment and book another time.",
+      );
       return;
     }
 
@@ -313,13 +309,6 @@
         setInvalid("methodGroup", false);
         renderMethod();
       });
-    });
-
-    /* reference field */
-    el("referenceNumber").addEventListener("input", function () {
-      if (el("referenceGroup").classList.contains("invalid")) {
-        validateReference();
-      }
     });
 
     /* upload: click / choose */

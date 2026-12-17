@@ -101,7 +101,7 @@
   function render() {
     document.getElementById("profile").innerHTML =
       '<section class="details-header profile-header"><h1>' + esc(p.name) + '</h1><div class="btn-row">' +
-      button("+ Note", "note") + button("+ Prescription", "rx") + button("+ Certificate", "cert") +
+      button("+ Note", "quick", "note") + button("+ Prescription", "quick", "rx") + button("+ Certificate", "quick", "cert") +
       button("Remove patient", "remove", "", "btn-danger") + "</div></section>" +
       '<section class="card"><div class="tabs">' + TABS.map(function (t) {
         return '<button type="button" class="tab' + (t === tab ? " active" : "") + '" data-act="tab" data-id="' + t + '">' + t + "</button>";
@@ -198,6 +198,12 @@
 
   var actions = {
     tab: function (id) { tab = id; render(); },
+    /* header shortcuts: open the tab the record lives on, then its form ready to fill */
+    quick: function (kind) {
+      tab = kind === "note" ? "Notes" : "Documents";
+      render();
+      actions[kind]();
+    },
     appt: function (id) { TD.open("appointments/appointment-details.html", id); },
     info: function () { form("Edit patient", INFO, p, function (d) { p = TD.savePatient(Object.assign({}, p, d)); }); },
     history: function () {

@@ -9,7 +9,6 @@
 .overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .overview-box { padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--radius-md); }
 .overview-box .entry:last-child { border-bottom: none; }
-.request-banner { align-items: center; justify-content: space-between; margin-bottom: 18px; font-size: 13px; }
 .appt-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; white-space: normal; }
 /* quiet themed buttons for edit and delete, so they don't outweigh the + add buttons */
 .btn-soft, .btn-soft-danger { background: transparent; border: 1px solid var(--border); padding: 5px 10px; font-size: 11px; }

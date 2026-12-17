@@ -226,7 +226,7 @@
 
     TD.pendingDocRequests().forEach(function (r) {
       items.push({
-        id: "", go: "request-forms/request-forms.html",
+        id: r.id, go: "request-forms/request-forms.html",
         name: "Document Request", badge: "badge-warning", label: "Pending",
         desc: esc(r.patientName || "A patient") + " requested a document.",
         button: "Review Request"

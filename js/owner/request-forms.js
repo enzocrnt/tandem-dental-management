@@ -1,346 +1,167 @@
+/* =====================================
+   TanDEM - OWNER DOCUMENT REQUESTS
+   Same layout as Payment Verification: a queue of pending
+   requests (tandemPatientRequests) and the selected one's details.
+   Approve -> status "approved"
+   Decline -> status "declined" with a reason the patient sees
+===================================== */
 
-(() => {
-    const $ = (id) => document.getElementById(id);
+(function () {
+  "use strict";
 
-    let requests = [];
-    let selectedRequestId = null;
+  var TD = window.TD;
+  var esc = TD.escapeHtml;
+  var requests = [];
+  var selectedId = null;
 
-    const escapeHTML = (value = "") =>
-        String(value).replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[char]);
+  var TYPES = {
+    record: "Copy of dental records",
+    certificate: "Dental certificate",
+    prescription: "Prescription",
+    other: "Other document"
+  };
 
-    const formatDate = (value) => {
-        if (!value) return "—";
+  function el(id) {
+    return document.getElementById(id);
+  }
 
-        const date = new Date(value);
+  function statusOf(r) {
+    return r.status || "pending";
+  }
 
-        return Number.isNaN(date.getTime())
-            ? escapeHTML(value)
-            : date.toLocaleDateString("en-PH", {
-                year: "numeric",
-                month: "short",
-                day: "numeric"
-            });
-    };
+  /* pending requests, oldest first */
+  function queue() {
+    return requests
+      .filter(function (r) { return statusOf(r) === "pending"; })
+      .sort(function (a, b) { return new Date(a.createdAt || a.date) - new Date(b.createdAt || b.date); });
+  }
 
-    const getPatients = () => TD.getPatients() || [];
+  function currentFrom(items) {
+    return items.filter(function (r) { return r.id === selectedId; })[0] || items[0] || null;
+  }
 
-    function getPatientName(request) {
-        const patient = getPatients().find(p =>
-            String(p.id) === String(request.patientId)
-        );
+  function renderStats(items) {
+    el("statQueue").textContent = items.length;
+    el("statApproved").textContent = requests.filter(function (r) { return statusOf(r) === "approved"; }).length;
+    el("statDeclined").textContent = requests.filter(function (r) { return statusOf(r) === "declined"; }).length;
+  }
 
-        return request.patientName ||
-            patient?.name ||
-            "Unknown Patient";
+  function renderQueue(items, current) {
+    var box = el("queueList");
+
+    if (!items.length) {
+      box.innerHTML = '<div class="empty-state"><p>No requests waiting.</p></div>';
+      return;
     }
 
-    function getRequestType(request) {
-        return request.type || request.requestType || "other";
+    box.innerHTML = items.map(function (r) {
+      var sent = r.createdAt || r.date;
+      return (
+        '<button type="button" class="queue-item' + (current && r.id === current.id ? " active" : "") +
+        '" data-select="' + esc(r.id) + '">' +
+        '<div class="mini-title">' + esc(r.patientName || "Patient") + "</div>" +
+        '<div class="mini-meta">' + esc(TYPES[r.type] || TYPES.other) +
+        (sent ? " · " + esc(TD.timeAgo(sent)) : "") + "</div></button>"
+      );
+    }).join("");
+  }
+
+  function item(label, value) {
+    return '<div class="detail-item"><span class="label">' + label + '</span><span class="value">' + esc(value || "—") + "</span></div>";
+  }
+
+  function renderDetail(current) {
+    var box = el("requestDetail");
+
+    if (!current) {
+      box.innerHTML = '<div class="empty-state"><p>Nothing to review right now.</p></div>';
+      return;
     }
 
-    function getTypeLabel(type) {
-        return ({
-            record: "Dental Record Request",
-            certificate: "Certificate Request",
-            prescription: "Prescription Request",
-            other: "Other Request"
-        })[type] || "Other Request";
-    }
+    var sent = current.createdAt || current.date;
 
-    /* the patient's record, by id or (for older requests) by name */
-    function findPatient(request) {
-        return getPatients().find(p => String(p.id) === String(request.patientId)) ||
-            getPatients().find(p => p.name === request.patientName) ||
-            null;
-    }
+    box.innerHTML =
+      '<div class="detail-grid">' +
+      item("Patient", current.patientName) +
+      item("Document", TYPES[current.type] || TYPES.other) +
+      item("Email", current.email) +
+      item("Contact Number", current.phone || current.contactNumber) +
+      item("Submitted", sent ? TD.formatDateTime(sent) : "") +
+      "</div>" +
+      '<div class="alert alert-info mt-20"><span>ⓘ</span><span>' +
+      esc(current.details || current.description || "No details given.") + "</span></div>" +
+      '<div class="btn-row mt-20">' +
+      '<button type="button" class="btn btn-success btn-lg" data-action="approve" data-id="' + esc(current.id) + '">Approve Request</button>' +
+      '<button type="button" class="btn btn-danger btn-lg" data-action="decline" data-id="' + esc(current.id) + '">Decline</button>' +
+      "</div>";
+  }
 
-    /* open the patient's profile; kind "rx" or "cert" also opens that form there,
-       and saving it marks this request approved */
-    function openPatient(request, kind) {
-        const patient = findPatient(request);
-        if (!patient) {
-            TD.toast("No patient record found for " + getPatientName(request) + ".");
-            return;
-        }
-        TD.setSelectedPatient(patient.id);
-        if (kind) {
-            sessionStorage.setItem("tandemFulfilRequest", JSON.stringify({ id: request.id, kind }));
-        }
-        window.location.href = TD.url("patients/patient-profile.html" + (kind ? "#documents" : ""));
-    }
+  function render() {
+    requests = TD.getPatientRequests() || [];
+    var items = queue();
+    var current = currentFrom(items);
+    selectedId = current ? current.id : null;
 
-    /* status as a colored badge, like on the patient side */
-    function statusBadge(status) {
-        const cls = status === "approved" ? "badge-success" : status === "declined" ? "badge-danger" : "badge-warning";
-        return `<span class="badge ${cls}">${escapeHTML(status.charAt(0).toUpperCase() + status.slice(1))}</span>`;
-    }
+    renderStats(items);
+    renderQueue(items, current);
+    renderDetail(current);
+  }
 
-    function loadRequests() {
-        requests = TD.getPatientRequests() || [];
+  function find(id) {
+    return requests.filter(function (r) { return r.id === id; })[0];
+  }
+
+  function update(r, changes, message) {
+    TD.savePatientRequest(Object.assign({}, r, changes, { reviewedAt: new Date().toISOString() }));
+    selectedId = null;
+    render();
+    TD.toast(message);
+  }
+
+  function approve(id) {
+    var r = find(id);
+    if (r) update(r, { status: "approved" }, "Request approved.");
+  }
+
+  function decline(id) {
+    var r = find(id);
+    if (!r) return;
+
+    TD.dialog(
+      {
+        title: "Decline this request?",
+        text: "The patient will see your reason on their profile.",
+        confirmLabel: "Decline",
+        danger: true,
+        field: { label: "Reason", placeholder: "e.g. Please visit the clinic to claim this in person", required: true },
+      },
+      function (reason) {
+        update(r, { status: "declined", adminNotes: reason }, "Request declined.");
+      }
+    );
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    /* the dashboard opens a specific request through the shared selection */
+    var saved = TD.getSelectedId();
+    if (saved) selectedId = saved;
+
+    render();
+
+    document.addEventListener("click", function (event) {
+      var select = event.target.closest("[data-select]");
+      if (select) {
+        selectedId = select.getAttribute("data-select");
         render();
-    }
+        return;
+      }
 
-    function render() {
-        const search = $("requestSearch").value.trim().toLowerCase();
-        const statusFilter = $("requestStatusFilter").value;
-
-        const filtered = requests.filter(request => {
-            const type = getRequestType(request);
-            const status = request.status || "pending";
-
-            const searchable = [
-                getPatientName(request),
-                getTypeLabel(type),
-                request.description,
-                request.details
-            ].join(" ").toLowerCase();
-
-            return searchable.includes(search) &&
-                (statusFilter === "all" || status === statusFilter);
-        });
-
-        $("totalRequests").textContent = requests.length;
-        $("pendingRequests").textContent =
-            requests.filter(r => (r.status || "pending") === "pending").length;
-        $("approvedRequests").textContent =
-            requests.filter(r => r.status === "approved").length;
-        $("declinedRequests").textContent =
-            requests.filter(r => r.status === "declined").length;
-
-        $("requestsTable").innerHTML = filtered.length
-            ? filtered.map(request => {
-                const id = request.id;
-                const status = request.status || "pending";
-
-                return `
-                    <tr>
-                        <td>${escapeHTML(getPatientName(request))}</td>
-                        <td>${escapeHTML(getTypeLabel(getRequestType(request)))}</td>
-                        <td>${formatDate(request.date || request.createdAt)}</td>
-                        <td>${statusBadge(status)}</td>
-                        <td>
-                            <div class="row-actions" style="justify-content:center">
-                                <button
-                                    type="button"
-                                    class="btn btn-outline btn-sm"
-                                    data-view="${escapeHTML(id)}">
-                                    View
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join("")
-            : `
-                <tr>
-                    <td colspan="5">
-                        <div class="empty-state">No requests found.</div>
-                    </td>
-                </tr>
-            `;
-
-        if (selectedRequestId && !requests.some(
-            r => String(r.id) === String(selectedRequestId)
-        )) {
-            selectedRequestId = null;
-            renderDetails(null);
-        }
-    }
-
-    function renderDetails(request) {
-        if (!request) {
-            $("requestDetails").innerHTML = `
-                <div class="empty-state">
-                    Select a request to view its information.
-                </div>
-            `;
-            return;
-        }
-
-        const status = request.status || "pending";
-        const type = getRequestType(request);
-
-        /* one main action per request type:
-           certificates and prescriptions are approved by creating them,
-           record and other requests are approved by hand */
-        const creates = ({
-            certificate: ["cert", "Create Certificate"],
-            prescription: ["rx", "Create Prescription"]
-        })[type];
-        const showCreate = creates && status === "pending";
-        const showApprove = !creates && status !== "approved";
-
-        $("requestDetails").innerHTML = `
-            <div class="request-detail-content">
-                <div class="card-header">
-                    <div>
-                        <h3>${escapeHTML(getTypeLabel(type))}</h3>
-                    </div>
-                    ${statusBadge(status)}
-                </div>
-
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label class="form-label">Patient</label>
-                        <p>${escapeHTML(getPatientName(request))}</p>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Date Submitted</label>
-                        <p>${formatDate(request.date || request.createdAt)}</p>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Email</label>
-                        <p>${escapeHTML(request.email || "—")}</p>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Contact Number</label>
-                        <p>${escapeHTML(request.phone || request.contactNumber || "—")}</p>
-                    </div>
-
-                    <div class="form-group full">
-                        <label class="form-label">Request Details</label>
-                        <p>${escapeHTML(request.description || request.details || request.message || "No additional details provided.")}</p>
-                    </div>
-                </div>
-
-                <div class="form-group mt-20">
-                    <label class="form-label" for="requestAdminNotes">
-                        Review Notes
-                    </label>
-                    <textarea
-                        id="requestAdminNotes"
-                        class="form-control"
-                        rows="3"
-                        placeholder="Add notes about this request..."
-                    >${escapeHTML(request.adminNotes || "")}</textarea>
-                </div>
-
-                <div class="form-actions">
-                    ${type === "record" ? `
-                        <button
-                            type="button"
-                            class="btn btn-outline"
-                            id="openRecord">
-                            Open Patient Record
-                        </button>
-                    ` : ""}
-
-                    <button
-                        type="button"
-                        class="btn btn-outline"
-                        id="declineRequest"
-                        ${status === "declined" ? "disabled" : ""}>
-                        Decline
-                    </button>
-
-                    <button
-                        type="button"
-                        class="btn btn-outline"
-                        id="saveRequestNotes">
-                        Save Notes
-                    </button>
-
-                    ${showCreate ? `
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            id="createDocument">
-                            ${creates[1]}
-                        </button>
-                    ` : ""}
-
-                    ${showApprove ? `
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            id="approveRequest">
-                            Approve
-                        </button>
-                    ` : ""}
-                </div>
-            </div>
-        `;
-
-        if (type === "record") {
-            $("openRecord").addEventListener("click", () => openPatient(request));
-        }
-
-        if (showCreate) {
-            $("createDocument").addEventListener("click", () => {
-                /* keep any review notes typed before leaving the page */
-                TD.savePatientRequest({ ...request, adminNotes: $("requestAdminNotes").value.trim() });
-                openPatient(request, creates[0]);
-            });
-        }
-
-        if (showApprove) {
-            $("approveRequest").addEventListener("click", () => {
-                updateRequest(request, "approved");
-            });
-        }
-
-        $("declineRequest").addEventListener("click", () => {
-            updateRequest(request, "declined");
-        });
-
-        $("saveRequestNotes").addEventListener("click", () => {
-            updateRequest(request, status);
-        });
-    }
-
-    function updateRequest(request, status) {
-        const updated = {
-            ...request,
-            status,
-            adminNotes: $("requestAdminNotes").value.trim(),
-            reviewedAt: new Date().toISOString()
-        };
-
-        TD.savePatientRequest(updated);
-
-        selectedRequestId = request.id;
-        loadRequests();
-
-        const refreshed = requests.find(
-            r => String(r.id) === String(request.id)
-        );
-
-        renderDetails(refreshed || null);
-    }
-
-    $("requestsTable").addEventListener("click", (event) => {
-        const button = event.target.closest("[data-view]");
-        if (!button) return;
-
-        selectedRequestId = button.dataset.view;
-
-        const request = requests.find(
-            r => String(r.id) === String(selectedRequestId)
-        );
-
-        renderDetails(request || null);
+      var action = event.target.closest("[data-action]");
+      if (action) {
+        var id = action.getAttribute("data-id");
+        if (action.getAttribute("data-action") === "approve") approve(id);
+        else decline(id);
+      }
     });
-
-    $("requestSearch").addEventListener("input", render);
-    $("requestStatusFilter").addEventListener("change", render);
-
-    loadRequests();
-
-    /* the patient profile links here with ?request=<id> to open that request */
-    const linked = new URLSearchParams(window.location.search).get("request");
-    const linkedRequest = linked && requests.find(r => String(r.id) === linked);
-    if (linkedRequest) {
-        selectedRequestId = linkedRequest.id;
-        renderDetails(linkedRequest);
-        $("requestDetails").scrollIntoView({ block: "start" });
-    }
+  });
 })();

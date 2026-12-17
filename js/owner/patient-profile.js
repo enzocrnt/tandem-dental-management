@@ -2,8 +2,6 @@
 (function () {
   "use strict";
   var TD = window.TD, esc = TD.escapeHtml, p, tab = "Overview";
-  /* a patient request being fulfilled from Document Requests ({ id, kind }) */
-  var fulfil = null;
   var TABS = ["Overview", "Tooth Chart", "Notes", "Documents"];
   var STATUS = [["healthy", "Healthy"], ["watch", "Observe"], ["caries", "Caries"], ["restored", "Restored"],
     ["missing", "Missing"], ["extracted", "Extracted"], ["other", "Other"]];
@@ -130,7 +128,7 @@
       });
     },
     "Documents": function () {
-      return pendingBanner() + '<div class="overview-grid">' + [["rx", "Prescriptions", TD.getPrescriptions(p.id)], ["cert", "Certificates", TD.getCertificates(p.id)]].map(function (d) {
+      return '<div class="overview-grid">' + [["rx", "Prescriptions", TD.getPrescriptions(p.id)], ["cert", "Certificates", TD.getCertificates(p.id)]].map(function (d) {
         return '<div class="overview-box">' + head(d[1], add("New", d[0])) + entries(d[2].reverse(), function (x) {
           var title = d[0] === "cert" ? procedures(x).join(", ") : [x.medication, x.strength].filter(Boolean).join(" ");
           return line("<strong>" + esc(title) + '</strong> <span class="text-muted">· ' + esc(TD.formatDate(x.date)) + "</span>",
@@ -142,20 +140,6 @@
       }).join("") + "</div>";
     }
   };
-
-  /* shown only while this patient has a document request waiting on the clinic */
-  var REQUEST_TYPES = { record: "dental record", certificate: "certificate", prescription: "prescription", other: "document" };
-  function pendingBanner() {
-    var pending = (TD.getPatientRequests() || []).filter(function (r) {
-      return (r.patientId === p.id || (!r.patientId && r.patientName === p.name)) && (r.status || "pending") === "pending";
-    });
-    if (!pending.length) return "";
-    var what = pending.length === 1
-      ? "a pending " + (REQUEST_TYPES[pending[0].type] || "document") + " request"
-      : pending.length + " pending document requests";
-    return '<div class="alert alert-warning request-banner"><span>' + esc(p.name) + " has " + what + ".</span>" +
-      button("Review", "requests", pending.length === 1 ? pending[0].id : "", "btn-soft") + "</div>";
-  }
 
   function slug(t) { return t.toLowerCase().replace(/ /g, "-"); }
   function tabFromHash() {
@@ -251,24 +235,12 @@
 
   function documentForm(title, fields, list, id, save) {
     var old = list.filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso() };
-    /* only the first form opened after arriving from a request is linked to it */
-    var request = fulfil;
-    fulfil = null;
     form(title, fields, Object.assign({}, old, { procedures: procedures(old) }), function (data) {
       data.patientId = p.id;
       data.status = "issued"; /* no drafts: every saved document can be printed */
       if (old.id) data.id = old.id;
       save(data);
-      if (request) approveRequest(request.id);
     });
-  }
-
-  /* mark the patient's document request approved once its document is made */
-  function approveRequest(id) {
-    var request = TD.getPatientRequest(id);
-    if (!request) return;
-    TD.savePatientRequest(Object.assign({}, request, { status: "approved", reviewedAt: new Date().toISOString() }));
-    setTimeout(function () { TD.toast("Saved. The patient's request is now approved."); }, 0);
   }
 
   function print(title, body, date) {
@@ -291,9 +263,6 @@
     quick: function (kind) {
       showTab(kind === "note" ? "Notes" : "Documents");
       actions[kind]();
-    },
-    requests: function (id) {
-      window.location.href = TD.url("request-forms/request-forms.html" + (id ? "?request=" + encodeURIComponent(id) : ""));
     },
     appt: function (id) { TD.open("appointments/appointment-details.html", id); },
     info: function () { form("Edit patient", INFO, p, function (d) { p = TD.savePatient(Object.assign({}, p, d)); }); },
@@ -382,11 +351,6 @@
     }
     tab = tabFromHash();
     render();
-    /* arriving from Document Requests: open the requested form */
-    try { fulfil = JSON.parse(sessionStorage.getItem("tandemFulfilRequest")); } catch (err) { fulfil = null; }
-    sessionStorage.removeItem("tandemFulfilRequest");
-    if (fulfil && actions[fulfil.kind]) actions.quick(fulfil.kind);
-    else fulfil = null;
     window.addEventListener("hashchange", function () { tab = tabFromHash(); render(); });
     document.getElementById("profile").addEventListener("click", function (e) {
       var b = e.target.closest("[data-act]");

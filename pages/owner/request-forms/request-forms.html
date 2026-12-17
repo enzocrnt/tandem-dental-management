@@ -21,115 +21,53 @@
         <section class="dashboard-heading">
             <div>
                 <h1>Document Requests</h1>
-                <p>Review the records, certificates and prescriptions that patients ask for.</p>
+                <p>Records, certificates and prescriptions that patients ask for. Prepare them at the clinic, then approve or decline here.</p>
             </div>
         </section>
 
-        <section class="stats-grid">
+        <section class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
             <div class="card stat-card">
                 <div>
-                    <div class="stat-label">Total Requests</div>
-                    <div class="stat-value" id="totalRequests">0</div>
-                    <div class="stat-caption">All submitted requests</div>
-                </div>
-                <div class="icon-box icon-blue">▤</div>
-            </div>
-
-            <div class="card stat-card">
-                <div>
-                    <div class="stat-label">Pending</div>
-                    <div class="stat-value" id="pendingRequests">0</div>
-                    <div class="stat-caption">Awaiting review</div>
+                    <div class="stat-label">To Review</div>
+                    <div class="stat-value" id="statQueue">0</div>
+                    <div class="stat-caption">Waiting on the clinic</div>
                 </div>
                 <div class="icon-box icon-orange">◷</div>
             </div>
-
             <div class="card stat-card">
                 <div>
                     <div class="stat-label">Approved</div>
-                    <div class="stat-value" id="approvedRequests">0</div>
-                    <div class="stat-caption">Approved requests</div>
+                    <div class="stat-value" id="statApproved">0</div>
+                    <div class="stat-caption">All time</div>
                 </div>
                 <div class="icon-box icon-green">✓</div>
             </div>
-
             <div class="card stat-card">
                 <div>
                     <div class="stat-label">Declined</div>
-                    <div class="stat-value" id="declinedRequests">0</div>
-                    <div class="stat-caption">Declined requests</div>
+                    <div class="stat-value" id="statDeclined">0</div>
+                    <div class="stat-caption">All time</div>
                 </div>
                 <div class="icon-box icon-red">×</div>
             </div>
         </section>
 
-        <section class="card">
-            <div class="card-header">
-                <div>
-                    <h2 class="section-title">Submitted Requests</h2>
-                    <p class="section-description">
-                        Review patient-submitted forms and their current status.
-                    </p>
+        <section class="dashboard-grid">
+
+            <section class="card" style="order:2">
+                <div class="card-header">
+                    <h2 class="section-title">Request Queue</h2>
                 </div>
-            </div>
+                <div id="queueList"></div>
+            </section>
 
-            <div class="toolbar">
-                <input
-                    type="search"
-                    id="requestSearch"
-                    class="form-control"
-                    placeholder="Search patient or request type..."
-                    autocomplete="off"
-                >
-
-                <select id="requestStatusFilter" class="form-control" style="max-width:170px">
-                    <option value="all">All Statuses</option>
-                    <option value="pending">Pending</option>
-                    <option value="approved">Approved</option>
-                    <option value="declined">Declined</option>
-                </select>
-            </div>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>PATIENT</th>
-                            <th>REQUEST TYPE</th>
-                            <th>DATE SUBMITTED</th>
-                            <th>STATUS</th>
-                            <th style="text-align:center">ACTION</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="requestsTable">
-                        <tr>
-                            <td colspan="5">
-                                <div class="empty-state">
-                                    No patient requests have been submitted.
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <section class="card" style="margin-top:20px">
-            <div class="card-header">
-                <div>
+            <section class="card" style="order:1">
+                <div class="card-header">
                     <h2 class="section-title">Request Details</h2>
-                    <p class="section-description">
-                        Select a request from the table to review its details.
-                    </p>
                 </div>
-            </div>
+                <div class="card-body" id="requestDetail"></div>
+            </section>
 
-            <div class="card-body" id="requestDetails">
-                <div class="empty-state">
-                    Select a request to view its information.
-                </div>
-            </div>
         </section>
 
     </main>

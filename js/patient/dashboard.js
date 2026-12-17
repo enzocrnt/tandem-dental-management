@@ -229,26 +229,34 @@
         });
       }
 
+      /* cancelling is instant, so reschedule is the only request type */
       if (appt.lastRequestDecision) {
         var decision = appt.lastRequestDecision;
-        var requestName =
-          decision.type === "reschedule" ? "Reschedule" : "Cancellation";
+        var approved = decision.decision === "approved";
 
         notifications.push({
-          title:
-            requestName +
-            " Request " +
-            (decision.decision === "approved" ? "Approved" : "Declined"),
-          message:
-            decision.decision === "approved"
-              ? "Your " +
-                requestName.toLowerCase() +
-                " request has been approved."
-              : "Your " +
-                requestName.toLowerCase() +
-                " request was declined." +
-                (decision.reason ? " Reason: " + decision.reason : ""),
+          title: "Reschedule Request " + (approved ? "Approved" : "Declined"),
+          message: approved
+            ? "Your reschedule request for " +
+              appt.procedure +
+              " has been approved."
+            : "Your reschedule request for " +
+              appt.procedure +
+              " was declined." +
+              (decision.reason ? " Reason: " + decision.reason : ""),
           date: decision.at || appt.date,
+        });
+      }
+
+      if (appt.status === "cancelled" && appt.cancelledBy === "clinic") {
+        notifications.push({
+          title: "Appointment Cancelled by the Clinic",
+          message:
+            "Your appointment for " +
+            appt.procedure +
+            " was cancelled." +
+            (appt.cancelReason ? " Reason: " + appt.cancelReason : ""),
+          date: appt.cancelledAt || appt.date,
         });
       }
     });

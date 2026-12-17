@@ -493,6 +493,10 @@
         function (reason) {
           appt.status = "cancelled";
           appt.request = null;
+          /* the patient sees this on their appointment and dashboard */
+          appt.cancelledBy = "clinic";
+          appt.cancelReason = reason || "";
+          appt.cancelledAt = new Date().toISOString();
           commit(
             decline ? "Booking declined." : "Appointment cancelled.",
             (decline ? "Booking declined" : "Appointment cancelled by the clinic") +

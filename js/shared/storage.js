@@ -33,6 +33,7 @@
         filled in by the clinic after the visit, with the quoted prices.
         The patient pays at the visit, so a saved bill counts as paid in full.
      request: { type: "reschedule", date, time, requestedAt } | null,
+     cancelledBy: "patient" | "clinic", cancelReason, cancelledAt (once cancelled)
      (patients cancel instantly, so there is no "cancel" request)
      history: [ { text, at } ] }
 ===================================== */

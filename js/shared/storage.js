@@ -9,7 +9,7 @@
 
    Owner-side keys:
    - tandemSelectedPatient      -> patient name (for Doms's patient pages)
-   - tandemProcedures           -> [ { id, name, description, duration, price, active } ]
+   - tandemProcedures           -> [ { id, name, description, price, active } ]
    - tandemBlockedDates         -> [ { date, reason, times? } ]
         times missing/empty = the whole day is closed
         times = ["12:00 PM", ...] = only those hours are closed
@@ -306,10 +306,10 @@
 
   function seedProcedures() {
     return [
-      { id: "proc_1", name: "Dental Consultation", description: "Check-up and treatment advice.", duration: 30, price: 800, active: true },
-      { id: "proc_2", name: "Dental Cleaning", description: "Plaque and tartar removal.", duration: 45, price: 1200, active: true },
-      { id: "proc_3", name: "Dental Filling", description: "Repair cavities and damage.", duration: 60, price: 1800, active: true },
-      { id: "proc_4", name: "Tooth Extraction", description: "Safe removal of a tooth.", duration: 60, price: 2500, active: true },
+      { id: "proc_1", name: "Dental Consultation", description: "Check-up and treatment advice.", price: 800, active: true },
+      { id: "proc_2", name: "Dental Cleaning", description: "Plaque and tartar removal.", price: 1200, active: true },
+      { id: "proc_3", name: "Dental Filling", description: "Repair cavities and damage.", price: 1800, active: true },
+      { id: "proc_4", name: "Tooth Extraction", description: "Safe removal of a tooth.", price: 2500, active: true },
     ];
   }
 

@@ -34,7 +34,6 @@
                     <thead>
                         <tr>
                             <th>PROCEDURE</th>
-                            <th>DURATION</th>
                             <th>PRICE</th>
                             <th>STATUS</th>
                             <th>ACTION</th>
@@ -67,13 +66,7 @@
                     <textarea id="pDescription" class="form-control" maxlength="200" placeholder="Short description patients will understand"></textarea>
                 </div>
 
-                <div class="form-group" id="pDurationGroup">
-                    <label class="form-label required" for="pDuration">Duration (minutes)</label>
-                    <input type="number" id="pDuration" class="form-control" min="15" max="240" step="5">
-                    <span class="form-error">Enter 15 to 240 minutes.</span>
-                </div>
-
-                <div class="form-group" id="pPriceGroup">
+                <div class="form-group full" id="pPriceGroup">
                     <label class="form-label required" for="pPrice">Price (₱)</label>
                     <input type="number" id="pPrice" class="form-control" min="0" step="50">
                     <span class="form-error">Enter a price of 0 or more.</span>

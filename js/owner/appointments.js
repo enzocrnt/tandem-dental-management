@@ -156,7 +156,7 @@
     el("gProcedures").innerHTML = active.length
       ? active.map(function (p, i) {
         var ic = icons[i % icons.length];
-        var meta = [p.description, p.duration ? p.duration + " mins" : ""].filter(Boolean).join(" · ");
+        var meta = p.description || "";
         return '<label class="option-card"><input type="checkbox" name="gProcedure" value="' + esc(p.name) + '">' +
           '<div class="option-card-body"><div class="icon-box ' + ic[0] + '">' + ic[1] + "</div>" +
           '<div><div class="option-title">' + esc(p.name) + '</div><div class="option-desc">' + esc(meta) + "</div></div>" +

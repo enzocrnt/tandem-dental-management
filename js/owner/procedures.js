@@ -19,7 +19,7 @@
     var body = el("procTable");
 
     if (!list.length) {
-      body.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>No procedures yet. Add your first one.</p></div></td></tr>';
+      body.innerHTML = '<tr><td colspan="4"><div class="empty-state"><p>No procedures yet. Add your first one.</p></div></td></tr>';
       return;
     }
 
@@ -28,7 +28,6 @@
         "<tr>" +
         '<td><span class="table-patient">' + esc(p.name) + "</span>" +
         '<span class="table-subtext">' + esc(p.description || "No description") + "</span></td>" +
-        "<td>" + esc(p.duration) + " min</td>" +
         "<td>" + esc(TD.formatPeso(p.price)) + "</td>" +
         '<td><span class="badge ' + (p.active ? "badge-success" : "badge-neutral") + '">' +
         (p.active ? "Active" : "Inactive") + "</span></td>" +
@@ -52,11 +51,10 @@
 
     el("pName").value = proc ? proc.name : "";
     el("pDescription").value = proc ? proc.description || "" : "";
-    el("pDuration").value = proc ? proc.duration : 30;
     el("pPrice").value = proc ? proc.price : "";
     el("pActive").checked = proc ? proc.active : true;
 
-    ["pNameGroup", "pDurationGroup", "pPriceGroup"].forEach(function (id) {
+    ["pNameGroup", "pPriceGroup"].forEach(function (id) {
       TD.setInvalid(id, false);
     });
 
@@ -72,7 +70,6 @@
     event.preventDefault();
 
     var name = el("pName").value.trim().replace(/\s+/g, " ");
-    var duration = Number(el("pDuration").value);
     var priceRaw = el("pPrice").value;
     var price = Number(priceRaw);
 
@@ -81,19 +78,16 @@
     });
 
     var nameMsg = !name ? "Please enter a name." : duplicate ? "A procedure with this name already exists." : "";
-    var durationOk = el("pDuration").value !== "" && duration >= 15 && duration <= 240;
     var priceOk = priceRaw !== "" && price >= 0;
 
     TD.setInvalid("pNameGroup", Boolean(nameMsg), nameMsg);
-    TD.setInvalid("pDurationGroup", !durationOk);
     TD.setInvalid("pPriceGroup", !priceOk);
 
-    if (nameMsg || !durationOk || !priceOk) return;
+    if (nameMsg || !priceOk) return;
 
     var data = {
       name: name,
       description: el("pDescription").value.trim(),
-      duration: duration,
       price: price,
       active: el("pActive").checked,
     };
@@ -103,7 +97,6 @@
         if (p.id === editingId) {
           p.name = data.name;
           p.description = data.description;
-          p.duration = data.duration;
           p.price = data.price;
           p.active = data.active;
         }

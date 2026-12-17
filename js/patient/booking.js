@@ -176,7 +176,7 @@
 
     grid.innerHTML = active.map(function (p, i) {
       var ic = PROC_ICONS[i % PROC_ICONS.length];
-      var meta = [p.description, p.duration ? p.duration + " mins" : ""].filter(Boolean).join(" · ");
+      var meta = p.description || "";
       return (
         '<label class="option-card">' +
         '<input type="checkbox" name="procedure" value="' + escapeText(p.name) + '" />' +

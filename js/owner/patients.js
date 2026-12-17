@@ -54,15 +54,9 @@
     patients = TD.getPatients().filter(function (p) { return !p.archived; });
   }
 
-  /* last completed visit and the next pending or confirmed booking */
+  /* last completed visit */
   function lastVisit(p) {
     return TD.sortByDateTime(mine(p).filter(function (a) { return a.status === "completed"; }), true)[0];
-  }
-  function nextVisit(p) {
-    var today = TD.todayIso();
-    return TD.sortByDateTime(mine(p).filter(function (a) {
-      return (a.status === "pending" || a.status === "confirmed") && a.date >= today;
-    }))[0];
   }
   function when(a) { return a ? TD.formatDate(a.date) : '<span class="text-muted">—</span>'; }
 
@@ -76,11 +70,9 @@
       return sort === "newest" ? -d : d;
     });
     el("patientsTable").innerHTML = rows.map(function (p) {
-      var next = nextVisit(p);
       return '<tr class="patient-row" data-id="' + esc(p.id) + '"><td class="table-patient">' + esc(p.name) + "</td><td>" + esc(p.email || "—") + "</td><td>" + esc(p.phone || "—") +
-        "</td><td>" + mine(p).length + "</td><td>" + when(lastVisit(p)) + "</td><td>" + when(next) +
-        (next ? " " + TD.statusBadge(next) : "") + "</td></tr>";
-    }).join("") || '<tr><td colspan="6"><div class="empty-state">No patients found.</div></td></tr>';
+        "</td><td>" + mine(p).length + "</td><td>" + when(lastVisit(p)) + "</td></tr>";
+    }).join("") || '<tr><td colspan="5"><div class="empty-state">No patients found.</div></td></tr>';
   }
 
   document.addEventListener("DOMContentLoaded", function () {

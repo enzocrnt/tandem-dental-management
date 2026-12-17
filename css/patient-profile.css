@@ -1,0 +1,26 @@
+.allergy { margin-bottom: 16px; }
+.panel { padding: 20px; }
+.panel h3 { font-size: 14px; margin: 18px 0 8px; }
+.panel h3:first-child { margin-top: 0; }
+.entry { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px; white-space: pre-wrap; }
+.arch { display: grid; grid-template-columns: repeat(16, minmax(30px, 1fr)); gap: 4px; margin-bottom: 16px; overflow-x: auto; }
+.tooth { height: 48px; border: 1.5px solid var(--border); border-radius: 8px 8px 14px 14px; background: white; font-weight: 700; font-size: 11px; }
+.tooth.healthy { background: var(--success-light); border-color: var(--success); }
+.tooth.watch, .tooth.other { background: var(--warning-light); border-color: var(--warning); }
+.tooth.caries { background: var(--danger-light); border-color: var(--danger); }
+.tooth.restored { background: var(--info-light); border-color: var(--info); }
+.tooth.missing, .tooth.extracted { background: #e3e8e6; border-style: dashed; }
+@media (max-width: 760px) { .arch { grid-template-columns: repeat(8, 1fr); } }
+#printArea { display: none; }
+@media print {
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block; padding: 32px; color: black; background: white; }
+    #printArea p { margin-top: 14px; white-space: pre-wrap; }
+    #printArea header { text-align: center; }
+    #printArea img { height: 90px; }
+    #printArea .doctor { border-bottom: 2px solid black; padding-bottom: 8px; }
+    #printArea h3 { text-align: center; font-weight: 400; margin: 28px 0; }
+    #printArea ol { margin: 24px 0 24px 60px; }
+    #printArea .sign { width: 240px; margin: 70px 0 0 auto; border-top: 1px solid black; text-align: center; }
+    #printArea footer { margin-top: 80px; padding-bottom: 8px; border-bottom: 2px solid black; text-align: center; }
+}

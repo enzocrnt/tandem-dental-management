@@ -1,215 +1,197 @@
-
-/* =====================================
-   TanDEM - OWNER PATIENT PROFILE
-   Patient information, editing and appointment history.
-===================================== */
-
+/* TanDEM - OWNER PATIENT PAGE (tabs, tooth chart, prescriptions, certificates) */
 (function () {
-    "use strict";
+  "use strict";
+  var TD = window.TD, esc = TD.escapeHtml, p, tab = "Overview";
+  var TABS = ["Overview", "Medical History", "Tooth Chart", "Notes", "Documents"];
+  var STATUS = ["healthy", "watch", "caries", "restored", "missing", "extracted", "other"];
+  var HISTORY = [["medicalConditions", "Medical conditions", "area"], ["allergies", "Allergies", "area"],
+    ["medications", "Current medications", "area"], ["surgeries", "Surgeries / hospitalizations", "area"],
+    ["emergencyContact", "Emergency contact"], ["emergencyPhone", "Emergency phone"]];
+  var DOCTOR = "Michelle Lorraine B. Tan", LICENSE = "053002";
+  var RX = [["date", "Date", "date", 1], ["medication", "Medication", "", 1], ["strength", "Strength"],
+    ["quantity", "Quantity"], ["directions", "Directions", "area", 1], ["status", "Status", ["draft", "issued"]]];
 
-    var TD = window.TD;
-    var patient = null;
-    var appointments = [];
+  function certFields() {
+    var names = TD.getProcedures().filter(function (x) { return x.active; }).map(function (x) { return x.name; });
+    var optional = [""].concat(names);
+    return [["date", "Date", "date", 1], ["procedure1", "Procedure", optional, 1], ["procedure2", "2nd procedure (optional)", optional],
+      ["procedure3", "3rd procedure (optional)", optional], ["remarks", "Remarks", "area"], ["status", "Status", ["draft", "issued"]]];
+  }
+  function procedures(c) { return [c.procedure1, c.procedure2, c.procedure3].filter(Boolean); }
+  var NOTE = [["date", "Date", "date", 1], ["type", "Type", ["consultation", "examination", "procedure", "follow-up", "other"]],
+    ["note", "Note", "area", 1], ["recordedBy", "Recorded by"]];
+  var INFO = [["name", "Full name", "", 1], ["phone", "Phone"], ["email", "Email"], ["birthdate", "Birthdate", "date"], ["address", "Address"]];
 
-    function el(id) {
-        return document.getElementById(id);
-    }
+  function history() { return TD.getMedicalHistory(p.id).slice(-1)[0] || {}; }
+  function button(label, action, id) {
+    return ' <button type="button" class="btn btn-outline btn-sm" data-act="' + action + '" data-id="' + esc(id || "") + '">' + label + "</button>";
+  }
+  function entries(list, html) { return list.map(function (x) { return '<div class="entry">' + html(x) + "</div>"; }).join("") || '<p class="text-muted">Nothing recorded yet.</p>'; }
+  function row(label, value) { return '<div class="info-row"><span class="label">' + label + '</span><span class="value">' + esc(value || "—") + "</span></div>"; }
+  function noteHtml(n) { return "<strong>" + esc(n.date + " · " + n.type) + "</strong><br>" + esc(n.note); }
+  function teeth(n) { return TD.getDentalCharting(p.id).filter(function (t) { return String(t.toothNumber) === n; }); }
 
-    function esc(value) {
-        return TD.escapeHtml(value == null ? "" : value);
-    }
-
-    function patientName(record) {
-        return record.name || record.fullName || "Unnamed Patient";
-    }
-
-    function formatDate(value) {
-        if (!value) return "—";
-
-        // Date-only values are parsed locally to avoid timezone shifts.
-        var date = /^\d{4}-\d{2}-\d{2}$/.test(value)
-            ? TD.parseDate(value)
-            : new Date(value);
-
-        if (isNaN(date.getTime())) return "—";
-
-        return date.toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric"
+  var views = {
+    "Overview": function () {
+      var h = history();
+      var appts = TD.sortByDateTime(TD.getAppointments().filter(function (a) {
+        return a.patientId ? a.patientId === p.id : TD.patientName(a) === p.name;
+      }), true).slice(0, 5);
+      return "<h3>Contact information" + button("Edit", "info") + "</h3>" +
+        INFO.slice(1).map(function (f) { return row(f[1], p[f[0]]); }).join("") +
+        "<h3>Health summary</h3>" + row("Conditions", h.medicalConditions) + row("Medications", h.medications) +
+        "<h3>Recent appointments</h3>" + entries(appts, function (a) {
+          return esc(TD.formatDate(a.date) + " · " + a.time + " · " + a.procedure) + " " + TD.statusBadge(a) + button("View", "appt", a.id);
+        }) +
+        "<h3>Latest notes</h3>" + entries(TD.getDentalNotes(p.id).slice(-3).reverse(), noteHtml);
+    },
+    "Medical History": function () {
+      var h = history();
+      return HISTORY.map(function (f) { return row(f[1], h[f[0]]); }).join("") + "<p>" + button("Edit history", "history") + "</p>";
+    },
+    "Tooth Chart": function () {
+      return '<p class="text-muted">Click a tooth to add a note. Colors show its latest status.</p>' +
+        ["18 17 16 15 14 13 12 11 21 22 23 24 25 26 27 28", "48 47 46 45 44 43 42 41 31 32 33 34 35 36 37 38"].map(function (arch, i) {
+          return "<h3>" + (i ? "Lower" : "Upper") + ' arch</h3><div class="arch">' + arch.split(" ").map(function (n) {
+            var last = teeth(n).slice(-1)[0], s = last ? last.condition : "";
+            return '<button type="button" class="tooth ' + esc(s) + '" data-act="tooth" data-id="' + n + '" title="' + esc(s || "No entry") + '">' + n + "</button>";
+          }).join("") + "</div>";
+        }).join("") + '<p class="text-muted">Green healthy · orange observe/other · red caries · blue restored · gray missing/extracted</p>';
+    },
+    "Notes": function () {
+      return button("+ Add note", "note") + ' <a href="treatment-plans.html" class="btn btn-outline btn-sm">Treatment plans</a> <a href="dental-records.html" class="btn btn-outline btn-sm">Files</a>' +
+        entries(TD.getDentalNotes(p.id).reverse(), noteHtml);
+    },
+    "Documents": function () {
+      return [["rx", "Prescriptions", TD.getPrescriptions(p.id), "medication"], ["cert", "Certificates", TD.getCertificates(p.id), "procedure1"]].map(function (d) {
+        return "<h3>" + d[1] + button("+ New", d[0]) + "</h3>" + entries(d[2].reverse(), function (x) {
+          return esc(x.date + " · " + (d[0] === "cert" ? procedures(x).join(", ") : x[d[3]]) + " · " + x.status) +
+            (x.status === "issued" ? button("Print", d[0] + "Print", x.id) : button("Edit draft", d[0], x.id));
         });
+      }).join("");
     }
+  };
 
-    function appointmentMatches(appointment) {
-        if (appointment.patientId && patient.id) {
-            if (appointment.patientId === patient.id) return true;
-        }
+  function render() {
+    var allergy = history().allergies;
+    var age = p.birthdate ? Math.floor((Date.now() - new Date(p.birthdate)) / 31557600000) + " years old · " : "";
+    document.getElementById("profile").innerHTML =
+      '<section class="details-header"><div><h1>' + esc(p.name) + '</h1><p class="section-description">' +
+      esc(age + (p.phone || "No phone") + " · " + (p.email || "No email")) + '</p></div><div class="btn-row">' +
+      button("+ Note", "note") + button("Prescription", "rx") + button("Certificate", "cert") + button("Remove patient", "remove") + "</div></section>" +
+      (allergy ? '<div class="alert alert-danger allergy">⚠ Allergies: ' + esc(allergy) + "</div>" : "") +
+      '<section class="card"><div class="tabs">' + TABS.map(function (t) {
+        return '<button type="button" class="tab' + (t === tab ? " active" : "") + '" data-act="tab" data-id="' + t + '">' + t + "</button>";
+      }).join("") + '</div><div class="panel">' + views[tab]() + "</div></section>";
+  }
 
-        return String(appointment.patientName || "").trim().toLowerCase() ===
-            patientName(patient).trim().toLowerCase();
+  /* one popup for every form */
+  function form(title, fields, values, onSave, extra) {
+    var box = document.createElement("div");
+    box.className = "modal-overlay show";
+    box.innerHTML = '<div class="modal wide"><h3>' + esc(title) + "</h3>" + (extra || "") + '<form class="form-grid mt-20">' +
+      fields.map(function (f) {
+        var name = f[0], type = f[2], value = esc(values[name] || ""), req = f[3] ? " required" : "";
+        var attrs = ' class="form-control" name="' + name + '"' + req;
+        var input = Array.isArray(type)
+          ? "<select" + attrs + ">" + type.map(function (o) { return "<option" + (o === values[name] ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select>"
+          : type === "area" ? "<textarea" + attrs + ">" + value + "</textarea>"
+          : '<input type="' + (type || "text") + '"' + attrs + ' value="' + value + '">';
+        return '<label class="form-group' + (type === "area" ? " full" : "") + '"><span class="form-label' + (f[3] ? " required" : "") + '">' + f[1] + "</span>" + input + "</label>";
+      }).join("") +
+      '<div class="form-actions form-group full"><button type="button" class="btn btn-outline">Cancel</button><button class="btn btn-primary">Save</button></div></form></div>';
+    document.body.appendChild(box);
+    box.querySelector(".btn-outline").onclick = function () { box.remove(); };
+    box.querySelector("form").onsubmit = function (e) {
+      e.preventDefault();
+      var data = {};
+      fields.forEach(function (f) { data[f[0]] = e.target.elements[f[0]].value.trim(); });
+      if (fields.some(function (f) { return f[3] && !data[f[0]]; })) return TD.toast("Please fill in the required fields.");
+      onSave(data);
+      box.remove();
+      render();
+      TD.toast("Saved.");
+    };
+  }
+
+  function documentForm(title, fields, list, id, save) {
+    var old = list.filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso(), status: "draft" };
+    form(title, fields, old, function (data) {
+      data.patientId = p.id;
+      if (old.id) data.id = old.id;
+      save(data);
+      tab = "Documents";
+    });
+  }
+
+  function print(title, body, date) {
+    var area = document.getElementById("printArea") || document.body.appendChild(document.createElement("div"));
+    area.id = "printArea";
+    area.innerHTML = '<header><img alt="" src="../../../assets/images/clinic-logo.png"><h2>M.B.Tan Dental Clinic</h2></header>' +
+      '<div class="doctor">' + DOCTOR + "<br>Doctor of Dental Medicine</div><h3>" + title + "</h3>" + body +
+      "<p>Acknowledged and signed on <b><u>" + esc(TD.formatDate(date)) + "</u></b>.</p>" +
+      '<div class="sign">' + DOCTOR + "<br>License No.: #" + LICENSE + "</div>" +
+      "<footer>Address: 1013 Estrada Street Malate Manila<br>Contact No.: +639171633061 Email: michloleng@gmail.com</footer>";
+    var img = area.querySelector("img");
+    img.onload = function () { window.print(); };
+    img.onerror = function () { img.onerror = function () { window.print(); }; img.src = "../../../assets/images/logo.png"; };
+  }
+
+  var actions = {
+    tab: function (id) { tab = id; render(); },
+    appt: function (id) { TD.open("appointments/appointment-details.html", id); },
+    info: function () { form("Edit patient", INFO, p, function (d) { p = TD.savePatient(Object.assign({}, p, d)); }); },
+    history: function () {
+      var h = history();
+      form("Medical history", HISTORY, h, function (d) { TD.saveMedicalHistory(Object.assign({}, h, d, { patientId: p.id })); });
+    },
+    note: function () {
+      form("New note", NOTE, { date: TD.todayIso() }, function (d) { d.patientId = p.id; TD.saveDentalNote(d); });
+    },
+    tooth: function (n) {
+      var list = teeth(n), last = list.slice(-1)[0] || {};
+      form("Tooth " + n, [["condition", "Status", STATUS], ["notes", "Note", "area"]], { condition: last.condition }, function (d) {
+        d.patientId = p.id;
+        d.toothNumber = n;
+        TD.saveDentalCharting(d); /* new entry each time keeps the history */
+      }, entries(list.slice().reverse(), function (t) { return esc(t.createdAt.slice(0, 10) + " · " + t.condition + " · " + t.notes); }));
+    },
+    rx: function (id) { documentForm("Prescription", RX, TD.getPrescriptions(p.id), id, TD.savePrescription); },
+    cert: function (id) {
+      documentForm("Dental certificate", certFields(), TD.getCertificates(p.id), id, function (d) { d.type = "dental"; TD.saveCertificate(d); });
+    },
+    rxPrint: function (id) {
+      var r = TD.getRecord(TD.KEYS.prescriptions, id);
+      print("PRESCRIPTION", "<p>Patient: <b><u>" + esc(p.name) + "</u></b></p><p>℞ " + esc(r.medication + " " + r.strength) + "</p><p>Quantity: " + esc(r.quantity) + "</p><p>" + esc(r.directions) + "</p>", r.date);
+    },
+    certPrint: function (id) {
+      var c = TD.getRecord(TD.KEYS.certificates, id);
+      print("DENTAL CERTIFICATE", "<p>This is to certify that <b><u>" + esc(p.name) + "</u></b> has undergone the following dental procedures:</p><ol>" +
+        procedures(c).map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") +
+        "</ol><p><b>Remarks:</b></p><p>" + esc(c.remarks) + "</p>", c.date);
+    },
+    remove: function () {
+      var booked = TD.getAppointments().some(function (a) {
+        return a.patientId === p.id && (a.status === "pending" || a.status === "confirmed");
+      });
+      if (booked) return TD.toast("Cancel or complete this patient's active appointment first.");
+      TD.dialog({ title: "Remove " + p.name + "?", text: "They will be removed from the Patient Directory. Their records are kept in storage.", confirmLabel: "Remove patient", danger: true }, function () {
+        TD.savePatient(Object.assign({}, p, { archived: true }));
+        window.location.href = "patients.html";
+      });
     }
+  };
 
-    function renderPatient() {
-        var name = patientName(patient);
-        var email = patient.email || "—";
-        var initials = TD.initials(name) || "P";
-
-        el("patientName").textContent = name;
-        el("patientId").textContent = "Patient ID: " + (patient.id || "—");
-
-        el("patientAvatar").textContent = initials;
-        el("summaryName").textContent = name;
-        el("summaryEmail").textContent = email;
-
-        el("infoName").textContent = name;
-        el("infoEmail").textContent = email;
-        el("infoPhone").textContent = patient.phone || "—";
-        el("infoBirthdate").textContent =
-            formatDate(patient.birthdate || patient.dateOfBirth);
-        el("infoAddress").textContent = patient.address || "—";
-        el("infoRegistered").textContent =
-            formatDate(patient.createdAt || patient.registeredAt);
-
-        el("patientStatus").textContent = patient.status || "Registered";
+  document.addEventListener("DOMContentLoaded", function () {
+    p = TD.getSelectedPatient();
+    if (!p) {
+      document.getElementById("profile").innerHTML = '<div class="empty-state">No patient selected. Go back to the Patient Directory.</div>';
+      return;
     }
-
-    function renderAppointments() {
-        var body = el("patientAppointments");
-
-        var matching = appointments
-            .filter(appointmentMatches)
-            .slice()
-            .sort(function (a, b) {
-                var dateA = String(a.date || "");
-                var dateB = String(b.date || "");
-                return dateB.localeCompare(dateA);
-            });
-
-        if (!matching.length) {
-            body.innerHTML =
-                '<tr><td colspan="4"><div class="empty-state">' +
-                "No appointment history found for this patient." +
-                "</div></td></tr>";
-            return;
-        }
-
-        body.innerHTML = matching.map(function (appointment) {
-            return (
-                "<tr>" +
-                "<td>" + esc(formatDate(appointment.date)) + "</td>" +
-                "<td>" + esc(appointment.procedure || "—") + "</td>" +
-                "<td>" + TD.statusBadge(appointment) + "</td>" +
-                '<td><a href="#" class="text-link" data-appointment="' +
-                    esc(appointment.id) + '">View</a></td>' +
-                "</tr>"
-            );
-        }).join("");
-    }
-
-    function openEditModal() {
-        el("editName").value = patient.name || patient.fullName || "";
-        el("editEmail").value = patient.email || "";
-        el("editPhone").value = patient.phone || "";
-        el("editBirthdate").value =
-            patient.birthdate || patient.dateOfBirth || "";
-        el("editAddress").value = patient.address || "";
-
-        el("editPatientModal").classList.add("show");
-    }
-
-    function closeEditModal() {
-        el("editPatientModal").classList.remove("show");
-    }
-
-    function savePatientChanges(event) {
-        event.preventDefault();
-
-        var name = el("editName").value.trim().replace(/\s+/g, " ");
-        var email = el("editEmail").value.trim();
-        var phone = el("editPhone").value.trim();
-
-        if (name.length < 2) {
-            el("editName").focus();
-            alert("Please enter the patient's full name.");
-            return;
-        }
-
-        if (email && !el("editEmail").checkValidity()) {
-            el("editEmail").focus();
-            alert("Please enter a valid email address.");
-            return;
-        }
-
-        var updatedPatient = Object.assign({}, patient, {
-            name: name,
-            email: email,
-            phone: phone,
-            birthdate: el("editBirthdate").value,
-            address: el("editAddress").value.trim()
-        });
-
-        var saved = TD.savePatient(updatedPatient);
-
-        if (!saved) {
-            alert("The patient information could not be saved.");
-            return;
-        }
-
-        patient = saved;
-        renderPatient();
-        closeEditModal();
-    }
-
-    function init() {
-        if (!TD || typeof TD.getSelectedPatient !== "function") {
-            console.error("TanDEM patient storage functions are unavailable. Check storage.js.");
-            return;
-        }
-
-        patient = TD.getSelectedPatient();
-
-        if (!patient || !patient.id) {
-            el("patientName").textContent = "Patient Not Found";
-            el("patientId").textContent =
-                "Please return to the Patient Directory and select a patient.";
-            el("patientAppointments").innerHTML =
-                '<tr><td colspan="4"><div class="empty-state">' +
-                "No patient is currently selected." +
-                "</div></td></tr>";
-
-            el("editPatientBtn").disabled = true;
-            return;
-        }
-
-        appointments = TD.getAppointments();
-
-        if (!Array.isArray(appointments)) appointments = [];
-
-        renderPatient();
-        renderAppointments();
-
-        el("editPatientBtn").addEventListener("click", openEditModal);
-        el("cancelEditPatient").addEventListener("click", closeEditModal);
-        el("editPatientForm").addEventListener("submit", savePatientChanges);
-
-        el("editPatientModal").addEventListener("click", function (event) {
-            if (event.target === el("editPatientModal")) {
-                closeEditModal();
-            }
-        });
-
-        el("patientAppointments").addEventListener("click", function (event) {
-            var link = event.target.closest("[data-appointment]");
-            if (!link) return;
-
-            event.preventDefault();
-
-            TD.open(
-                "appointments/appointment-details.html",
-                link.getAttribute("data-appointment")
-            );
-        });
-    }
-
-    document.addEventListener("DOMContentLoaded", init);
+    render();
+    document.getElementById("profile").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-act]");
+      if (b) actions[b.getAttribute("data-act")](b.getAttribute("data-id"));
+    });
+  });
 })();

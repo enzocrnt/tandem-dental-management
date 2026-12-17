@@ -1,208 +1,102 @@
-
-/* =====================================
-   TanDEM - OWNER PATIENT DIRECTORY
-   Patient list, statistics, search and sorting.
-===================================== */
-
+/* TanDEM - OWNER PATIENT DIRECTORY */
 (function () {
-    "use strict";
-
-    var TD = window.TD;
-    var patients = [];
-    var appointments = [];
-
-    function el(id) {
-        return document.getElementById(id);
-    }
-
-    function esc(value) {
-        return TD.escapeHtml(value == null ? "" : value);
-    }
-
-    function patientName(patient) {
-        return patient.name || patient.fullName || "Unnamed Patient";
-    }
-
-    function patientId(patient) {
-        return patient.id || "—";
-    }
-
-    function formatRegistered(patient) {
-        var date = patient.createdAt || patient.registeredAt;
-        if (!date) return "—";
-
-        var parsed = new Date(date);
-        if (isNaN(parsed.getTime())) return "—";
-
-        return parsed.toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric"
-        });
-    }
-
-    function isThisMonth(patient) {
-        var value = patient.createdAt || patient.registeredAt;
-        if (!value) return false;
-
-        var date = new Date(value);
-        var now = new Date();
-
-        return !isNaN(date.getTime()) &&
-            date.getMonth() === now.getMonth() &&
-            date.getFullYear() === now.getFullYear();
-    }
-
-    function hasAppointment(patient) {
-        return appointments.some(function (appointment) {
-            if (appointment.patientId && patient.id) {
-                if (appointment.patientId === patient.id) return true;
-            }
-
-            return String(appointment.patientName || "").trim().toLowerCase() ===
-                patientName(patient).trim().toLowerCase();
-        });
-    }
-
-    function hasClinicalRecords(patient) {
-        if (!patient.id) return false;
-
-        var getters = [
-            TD.getMedicalHistory,
-            TD.getDentalCharting,
-            TD.getDentalNotes,
-            TD.getDentalRecords,
-            TD.getTreatmentPlans
-        ];
-
-        return getters.some(function (getter) {
-            if (typeof getter !== "function") return false;
-
-            var records = getter(patient.id);
-            return Array.isArray(records) && records.length > 0;
-        });
-    }
-
-    function updateStatistics() {
-        el("totalPatients").textContent = patients.length;
-
-        el("patientsWithAppointments").textContent =
-            patients.filter(hasAppointment).length;
-
-        el("patientsWithRecords").textContent =
-            patients.filter(hasClinicalRecords).length;
-
-        el("newPatients").textContent =
-            patients.filter(isThisMonth).length;
-    }
-
-    function getFilteredPatients() {
-        var query = el("patientSearch").value.trim().toLowerCase();
-        var sort = el("patientSort").value;
-
-        var result = patients.filter(function (patient) {
-            var searchable = [
-                patientName(patient),
-                patientId(patient),
-                patient.email || "",
-                patient.phone || ""
-            ].join(" ").toLowerCase();
-
-            return !query || searchable.indexOf(query) !== -1;
-        });
-
-        result.sort(function (a, b) {
-            if (sort === "newest" || sort === "oldest") {
-                var dateA = new Date(a.createdAt || a.registeredAt || 0).getTime();
-                var dateB = new Date(b.createdAt || b.registeredAt || 0).getTime();
-
-                return sort === "newest" ? dateB - dateA : dateA - dateB;
-            }
-
-            return patientName(a).localeCompare(patientName(b));
-        });
-
-        return result;
-    }
-
-    function renderTable() {
-        var body = el("patientsTable");
-        var rows = getFilteredPatients();
-
-        if (!rows.length) {
-            body.innerHTML =
-                '<tr><td colspan="7"><div class="empty-state">' +
-                (patients.length
-                    ? "No patients match your search."
-                    : "No patient records have been registered yet.") +
-                "</div></td></tr>";
-            return;
-        }
-
-        body.innerHTML = rows.map(function (patient) {
-            var count = appointments.filter(function (appointment) {
-                if (appointment.patientId && patient.id) {
-                    if (appointment.patientId === patient.id) return true;
-                }
-
-                return String(appointment.patientName || "").trim().toLowerCase() ===
-                    patientName(patient).trim().toLowerCase();
-            }).length;
-
-            return (
-                "<tr>" +
-                '<td><span class="table-patient">' + esc(patientName(patient)) + "</span></td>" +
-                "<td>" + esc(patientId(patient)) + "</td>" +
-                "<td>" + esc(patient.email || "—") + "</td>" +
-                "<td>" + esc(patient.phone || "—") + "</td>" +
-                "<td>" + count + "</td>" +
-                "<td>" + esc(formatRegistered(patient)) + "</td>" +
-                '<td><a href="patient-profile.html" class="text-link" data-view="' +
-                    esc(patient.id) + '">View Profile</a></td>' +
-                "</tr>"
-            );
-        }).join("");
-    }
-
-    function refresh() {
-        patients = TD.getPatients();
-        appointments = TD.getAppointments();
-
-        if (!Array.isArray(patients)) patients = [];
-        if (!Array.isArray(appointments)) appointments = [];
-
-        updateStatistics();
-        renderTable();
-    }
-
-    document.addEventListener("DOMContentLoaded", function () {
-        if (!TD || typeof TD.getPatients !== "function") {
-            console.error("TanDEM patient storage functions are unavailable. Check storage.js.");
-            return;
-        }
-
-        refresh();
-
-        el("patientSearch").addEventListener("input", renderTable);
-        el("patientSort").addEventListener("change", renderTable);
-
-        el("clearPatientFilters").addEventListener("click", function () {
-            el("patientSearch").value = "";
-            el("patientSort").value = "name";
-            renderTable();
-        });
-
-        el("patientsTable").addEventListener("click", function (event) {
-            var link = event.target.closest("[data-view]");
-            if (!link) return;
-
-            event.preventDefault();
-
-            var id = link.getAttribute("data-view");
-            if (!id) return;
-
-            TD.setSelectedPatient(id);
-            window.location.href = "patient-profile.html";
-        });
+  "use strict";
+  var TD = window.TD, esc = TD.escapeHtml, patients = [], appts = [];
+  function el(id) { return document.getElementById(id); }
+  function key(name) { return String(name || "").trim().toLowerCase(); }
+  function mine(p) {
+    return appts.filter(function (a) {
+      return a.patientId ? a.patientId === p.id : key(TD.patientName(a)) === key(p.name);
     });
+  }
+
+  /* sample details for demo patients: birthdate, phone, address, conditions, allergies, medications, note */
+  var SAMPLES = {
+    "Patricia Reyes": ["1998-03-14", "0917 123 4567", "Quezon City", "None reported", "Penicillin", "None", "Coffee lover. Asks about whitening. Prefers morning visits."],
+    "Liza Mercado": ["1987-11-02", "0918 222 3401", "Pasig City", "Asthma", "None", "Salbutamol inhaler as needed", "Nervous patient. Explain each step before starting."],
+    "Paolo Reyes": ["2001-07-25", "0920 555 8812", "Marikina City", "None reported", "None", "None", "College student with a busy schedule. Reschedules often."],
+    "Sarah Jennings": ["1993-01-19", "0915 781 2290", "Makati City", "Pregnancy: confirm current status", "Latex", "Prenatal vitamins", "Very organized and brings a list of questions. Use latex-free gloves."],
+    "Maya Lim": ["2012-09-08", "0927 340 6675", "San Juan City", "None reported", "None", "None", "Cheerful minor, comes with her mother. Likes stickers."],
+    "Elena Rodriguez": ["1961-05-30", "0919 468 1023", "Manila", "Hypertension, type 2 diabetes", "Aspirin", "Amlodipine, Metformin", "Loves to chat. Check blood pressure before procedures."],
+    "Marcus Brown": ["1979-12-11", "0916 902 4458", "Taguig City", "Teeth grinding", "None", "None", "Straight to the point. Prefers late lunch slots."],
+    "Daniel Cruz": ["1995-04-04", "0921 113 7769", "Caloocan City", "None reported", "Ibuprofen", "None", "Plays basketball. Ask about a mouthguard."]
+  };
+
+  function seed() {
+    TD.getPatients().forEach(function (p) {
+      var s = SAMPLES[p.name];
+      if (!s || p.seeded) return;
+      TD.savePatient(Object.assign({}, p, { seeded: true, birthdate: p.birthdate || s[0], phone: p.phone || s[1], address: p.address || s[2],
+        email: p.email || p.name.toLowerCase().replace(/ /g, ".") + "@email.com" }));
+      if (!TD.getMedicalHistory(p.id).length) TD.saveMedicalHistory({ patientId: p.id, medicalConditions: s[3], allergies: s[4], medications: s[5] });
+      if (!TD.getDentalNotes(p.id).length) TD.saveDentalNote({ patientId: p.id, date: TD.todayIso(), type: "other", note: s[6] });
+    });
+  }
+
+  /* adds appointment patients to the directory and links them by patientId */
+  function sync() {
+    var all = TD.getPatients(), account = TD.load(TD.KEYS.patient, {}) || {};
+    appts = TD.getAppointments();
+    appts.forEach(function (a) {
+      var name = TD.patientName(a);
+      var found = all.filter(function (p) {
+        return a.patientId ? p.id === a.patientId : key(p.name) === key(name);
+      })[0];
+      if (!found) {
+        var own = key(name) === key(account.name);
+        found = TD.savePatient({ name: name, email: own ? account.email : "", phone: own ? account.phone : "" });
+        all.push(found);
+      }
+      a.patientId = found.id;
+    });
+    TD.saveAppointments(appts);
+    seed();
+    patients = TD.getPatients().filter(function (p) { return !p.archived; });
+  }
+
+  function render() {
+    var q = key(el("patientSearch").value), sort = el("patientSort").value;
+    var rows = patients.filter(function (p) {
+      return key([p.name, p.id, p.email, p.phone].join(" ")).indexOf(q) !== -1;
+    }).sort(function (a, b) {
+      if (sort === "name") return String(a.name).localeCompare(String(b.name));
+      var d = new Date(a.createdAt) - new Date(b.createdAt);
+      return sort === "newest" ? -d : d;
+    });
+    el("patientsTable").innerHTML = rows.map(function (p) {
+      return '<tr data-id="' + esc(p.id) + '" style="cursor:pointer"><td class="table-patient">' + esc(p.name) +
+        "</td><td>" + esc(p.id) + "</td><td>" + esc(p.email || "—") + "</td><td>" + esc(p.phone || "—") +
+        "</td><td>" + mine(p).length + "</td><td>" + new Date(p.createdAt).toLocaleDateString("en-US") +
+        '</td><td><button type="button" class="btn btn-outline btn-sm">Open</button></td></tr>';
+    }).join("") || '<tr><td colspan="7"><div class="empty-state">No patients found.</div></td></tr>';
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    sync();
+    var now = new Date();
+    el("totalPatients").textContent = patients.length;
+    el("patientsWithAppointments").textContent = patients.filter(function (p) { return mine(p).length; }).length;
+    el("patientsWithRecords").textContent = patients.filter(function (p) {
+      return [TD.getMedicalHistory, TD.getDentalCharting, TD.getDentalNotes, TD.getDentalRecords, TD.getTreatmentPlans]
+        .some(function (get) { return get(p.id).length; });
+    }).length;
+    el("newPatients").textContent = patients.filter(function (p) {
+      var d = new Date(p.createdAt);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    }).length;
+    render();
+    el("patientSearch").addEventListener("input", render);
+    el("patientSort").addEventListener("change", render);
+    el("clearPatientFilters").addEventListener("click", function () {
+      el("patientSearch").value = "";
+      el("patientSort").value = "name";
+      render();
+    });
+    el("patientsTable").addEventListener("click", function (e) {
+      var row = e.target.closest("[data-id]");
+      if (!row) return;
+      TD.setSelectedPatient(row.getAttribute("data-id"));
+      window.location.href = "patient-profile.html";
+    });
+  });
 })();

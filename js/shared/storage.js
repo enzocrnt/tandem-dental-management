@@ -15,6 +15,10 @@
         times = ["12:00 PM", ...] = only those hours are closed
    - tandemBaselineVersion      -> version of the baseline data last applied
 
+   Patient log in (front-end mockup, swap for real auth with a backend):
+   - tandemPatientAccounts      -> [ { name, email, phone, password, verified } ]
+   - tandemPatientSession       -> { email, at } while logged in
+
    BASELINE / RESET
    - TD.resetDemo() puts the app back to its base form: no active
      booking, no requests, no payments to verify, no notifications.
@@ -51,6 +55,8 @@
   blocked: "tandemBlockedDates",
   version: "tandemBaselineVersion",
   ownerSession: "tandemOwnerSession",
+  patientSession: "tandemPatientSession",
+  patientAccounts: "tandemPatientAccounts",
 
   patients: "tandemPatients",
   medicalHistory: "tandemMedicalHistory",
@@ -74,6 +80,9 @@
     email: "patricia.reyes@email.com",
     phone: "0917 123 4567",
   };
+
+  /* demo patient log in for the mockup (not a real credential) */
+  var DEMO_PASSWORD = "tandem123";
 
   var TIME_SLOTS = CLINIC ? window.TDClinic.sortSlots(CLINIC.slots) : [
     "09:00 AM",
@@ -324,6 +333,7 @@
 
     try {
       localStorage.removeItem(KEYS.selected);
+      localStorage.removeItem(KEYS.patientSession);
     } catch (e) {
       /* storage unavailable: mockup keeps working */
     }
@@ -638,6 +648,42 @@
     return true;
   }
 
+  /* ---------- PATIENT ACCOUNTS (log in) ---------- */
+
+  /* registered accounts; the demo patient is always there */
+  function getPatientAccounts() {
+    var list = load(KEYS.patientAccounts, null);
+    if (!Array.isArray(list)) {
+      list = [Object.assign({}, DEFAULT_PATIENT, { password: DEMO_PASSWORD, verified: true })];
+      save(KEYS.patientAccounts, list);
+    }
+    return list;
+  }
+
+  function findPatientAccount(email) {
+    var key = String(email || "").trim().toLowerCase();
+    return getPatientAccounts().filter(function (a) {
+      return String(a.email || "").toLowerCase() === key;
+    })[0] || null;
+  }
+
+  /* adds a new account or updates the one with the same email */
+  function savePatientAccount(account) {
+    var list = getPatientAccounts();
+    var key = String(account.email || "").toLowerCase();
+    var index = list.findIndex(function (a) { return String(a.email || "").toLowerCase() === key; });
+    if (index === -1) list.push(account);
+    else list[index] = Object.assign({}, list[index], account);
+    save(KEYS.patientAccounts, list);
+    return account;
+  }
+
+  /* logs the patient in: the patient pages read tandemPatient for the name */
+  function startPatientSession(account) {
+    save(KEYS.patient, { name: account.name, email: account.email, phone: account.phone });
+    save(KEYS.patientSession, { email: account.email, at: new Date().toISOString() });
+  }
+
   /* ---------- PATIENTS ---------- */
 
   function getPatients() {
@@ -888,6 +934,13 @@
     createRecord: createRecord,
     updateRecord: updateRecord,
     deleteRecord: deleteRecord,
+
+    // Patient log in
+    DEMO_PASSWORD: DEMO_PASSWORD,
+    getPatientAccounts: getPatientAccounts,
+    findPatientAccount: findPatientAccount,
+    savePatientAccount: savePatientAccount,
+    startPatientSession: startPatientSession,
 
     // Patients
     getPatients: getPatients,

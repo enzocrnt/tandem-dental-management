@@ -416,6 +416,16 @@
   text-align: right;
 }
 
+/* bill total on the appointment details page */
+.info-row.bill-total {
+  font-size: 14px;
+}
+
+.info-row.bill-total .label {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
 .reminder-list li {
   display: flex;
   gap: 10px;

@@ -128,6 +128,21 @@
                 </div>
               </section>
 
+              <!-- BILL (filled in by the clinic after the visit) -->
+              <section class="card hidden" id="billCard">
+                <div class="card-header">
+                  <div>
+                    <h2 class="section-title">Bill</h2>
+                    <p class="section-description">
+                      What was done at your visit. The consultation fee you paid
+                      online is counted toward the total.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="card-body" id="billInfo"></div>
+              </section>
+
               <section class="card" id="actionsCard">
                 <div class="card-header">
                   <div>
@@ -390,6 +405,69 @@
           node.textContent = badge.label;
         }
 
+        /* ---------- bill ---------- */
+
+        function billRow(label, value, cls) {
+          var row = document.createElement("div");
+          row.className = "info-row" + (cls ? " " + cls : "");
+
+          var labelNode = document.createElement("span");
+          labelNode.className = "label";
+          labelNode.textContent = label;
+
+          var valueNode = document.createElement("span");
+          valueNode.className = "value";
+          valueNode.textContent = value;
+
+          row.appendChild(labelNode);
+          row.appendChild(valueNode);
+          return row;
+        }
+
+        /* Same breakdown the clinic sees:
+             Tooth Extraction     ₱2,500
+             Consultation Fee       ₱800  (paid online)
+             Paid at the clinic   ₱1,700
+             Total                ₱2,500 */
+        function renderBill(appt) {
+          var card = el("billCard");
+          var box = el("billInfo");
+          var bill = appt.bill;
+
+          card.classList.toggle("hidden", !bill && appt.status !== "completed");
+          box.innerHTML = "";
+
+          if (!bill) {
+            var empty = document.createElement("p");
+            empty.className = "section-description";
+            empty.textContent = "The clinic will add your bill after the visit.";
+            box.appendChild(empty);
+            return;
+          }
+
+          var items = (bill.items || []).filter(function (i) {
+            return i.kind !== "credit" && i.kind !== "consultation";
+          });
+          var prepaid =
+            "prepaid" in bill
+              ? Number(bill.prepaid) || 0
+              : appt.paymentStatus === "paid"
+                ? Number(appt.fee) || 0
+                : 0;
+          var total = Number(bill.total) || 0;
+
+          items.forEach(function (i) {
+            box.appendChild(billRow(i.label || "Item", formatPeso(Number(i.amount) || 0)));
+          });
+
+          if (prepaid > 0) {
+            box.appendChild(billRow("Consultation Fee (paid online)", formatPeso(prepaid)));
+          }
+
+          box.appendChild(billRow("Paid at the clinic", formatPeso(Math.max(total - prepaid, 0))));
+          box.appendChild(billRow("Total", formatPeso(total), "bill-total"));
+        }
+
         /* ---------- timeline ---------- */
 
         function buildTimeline(appt) {
@@ -457,7 +535,7 @@
           if (appt.status === "completed") {
             items.push({
               state: "done",
-              title: "Visit completed",
+              title: appt.bill ? "Visit completed and billed" : "Visit completed",
               text: formatLongDate(appt.date),
             });
           } else {
@@ -626,6 +704,7 @@
             ? appointment.notes
             : "No notes added.";
 
+          renderBill(appointment);
           renderTimeline(appointment);
           renderActions(appointment);
           renderRequestNotice(appointment);

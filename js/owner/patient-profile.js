@@ -7,7 +7,8 @@
   var HISTORY = [["medicalConditions", "Medical conditions", "area"], ["allergies", "Allergies", "area"],
     ["medications", "Current medications", "area"], ["surgeries", "Surgeries / hospitalizations", "area"],
     ["emergencyContact", "Emergency contact"], ["emergencyPhone", "Emergency phone"]];
-  var DOCTOR = "Michelle Lorraine B. Tan", LICENSE = "053002";
+  var CLINIC = window.TDClinic.get();
+  var DOCTOR = CLINIC.doctorFullName, LICENSE = CLINIC.license;
   var RX = [["date", "Date", "date", 1], ["medication", "Medication", "", 1], ["strength", "Strength"],
     ["quantity", "Quantity"], ["directions", "Directions", "area", 1], ["status", "Status", ["draft", "issued"]]];
 
@@ -154,11 +155,11 @@
   function print(title, body, date) {
     var area = document.getElementById("printArea") || document.body.appendChild(document.createElement("div"));
     area.id = "printArea";
-    area.innerHTML = '<header><img alt="" src="../../../assets/images/clinic-logo.png"><h2>M.B.Tan Dental Clinic</h2></header>' +
-      '<div class="doctor">' + DOCTOR + "<br>Doctor of Dental Medicine</div><h3>" + title + "</h3>" + body +
+    area.innerHTML = '<header><img alt="" src="../../../assets/images/clinic-logo.png"><h2>' + esc(CLINIC.clinicName) + '</h2></header>' +
+      '<div class="doctor">' + esc(DOCTOR) + "<br>Doctor of Dental Medicine</div><h3>" + title + "</h3>" + body +
       "<p>Acknowledged and signed on <b><u>" + esc(TD.formatDate(date)) + "</u></b>.</p>" +
-      '<div class="sign">' + DOCTOR + "<br>License No.: #" + LICENSE + "</div>" +
-      "<footer>Address: 1013 Estrada Street Malate Manila<br>Contact No.: +639171633061 Email: michloleng@gmail.com</footer>";
+      '<div class="sign">' + esc(DOCTOR) + "<br>License No.: #" + esc(LICENSE) + "</div>" +
+      "<footer>Address: " + esc(CLINIC.address) + "<br>Contact No.: " + esc(CLINIC.phone) + " Email: " + esc(CLINIC.email) + "</footer>";
     var img = area.querySelector("img");
     img.onload = function () { window.print(); };
     img.onerror = function () { img.onerror = function () { window.print(); }; img.src = "../../../assets/images/logo.png"; };

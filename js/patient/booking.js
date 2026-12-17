@@ -21,9 +21,10 @@
     procedures: "tandemProcedures",
   };
 
-  var CONSULTATION_FEE = 800;
+  var CLINIC = window.TDClinic ? window.TDClinic.get() : null;
+  var CONSULTATION_FEE = CLINIC ? CLINIC.fee : 800;
 
-  var TIME_SLOTS = [
+  var TIME_SLOTS = CLINIC ? window.TDClinic.sortSlots(CLINIC.slots) : [
     "09:00 AM",
     "10:00 AM",
     "11:00 AM",

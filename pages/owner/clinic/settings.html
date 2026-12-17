@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinic Settings | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="services" data-owner-base="../">
+
+<div class="page-container">
+
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <section class="dashboard-heading">
+            <div>
+                <h1>Clinic Settings</h1>
+                <p>Details used on the patient pages, printed documents and booking.</p>
+            </div>
+        </section>
+
+        <form id="settingsForm" novalidate>
+
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="section-title">Clinic &amp; Dentist</h2>
+                        <p class="section-description">Shown to patients and printed on prescriptions and certificates.</p>
+                    </div>
+                </div>
+                <div class="card-body form-grid">
+                    <div class="form-group" id="clinicNameGroup">
+                        <label class="form-label required" for="clinicName">Clinic name</label>
+                        <input type="text" id="clinicName" class="form-control">
+                        <span class="form-error">Please enter the clinic name.</span>
+                    </div>
+                    <div class="form-group" id="doctorNameGroup">
+                        <label class="form-label required" for="doctorName">Dentist (short name)</label>
+                        <input type="text" id="doctorName" class="form-control" placeholder="Dr. Michelle Tan">
+                        <span class="form-hint">Used on the patient pages and the top bar.</span>
+                        <span class="form-error">Please enter the dentist's name.</span>
+                    </div>
+                    <div class="form-group" id="doctorFullNameGroup">
+                        <label class="form-label required" for="doctorFullName">Dentist (full name)</label>
+                        <input type="text" id="doctorFullName" class="form-control">
+                        <span class="form-hint">Printed on prescriptions and certificates.</span>
+                        <span class="form-error">Please enter the full name.</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="license">License number</label>
+                        <input type="text" id="license" class="form-control">
+                    </div>
+                    <div class="form-group full">
+                        <label class="form-label" for="address">Address</label>
+                        <input type="text" id="address" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="phone">Contact number</label>
+                        <input type="tel" id="phone" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" id="email" class="form-control">
+                    </div>
+                </div>
+            </section>
+
+            <section class="card mt-20">
+                <div class="card-header">
+                    <div>
+                        <h2 class="section-title">Booking</h2>
+                        <p class="section-description">The fee patients pay online and the hourly slots they can book, Monday to Saturday.</p>
+                    </div>
+                </div>
+                <div class="card-body form-grid">
+                    <div class="form-group" id="feeGroup">
+                        <label class="form-label required" for="fee">Consultation fee (₱)</label>
+                        <input type="number" id="fee" class="form-control" min="1" step="1">
+                        <span class="form-hint">New bookings use this amount. Existing bookings keep theirs.</span>
+                        <span class="form-error">Please enter a fee above zero.</span>
+                    </div>
+                    <div class="form-group">
+                        <span class="form-label">Clinic hours</span>
+                        <p class="setting-hours" id="hoursPreview"></p>
+                    </div>
+                    <div class="form-group full" id="slotsGroup">
+                        <span class="form-label required">Bookable time slots</span>
+                        <div class="slot-grid" id="slotGrid"></div>
+                        <span class="form-hint">Leave out lunch or any hour you don't take patients. To close a single day, use Appointments &gt; Calendar.</span>
+                        <span class="form-error">Please keep at least one time slot.</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" id="resetBtn">Restore Defaults</button>
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+            </div>
+
+        </form>
+
+    </main>
+
+</div>
+
+<script src="../../../js/shared/clinic-settings.js"></script>
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/settings.js"></script>
+
+</body>
+</html>

@@ -92,7 +92,7 @@
 
                     <div class="detail-item">
                       <span class="label">Dentist</span>
-                      <span class="value">Dr. Michelle Tan</span>
+                      <span class="value" data-clinic="doctor">Dr. Michelle Tan</span>
                     </div>
 
                     <div class="detail-item">
@@ -247,6 +247,7 @@
 
     <div class="toast" id="toast"></div>
 
+    <script src="../../js/shared/clinic-settings.js"></script>
     <script src="../../js/shared/patient-layout.js"></script>
     <script>
       (function () {
@@ -266,7 +267,7 @@
           paid: { cls: "badge-success", label: "Paid" },
         };
 
-        var TIME_SLOTS = [
+        var TIME_SLOTS = window.TDClinic ? window.TDClinic.sortSlots(window.TDClinic.get().slots) : [
           "09:00 AM",
           "10:00 AM",
           "11:00 AM",

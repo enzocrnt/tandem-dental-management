@@ -61,7 +61,10 @@
   /* bump this number to force one more automatic reset */
   var BASELINE_VERSION = "1";
 
-  var CONSULTATION_FEE = 800;
+  /* fee and time slots come from Clinic > Settings (clinic-settings.js) */
+  var CLINIC = window.TDClinic ? window.TDClinic.get() : null;
+
+  var CONSULTATION_FEE = CLINIC ? CLINIC.fee : 800;
 
   var DEFAULT_PATIENT = {
     name: "Patricia Reyes",
@@ -69,7 +72,7 @@
     phone: "0917 123 4567",
   };
 
-  var TIME_SLOTS = [
+  var TIME_SLOTS = CLINIC ? window.TDClinic.sortSlots(CLINIC.slots) : [
     "09:00 AM",
     "10:00 AM",
     "11:00 AM",

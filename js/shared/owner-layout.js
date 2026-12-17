@@ -104,7 +104,8 @@
     {
       key: "services", label: "Clinic",
       children: [
-        { label: "Services", href: "services/procedures.html" }
+        { label: "Services", href: "services/procedures.html" },
+        { label: "Settings", href: "clinic/settings.html" }
       ]
     }
   ];
@@ -288,6 +289,7 @@
 
     var active = document.body.getAttribute("data-nav");
     var notes = ownerNotifications();
+    var doctor = window.TDClinic ? window.TDClinic.get().doctorName : "Dr. Michelle Tan";
     var alerts = notes.length;
 
     var badge = navCounts();
@@ -358,9 +360,9 @@
           "</div>" +
         "</div>" +
         '<div class="owner-profile">' +
-          '<div class="owner-avatar">MT</div>' +
+          '<div class="owner-avatar">' + TD.escapeHtml(TD.initials(doctor.replace(/^Dr\.?\s*/i, ""))) + "</div>" +
           "<div>" +
-            '<div class="owner-profile-name">Dr. Michelle Tan</div>' +
+            '<div class="owner-profile-name">' + TD.escapeHtml(doctor) + "</div>" +
             '<div class="owner-profile-role">Clinic Owner</div>' +
           "</div>" +
         "</div>" +

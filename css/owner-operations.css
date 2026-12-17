@@ -538,3 +538,35 @@ textarea.form-control {
     .toolbar .form-control { min-width: 0; width: 100%; }
     .toast { left: 16px; right: 16px; bottom: 16px; }
 }
+
+/* CLINIC SETTINGS */
+
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+}
+
+.slot-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.slot-option:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+.setting-hours {
+    padding: 10px 0;
+    font-size: 13px;
+    font-weight: 650;
+}

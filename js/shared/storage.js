@@ -437,7 +437,7 @@
     return !(a.status === "cancelled" && a.paymentStatus !== "paid");
   }
 
-  /* Payments page opened on one appointment (search filled, row highlighted) */
+  /* Payments page opened on one appointment (its row is highlighted) */
   function paymentsUrl(id) {
     return url("payments/payments.html?appt=" + encodeURIComponent(id));
   }

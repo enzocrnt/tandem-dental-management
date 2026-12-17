@@ -110,8 +110,6 @@
     /* a cancelled appointment only stays here if its payment was verified */
     rows = TD.getAppointments().filter(TD.inPayments);
 
-    if (focusId) el("searchInput").value = focusId;
-
     renderStats();
     renderTabs();
     renderTable();

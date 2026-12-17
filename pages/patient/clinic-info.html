@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clinic Info | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/patient.css" />
+  </head>
+
+  <body>
+    <div class="page-container">
+      <!-- HEADER (replaced by the sidebar via patient-layout.js) -->
+      <header class="patient-header">
+        <a href="dashboard.html" class="patient-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <div class="patient-header-actions">
+          <a href="profile.html" class="patient-user">
+            <div class="patient-avatar" id="headerAvatar">P</div>
+            <div>
+              <div class="patient-user-name" id="headerName">Patient</div>
+              <div class="patient-user-role">Patient</div>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="patient-container">
+        <section class="page-heading">
+          <h1>Clinic Info</h1>
+          <p>Where to find us, when we're open and what we offer.</p>
+        </section>
+
+        <section class="patient-grid">
+          <div class="stack">
+            <section class="card">
+              <div class="card-header">
+                <h2 class="section-title">Clinic</h2>
+              </div>
+              <div class="card-body">
+                <div class="info-row">
+                  <span class="label">Clinic</span>
+                  <span class="value" data-clinic="clinicName">M.B. Tan Dental Clinic</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Dentist</span>
+                  <span class="value" data-clinic="doctor">Dr. Michelle Tan</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Address</span>
+                  <span class="value" data-clinic="address">—</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Phone</span>
+                  <span class="value" data-clinic="phone">—</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Email</span>
+                  <span class="value" data-clinic="email">—</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h2 class="section-title">Hours and Fee</h2>
+              </div>
+              <div class="card-body">
+                <div class="info-row">
+                  <span class="label">Clinic Hours</span>
+                  <span class="value" data-clinic="hours">Monday to Saturday, 9:00 AM – 5:00 PM</span>
+                </div>
+                <div class="info-row">
+                  <span class="label">Consultation Fee</span>
+                  <span class="value" data-clinic="fee">₱800.00</span>
+                </div>
+                <p class="section-description mt-12">
+                  The consultation fee is paid online when you book and is
+                  counted toward your bill.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <div class="stack">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="section-title">Services</h2>
+                  <p class="section-description">
+                    Starting prices. Procedures are paid at the clinic after your visit.
+                  </p>
+                </div>
+              </div>
+              <div class="card-body" id="serviceList"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h2 class="section-title">Before Your Visit</h2>
+              </div>
+              <div class="card-body">
+                <ul class="reminder-list">
+                  <li>Pay the consultation fee to confirm your slot.</li>
+                  <li>Arrive 10 minutes before your appointment.</li>
+                  <li>Bring a valid ID and any previous dental records.</li>
+                  <li>Request a reschedule at least 24 hours ahead.</li>
+                </ul>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="../../js/shared/clinic-settings.js"></script>
+    <script src="../../js/shared/patient-layout.js"></script>
+    <script src="../../js/shared/storage.js"></script>
+    <script src="../../js/patient/page-header.js"></script>
+    <script src="../../js/patient/clinic-info.js"></script>
+  </body>
+</html>

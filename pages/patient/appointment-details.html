@@ -12,7 +12,7 @@
 
   <body>
     <div class="page-container">
-      <!-- HEADER -->
+      <!-- HEADER (replaced by the sidebar via patient-layout.js) -->
       <header class="patient-header">
         <a href="dashboard.html" class="patient-brand">
           <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
@@ -157,7 +157,6 @@
                     >
                       Request Reschedule
                     </button>
-
                   </div>
                 </div>
               </section>
@@ -225,6 +224,7 @@
 
     <div class="toast" id="toast"></div>
 
+    <script src="../../js/shared/patient-layout.js"></script>
     <script>
       (function () {
         "use strict";
@@ -343,17 +343,6 @@
 
         /* ---------- timeline ---------- */
 
-        function timelineItem(state, title, text) {
-          return (
-            '<div class="timeline-item ' +
-            state +
-            '">' +
-            '<div class="timeline-title"></div>' +
-            '<div class="timeline-time"></div>' +
-            "</div>"
-          );
-        }
-
         function buildTimeline(appt) {
           var items = [];
           var created = appt.createdAt
@@ -466,7 +455,6 @@
           el("payBtn").classList.toggle("hidden", !needsPayment);
 
           var rescheduleBtn = el("rescheduleBtn");
-          var cancelBtn = el("cancelBtn");
           var hint = el("actionsHint");
 
           if (!active) {
@@ -477,7 +465,6 @@
           el("actionsCard").classList.remove("hidden");
 
           rescheduleBtn.classList.toggle("hidden", hasRequest);
-          cancelBtn.classList.toggle("hidden", hasRequest);
 
           if (hasRequest) {
             hint.textContent =
@@ -488,19 +475,13 @@
           var withinNoticePeriod = hoursUntil(appt) < 24;
 
           rescheduleBtn.disabled = withinNoticePeriod;
-          cancelBtn.disabled = withinNoticePeriod;
-
           rescheduleBtn.title = withinNoticePeriod
             ? "Reschedule requests must be sent at least 24 hours ahead."
             : "";
 
-          cancelBtn.title = withinNoticePeriod
-            ? "Cancellation requests must be sent at least 24 hours ahead."
-            : "";
-
           if (withinNoticePeriod) {
             hint.textContent =
-              "Reschedule and cancellation requests must be sent at least 24 hours before your appointment.";
+              "Reschedule requests must be sent at least 24 hours before your appointment.";
           } else {
             hint.textContent =
               "Need to make changes? Send a request to the clinic.";
@@ -510,9 +491,10 @@
         function renderRequestNotice(appt) {
           var notice = el("requestNotice");
           var message = el("requestNoticeText");
+          var requestName;
 
           if (appt.request) {
-            var requestName =
+            requestName =
               appt.request.type === "cancel" ? "cancellation" : "reschedule";
 
             message.textContent =
@@ -526,7 +508,7 @@
 
           if (appt.lastRequestDecision) {
             var decision = appt.lastRequestDecision;
-            var requestName =
+            requestName =
               decision.type === "cancel" ? "cancellation" : "reschedule";
 
             if (decision.decision === "approved") {
@@ -636,10 +618,6 @@
           /* events */
           el("rescheduleBtn").addEventListener("click", function () {
             openModal("reschedule");
-          });
-
-          el("cancelBtn").addEventListener("click", function () {
-            openModal("cancel");
           });
 
           el("modalCancel").addEventListener("click", closeModal);

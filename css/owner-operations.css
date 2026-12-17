@@ -704,5 +704,3 @@ tbody tr.row-focus td { background: var(--primary-light); }
 tbody tr.patient-row { cursor: pointer; }
 tbody tr.patient-row:hover td { background: var(--primary-light); }
 tbody tr.patient-row:hover .table-patient { color: var(--primary-dark); }
-.patient-age { color: var(--text-secondary); font-weight: 500; }
-.allergy-flag { color: var(--danger); font-size: 12px; cursor: help; }

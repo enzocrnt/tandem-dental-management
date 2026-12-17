@@ -102,7 +102,17 @@
         { label: "Reschedule Requests", href: "requests/rescheduling-requests.html", pages: ["requests/rescheduling-decision.html"], count: "reschedule" }
       ]
     },
-    { key: "patients", label: "Patients", href: "patients/patients.html", pages: ["patients/patient-profile.html"] },
+    {
+      key: "patients", label: "Patients",
+      children: [
+        { label: "Patient Directory", href: "patients/patients.html" },
+        /* the open patient's sections, shown only on the patient profile */
+        { label: "Overview", href: "patients/patient-profile.html#overview", profile: true },
+        { label: "Tooth Chart", href: "patients/patient-profile.html#tooth-chart", profile: true },
+        { label: "Notes", href: "patients/patient-profile.html#notes", profile: true },
+        { label: "Documents", href: "patients/patient-profile.html#documents", profile: true }
+      ]
+    },
     {
       key: "payments", label: "Billing",
       children: [
@@ -133,8 +143,16 @@
   function isCurrent(item) {
     var path = window.location.pathname;
     return [item.href].concat(item.pages || []).some(function (href) {
-      return href && path.slice(-("/pages/owner/" + href).length) === "/pages/owner/" + href;
+      if (!href) return false;
+      var parts = href.split("#"), file = parts[0];
+      if (path.slice(-("/pages/owner/" + file).length) !== "/pages/owner/" + file) return false;
+      /* a link to one section of a page (page.html#notes); no hash means the first section */
+      return !parts[1] || parts[1] === (window.location.hash.slice(1) || "overview");
     });
+  }
+
+  function onProfile() {
+    return /\/patients\/patient-profile\.html$/.test(window.location.pathname);
   }
 
   function navCounts() {
@@ -333,7 +351,8 @@
         return link(item, "sidebar-link", icon(item.key), item.key === active);
       }
 
-      var hasCurrent = item.children.some(isCurrent) || item.key === active;
+      var children = item.children.filter(function (c) { return !c.profile || onProfile(); });
+      var hasCurrent = children.some(isCurrent) || item.key === active;
       var open = hasCurrent || opened[item.key];
       var total = item.children.reduce(function (sum, c) { return sum + (c.count ? badge[c.count] : 0); }, 0);
       var id = "subnav-" + item.key;
@@ -346,7 +365,15 @@
             '<svg class="sidebar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>' +
           "</button>" +
           '<div class="sidebar-sub" id="' + id + '">' +
-            item.children.map(function (child) { return link(child, "sidebar-sublink", ""); }).join("") +
+            children.map(function (child, i) {
+              var html = link(child, "sidebar-sublink" + (child.profile ? " sidebar-section" : ""), "");
+              /* label the open patient's sections with their name */
+              if (child.profile && !children[i - 1].profile) {
+                var who = TD.getSelectedPatient && TD.getSelectedPatient();
+                html = '<div class="sidebar-subhead">' + TD.escapeHtml(who ? who.name : "Patient") + "</div>" + html;
+              }
+              return html;
+            }).join("") +
           "</div>" +
         "</div>"
       );
@@ -392,6 +419,20 @@
 
     document.body.classList.add("owner-layout");
     host.replaceWith(sidebar, topbar, backdrop);
+
+    /* keep the highlighted section in step when the page hash changes */
+    function markSections() {
+      Array.prototype.forEach.call(sidebar.querySelectorAll(".sidebar-section"), function (a) {
+        var on = a.getAttribute("href").split("#")[1] === (window.location.hash.slice(1) || "overview");
+        a.classList.toggle("active", on);
+        if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      });
+    }
+    window.addEventListener("hashchange", function () {
+      markSections();
+      document.body.classList.remove("sidebar-open"); /* phone menu closes after picking a section */
+    });
+    window.addEventListener("td:section", markSections);
 
     sidebar.addEventListener("click", function (event) {
       var toggle = event.target.closest(".sidebar-toggle");

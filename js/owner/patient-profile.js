@@ -141,14 +141,25 @@
     }
   };
 
+  function slug(t) { return t.toLowerCase().replace(/ /g, "-"); }
+  function tabFromHash() {
+    var h = window.location.hash.slice(1);
+    return TABS.filter(function (t) { return slug(t) === h; })[0] || "Overview";
+  }
+  /* switch section without waiting for the hashchange event */
+  function showTab(t) {
+    tab = t;
+    if (window.location.hash.slice(1) !== slug(t)) window.history.replaceState(null, "", "#" + slug(t));
+    window.dispatchEvent(new Event("td:section"));
+    render();
+  }
+
   function render() {
     document.getElementById("profile").innerHTML =
       '<section class="details-header profile-header"><h1>' + esc(p.name) + '</h1><div class="btn-row">' +
       button("+ Note", "quick", "note") + button("+ Prescription", "quick", "rx") + button("+ Certificate", "quick", "cert") +
       button("Remove patient", "remove", "", "btn-outline btn-remove") + "</div></section>" +
-      '<section class="card"><div class="tabs">' + TABS.map(function (t) {
-        return '<button type="button" class="tab' + (t === tab ? " active" : "") + '" data-act="tab" data-id="' + t + '">' + t + "</button>";
-      }).join("") + '</div><div class="panel">' + views[tab]() + "</div></section>";
+      '<section class="card"><div class="panel">' + views[tab]() + "</div></section>";
   }
 
   /* one popup for every form */
@@ -226,7 +237,6 @@
       data.status = "issued"; /* no drafts: every saved document can be printed */
       if (old.id) data.id = old.id;
       save(data);
-      tab = "Documents";
     });
   }
 
@@ -244,11 +254,11 @@
   }
 
   var actions = {
-    tab: function (id) { tab = id; render(); },
-    /* header shortcuts: open the tab the record lives on, then its form ready to fill */
+    /* sections are picked from the sidebar (Patients > Overview, Tooth Chart, ...) through the page hash */
+    tab: function (id) { window.location.hash = slug(id); },
+    /* header shortcuts: open the section the record lives on, then its form ready to fill */
     quick: function (kind) {
-      tab = kind === "note" ? "Notes" : "Documents";
-      render();
+      showTab(kind === "note" ? "Notes" : "Documents");
       actions[kind]();
     },
     appt: function (id) { TD.open("appointments/appointment-details.html", id); },
@@ -336,7 +346,9 @@
       document.getElementById("profile").innerHTML = '<div class="empty-state">No patient selected. Go back to the Patient Directory.</div>';
       return;
     }
+    tab = tabFromHash();
     render();
+    window.addEventListener("hashchange", function () { tab = tabFromHash(); render(); });
     document.getElementById("profile").addEventListener("click", function (e) {
       var b = e.target.closest("[data-act]");
       if (b) actions[b.getAttribute("data-act")](b.getAttribute("data-id"));

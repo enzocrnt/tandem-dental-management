@@ -36,7 +36,7 @@
   }
   /* section title with its action button on the right, same spot on every tab */
   function head(title, action) { return '<div class="section-head"><h3>' + title + "</h3>" + (action || "") + "</div>"; }
-  function edit(action) { return button("Edit", action, "", "btn-secondary"); }
+  function edit(action) { return button("Edit", action, "", "btn-primary"); }
   function add(label, action) { return button("+ " + label, action, "", "btn-primary"); }
   function age(iso) {
     var b = new Date(iso + "T00:00:00"), now = new Date(), y = now.getFullYear() - b.getFullYear();

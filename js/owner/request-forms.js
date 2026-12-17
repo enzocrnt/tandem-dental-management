@@ -53,6 +53,34 @@
         })[type] || "Other Request";
     }
 
+    /* the patient's record, by id or (for older requests) by name */
+    function findPatient(request) {
+        return getPatients().find(p => String(p.id) === String(request.patientId)) ||
+            getPatients().find(p => p.name === request.patientName) ||
+            null;
+    }
+
+    /* open the patient's profile; kind "rx" or "cert" also opens that form there,
+       and saving it marks this request approved */
+    function openPatient(request, kind) {
+        const patient = findPatient(request);
+        if (!patient) {
+            TD.toast("No patient record found for " + getPatientName(request) + ".");
+            return;
+        }
+        TD.setSelectedPatient(patient.id);
+        if (kind) {
+            sessionStorage.setItem("tandemFulfilRequest", JSON.stringify({ id: request.id, kind }));
+        }
+        window.location.href = TD.url("patients/patient-profile.html" + (kind ? "#documents" : ""));
+    }
+
+    /* status as a colored badge, like on the patient side */
+    function statusBadge(status) {
+        const cls = status === "approved" ? "badge-success" : status === "declined" ? "badge-danger" : "badge-warning";
+        return `<span class="badge ${cls}">${escapeHTML(status.charAt(0).toUpperCase() + status.slice(1))}</span>`;
+    }
+
     function loadRequests() {
         requests = TD.getPatientRequests() || [];
         render();
@@ -60,7 +88,6 @@
 
     function render() {
         const search = $("requestSearch").value.trim().toLowerCase();
-        const typeFilter = $("requestTypeFilter").value;
         const statusFilter = $("requestStatusFilter").value;
 
         const filtered = requests.filter(request => {
@@ -68,8 +95,6 @@
             const status = request.status || "pending";
 
             const searchable = [
-                request.id,
-                request.reference,
                 getPatientName(request),
                 getTypeLabel(type),
                 request.description,
@@ -77,7 +102,6 @@
             ].join(" ").toLowerCase();
 
             return searchable.includes(search) &&
-                (typeFilter === "all" || type === typeFilter) &&
                 (statusFilter === "all" || status === statusFilter);
         });
 
@@ -96,15 +120,14 @@
 
                 return `
                     <tr>
-                        <td>${escapeHTML(request.reference || id || "—")}</td>
-                        <td>${escapeHTML(getPatientName(request))}</td>
+                        <td>
+                            <button type="button" class="text-link link-button" data-patient="${escapeHTML(id)}">
+                                ${escapeHTML(getPatientName(request))}
+                            </button>
+                        </td>
                         <td>${escapeHTML(getTypeLabel(getRequestType(request)))}</td>
                         <td>${formatDate(request.date || request.createdAt)}</td>
-                        <td>
-                            <span class="status-badge ${escapeHTML(status)}">
-                                ${escapeHTML(status)}
-                            </span>
-                        </td>
+                        <td>${statusBadge(status)}</td>
                         <td>
                             <button
                                 type="button"
@@ -118,7 +141,7 @@
             }).join("")
             : `
                 <tr>
-                    <td colspan="6">
+                    <td colspan="5">
                         <div class="empty-state">No requests found.</div>
                     </td>
                 </tr>
@@ -145,24 +168,31 @@
         const status = request.status || "pending";
         const type = getRequestType(request);
 
+        /* the button that does what the patient asked for */
+        const fulfil = ({
+            certificate: ["cert", "Create Certificate"],
+            prescription: ["rx", "Create Prescription"],
+            record: ["", "Open Patient Record"]
+        })[type];
+        const showFulfil = fulfil && (type === "record" || status === "pending");
+
         $("requestDetails").innerHTML = `
             <div class="request-detail-content">
                 <div class="card-header">
                     <div>
                         <h3>${escapeHTML(getTypeLabel(type))}</h3>
-                        <p class="section-description">
-                            Request ${escapeHTML(request.reference || request.id || "")}
-                        </p>
                     </div>
-                    <span class="status-badge ${escapeHTML(status)}">
-                        ${escapeHTML(status)}
-                    </span>
+                    ${statusBadge(status)}
                 </div>
 
                 <div class="form-grid">
                     <div class="form-group">
                         <label class="form-label">Patient</label>
-                        <p>${escapeHTML(getPatientName(request))}</p>
+                        <p>
+                            <button type="button" class="text-link link-button" id="openPatient">
+                                ${escapeHTML(getPatientName(request))}
+                            </button>
+                        </p>
                     </div>
 
                     <div class="form-group">
@@ -184,13 +214,6 @@
                         <label class="form-label">Request Details</label>
                         <p>${escapeHTML(request.description || request.details || request.message || "No additional details provided.")}</p>
                     </div>
-
-                    ${request.adminNotes ? `
-                        <div class="form-group full">
-                            <label class="form-label">Clinic Notes</label>
-                            <p>${escapeHTML(request.adminNotes)}</p>
-                        </div>
-                    ` : ""}
                 </div>
 
                 <div class="form-group mt-20">
@@ -206,6 +229,15 @@
                 </div>
 
                 <div class="form-actions">
+                    ${showFulfil ? `
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            id="fulfilRequest">
+                            ${fulfil[1]}
+                        </button>
+                    ` : ""}
+
                     <button
                         type="button"
                         class="btn btn-outline"
@@ -216,7 +248,7 @@
 
                     <button
                         type="button"
-                        class="btn btn-primary"
+                        class="btn ${showFulfil ? "btn-outline" : "btn-primary"}"
                         id="approveRequest"
                         ${status === "approved" ? "disabled" : ""}>
                         Approve
@@ -231,6 +263,16 @@
                 </div>
             </div>
         `;
+
+        $("openPatient").addEventListener("click", () => openPatient(request));
+
+        if (showFulfil) {
+            $("fulfilRequest").addEventListener("click", () => {
+                /* keep any review notes typed before leaving the page */
+                TD.savePatientRequest({ ...request, adminNotes: $("requestAdminNotes").value.trim() });
+                openPatient(request, fulfil[0]);
+            });
+        }
 
         $("approveRequest").addEventListener("click", () => {
             updateRequest(request, "approved");
@@ -266,6 +308,13 @@
     }
 
     $("requestsTable").addEventListener("click", (event) => {
+        const patientButton = event.target.closest("[data-patient]");
+        if (patientButton) {
+            const request = requests.find(r => String(r.id) === String(patientButton.dataset.patient));
+            if (request) openPatient(request);
+            return;
+        }
+
         const button = event.target.closest("[data-view]");
         if (!button) return;
 
@@ -279,7 +328,6 @@
     });
 
     $("requestSearch").addEventListener("input", render);
-    $("requestTypeFilter").addEventListener("change", render);
     $("requestStatusFilter").addEventListener("change", render);
 
     loadRequests();

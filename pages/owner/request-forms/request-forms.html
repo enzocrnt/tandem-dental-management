@@ -78,17 +78,9 @@
                     type="search"
                     id="requestSearch"
                     class="form-control"
-                    placeholder="Search patient or request ID..."
+                    placeholder="Search patient or request type..."
                     autocomplete="off"
                 >
-
-                <select id="requestTypeFilter" class="form-control" style="max-width:190px">
-                    <option value="all">All Request Types</option>
-                    <option value="record">Dental Record Request</option>
-                    <option value="certificate">Certificate Request</option>
-                    <option value="prescription">Prescription Request</option>
-                    <option value="other">Other Request</option>
-                </select>
 
                 <select id="requestStatusFilter" class="form-control" style="max-width:170px">
                     <option value="all">All Statuses</option>
@@ -102,7 +94,6 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>REQUEST ID</th>
                             <th>PATIENT</th>
                             <th>REQUEST TYPE</th>
                             <th>DATE SUBMITTED</th>
@@ -113,7 +104,7 @@
 
                     <tbody id="requestsTable">
                         <tr>
-                            <td colspan="6">
+                            <td colspan="5">
                                 <div class="empty-state">
                                     No patient requests have been submitted.
                                 </div>

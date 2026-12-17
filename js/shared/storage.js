@@ -754,8 +754,8 @@
       throw new Error("A patient must be selected.");
     }
 
-    if (!String(data.note || "").trim()) {
-      throw new Error("Note content is required.");
+    if (!String(data.subject || data.note || "").trim()) {
+      throw new Error("Note subject is required.");
     }
 
     return data.id

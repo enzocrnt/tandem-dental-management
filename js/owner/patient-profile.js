@@ -18,7 +18,7 @@
       ["procedure3", "3rd procedure (optional)", optional], ["remarks", "Remarks", "area"], ["status", "Status", ["draft", "issued"]]];
   }
   function procedures(c) { return [c.procedure1, c.procedure2, c.procedure3].filter(Boolean); }
-  var NOTE = [["subject", "Subject", "", 1], ["date", "Date", "date", 1], ["note", "Description", "area", 1]];
+  var NOTE = [["subject", "Subject", "", 1], ["date", "Date", "date", 1], ["note", "Description", "area"]];
   var FILE = [["title", "Title", "", 1], ["date", "Date", "date", 1],
     ["type", "Type", ["document", "imaging", "laboratory", "referral", "other"]],
     ["attachment", "Attachment", "file"], ["description", "Description", "area"]];
@@ -41,7 +41,7 @@
   function entries(list, html) { return list.map(function (x) { return '<div class="entry">' + html(x) + "</div>"; }).join("") || '<p class="text-muted">Nothing recorded yet.</p>'; }
   function row(label, value) { return '<div class="info-row"><span class="label">' + label + '</span><span class="value">' + esc(value || "—") + "</span></div>"; }
   function noteTitle(n) { return "<strong>" + esc(n.subject || "General note") + '</strong> <span class="text-muted">· ' + esc(TD.formatDate(n.date)) + "</span>"; }
-  function noteHtml(n) { return noteTitle(n) + "<br>" + esc(n.note); }
+  function noteHtml(n) { return noteTitle(n) + (n.note ? "<br>" + esc(n.note) : ""); }
   function teeth(n) { return TD.getDentalCharting(p.id).filter(function (t) { return String(t.toothNumber) === n; }); }
 
   var views = {
@@ -80,7 +80,7 @@
     "Notes": function () {
       return head("Dental notes", add("Add note", "note")) + entries(TD.getDentalNotes(p.id).reverse(), function (n) {
         return '<div class="entry-line"><span>' + noteTitle(n) + '</span><span class="entry-actions">' +
-          button("Edit", "note", n.id, "btn-primary") + button("Delete", "noteDelete", n.id, "btn-danger") + "</span></div>" + esc(n.note);
+          button("Edit", "note", n.id, "btn-primary") + button("Delete", "noteDelete", n.id, "btn-danger") + "</span></div>" + esc(n.note || "");
       });
     },
     "Files": function () {

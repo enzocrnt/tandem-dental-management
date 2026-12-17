@@ -58,7 +58,9 @@
         INFO.slice(1).map(function (f) {
           return f[0] === "birthdate" ? row(f[1], p.birthdate && TD.formatDate(p.birthdate)) + row("Age", p.birthdate && age(p.birthdate) + " years old") : row(f[1], p[f[0]]);
         }).join("") +
-        head("Health summary", edit("history")) + row("Conditions", h.medicalConditions) + row("Medications", h.medications) +
+        head("Health summary", edit("history")) + row("Conditions", h.medicalConditions) +
+        (h.allergies ? '<div class="info-row allergy-row"><span class="label">Allergies</span><span class="value">⚠ ' + esc(h.allergies) + "</span></div>" : row("Allergies", "")) +
+        row("Medications", h.medications) +
         "<h3>Recent appointments</h3>" + entries(appts, function (a) {
           return esc(TD.formatDate(a.date) + " · " + a.time + " · " + a.procedure) + " " + TD.statusBadge(a) + button("View", "appt", a.id);
         }) +
@@ -107,12 +109,10 @@
   };
 
   function render() {
-    var allergy = history().allergies;
     document.getElementById("profile").innerHTML =
       '<section class="details-header profile-header"><h1>' + esc(p.name) + '</h1><div class="btn-row">' +
       button("+ Note", "note") + button("+ Prescription", "rx") + button("+ Certificate", "cert") +
       button("Remove patient", "remove", "", "btn-danger") + "</div></section>" +
-      (allergy ? '<div class="alert alert-danger allergy">⚠ Allergies: ' + esc(allergy) + "</div>" : "") +
       '<section class="card"><div class="tabs">' + TABS.map(function (t) {
         return '<button type="button" class="tab' + (t === tab ? " active" : "") + '" data-act="tab" data-id="' + t + '">' + t + "</button>";
       }).join("") + '</div><div class="panel">' + views[tab]() + "</div></section>";

@@ -1,4 +1,4 @@
-.allergy { margin-bottom: 16px; }
+.allergy-row .value { color: var(--danger); }
 .panel { padding: 20px; }
 .panel h3 { font-size: 14px; margin: 18px 0 8px; }
 .panel h3:first-child { margin-top: 0; }

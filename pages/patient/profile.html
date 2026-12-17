@@ -47,7 +47,7 @@
 
         <section class="page-heading">
           <h1>My Profile</h1>
-          <p>View and update your personal details.</p>
+          <p>Your details, kept up to date by the clinic.</p>
         </section>
 
         <section class="profile-layout">
@@ -91,93 +91,32 @@
             </section>
           </div>
 
-          <!-- RIGHT: DETAILS FORM -->
+          <!-- RIGHT: DETAILS -->
           <div class="stack">
             <section class="card">
               <div class="card-header">
                 <div>
-                  <h2 class="section-title">Personal Information</h2>
+                  <h2 class="section-title">Contact Information</h2>
                   <p class="section-description">
-                    These details are used for your appointments.
+                    Kept by the clinic. Tell Dr. Tan if anything has changed.
                   </p>
                 </div>
-
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-sm"
-                  id="editBtn"
-                >
-                  Edit Profile
-                </button>
               </div>
 
-              <div class="card-body">
-                <form id="profileForm" novalidate>
-                  <div class="form-grid">
-                    <div class="form-group full" id="nameGroup">
-                      <label class="form-label required" for="fullName">
-                        Full Name
-                      </label>
-                      <input
-                        type="text"
-                        id="fullName"
-                        class="form-control"
-                        autocomplete="name"
-                        readonly
-                      />
-                      <span class="form-error" id="nameError">
-                        Please enter your full name.
-                      </span>
-                    </div>
+              <div class="card-body" id="contactInfo"></div>
+            </section>
 
-                    <div class="form-group" id="emailGroup">
-                      <label class="form-label" for="email"
-                        >Email Address</label
-                      >
-                      <input
-                        type="email"
-                        id="email"
-                        class="form-control"
-                        autocomplete="email"
-                        readonly
-                      />
-                      <span class="form-hint">
-                        Your email is used to log in and can't be changed here.
-                      </span>
-                    </div>
-
-                    <div class="form-group" id="phoneGroup">
-                      <label class="form-label required" for="phone">
-                        Mobile Number
-                      </label>
-                      <input
-                        type="tel"
-                        id="phone"
-                        class="form-control"
-                        placeholder="0917 123 4567"
-                        autocomplete="tel"
-                        readonly
-                      />
-                      <span class="form-error" id="phoneError">
-                        Please enter a valid mobile number.
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="form-actions hidden" id="formActions">
-                    <button
-                      type="button"
-                      class="btn btn-outline"
-                      id="cancelBtn"
-                    >
-                      Cancel
-                    </button>
-                    <button type="submit" class="btn btn-primary">
-                      Save Changes
-                    </button>
-                  </div>
-                </form>
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="section-title">Medical History</h2>
+                  <p class="section-description">
+                    Updated by the clinic at your visits.
+                  </p>
+                </div>
               </div>
+
+              <div class="card-body" id="medicalInfo"></div>
             </section>
 
             <section class="card">
@@ -211,6 +150,7 @@
 
     <script src="../../js/shared/clinic-settings.js"></script>
     <script src="../../js/shared/patient-layout.js"></script>
+    <script src="../../js/shared/storage.js"></script>
     <script src="../../js/patient/profile.js"></script>
   </body>
 </html>

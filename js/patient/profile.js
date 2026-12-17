@@ -1,25 +1,102 @@
-/* TanDEM - PATIENT PROFILE (view only, the clinic maintains these details)
+/* =====================================
+   TanDEM - PATIENT PROFILE
+   View only: the clinic keeps these details on the owner
+   patient profile, with the same labels used there.
    Also lets the patient request documents (tandemPatientRequests),
-   which the clinic reviews on the owner Document Requests page. */
+   which the clinic approves or declines on Document Requests.
+===================================== */
+
 (function () {
   "use strict";
-  function load(key, fallback) {
-    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
+
+  var TD = window.TD;
+
+  /* same document types as the owner Document Requests page */
+  var TYPES = [
+    ["record", "Copy of dental records"],
+    ["certificate", "Dental certificate"],
+    ["prescription", "Prescription"],
+    ["other", "Other document"],
+  ];
+
+  /* same fields and labels as the owner profile */
+  var CONTACT = [
+    ["name", "Full name"],
+    ["phone", "Phone"],
+    ["email", "Email"],
+    ["birthdate", "Date of Birth"],
+    ["address", "Address"],
+    ["emergencyContact", "Emergency contact"],
+    ["emergencyPhone", "Emergency phone"],
+  ];
+
+  var HISTORY = [
+    ["medicalConditions", "Medical conditions"],
+    ["allergies", "Allergies"],
+    ["medications", "Current medications"],
+    ["surgeries", "Surgeries / hospitalizations"],
+  ];
+
+  function el(id) {
+    return document.getElementById(id);
   }
-  function el(id) { return document.getElementById(id); }
 
-  var TYPES = [["record", "Copy of dental records"], ["certificate", "Dental certificate"],
-    ["prescription", "Prescription"], ["other", "Other"]];
+  var esc = TD.escapeHtml;
 
-  function esc(text) {
-    return String(text == null ? "" : text).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+  function row(label, value, cls) {
+    return (
+      '<div class="info-row' + (cls ? " " + cls : "") + '"><span class="label">' + esc(label) +
+      '</span><span class="value">' + esc(value || "—") + "</span></div>"
+    );
+  }
+
+  function age(iso) {
+    var birth = TD.parseDate(iso);
+    var now = new Date();
+    var years = now.getFullYear() - birth.getFullYear();
+    var m = now.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) years--;
+    return years;
+  }
+
+  function hasAllergy(text) {
+    return text && !/^(none|n\/a|no)\b/i.test(String(text).trim());
   }
 
   function typeLabel(type) {
     return (TYPES.filter(function (t) { return t[0] === type; })[0] || TYPES[3])[1];
   }
+
+  function toast(message) {
+    var box = el("toast");
+    if (!box) return;
+    box.textContent = message;
+    box.classList.add("show");
+    setTimeout(function () { box.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- contact + medical history ---------- */
+
+  function renderDetails(info, health) {
+    el("contactInfo").innerHTML = CONTACT.map(function (f) {
+      if (f[0] === "birthdate") {
+        return (
+          row(f[1], info.birthdate && TD.formatDate(info.birthdate)) +
+          row("Age", info.birthdate && age(info.birthdate) + " years old")
+        );
+      }
+      return row(f[1], info[f[0]]);
+    }).join("");
+
+    el("medicalInfo").innerHTML = HISTORY.map(function (f) {
+      if (f[0] === "allergies" && hasAllergy(health.allergies)) {
+        return row(f[1], "⚠ " + health.allergies, "allergy-row");
+      }
+      return row(f[1], health[f[0]]);
+    }).join("");
+  }
+
+  /* ---------- document requests ---------- */
 
   function renderRequests(account, record) {
     var card = document.createElement("section");
@@ -40,7 +117,7 @@
     document.querySelector(".profile-layout > .stack:last-child").appendChild(card);
 
     function mine() {
-      return load("tandemPatientRequests", []).filter(function (r) {
+      return TD.getPatientRequests().filter(function (r) {
         return r.patientName === account.name || (record.id && r.patientId === record.id);
       });
     }
@@ -51,26 +128,30 @@
         ? items.map(function (r) {
           var status = r.status || "pending";
           var cls = status === "approved" ? "badge-success" : status === "declined" ? "badge-danger" : "badge-warning";
-          return '<div class="info-row"><span class="label">' + esc(typeLabel(r.type)) + "<br><small>" +
-            esc(new Date(r.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })) +
-            (r.adminNotes ? " · Clinic: " + esc(r.adminNotes) : "") + '</small></span><span class="value"><span class="badge ' + cls + '">' +
-            esc(status.charAt(0).toUpperCase() + status.slice(1)) + "</span></span></div>";
+          var sent = new Date(r.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+          var reason = status === "declined" && r.adminNotes
+            ? '<br><small class="request-reason">Reason: ' + esc(r.adminNotes) + "</small>"
+            : "";
+          return (
+            '<div class="info-row"><span class="label">' + esc(typeLabel(r.type)) +
+            "<br><small>Sent " + esc(sent) + "</small>" + reason + "</span>" +
+            '<span class="value"><span class="badge ' + cls + '">' +
+            esc(status.charAt(0).toUpperCase() + status.slice(1)) + "</span></span></div>"
+          );
         }).join("")
         : '<p class="text-muted">No requests yet.</p>';
     }
 
     el("docRequestForm").addEventListener("submit", function (e) {
       e.preventDefault();
-      var type = el("docType").value, details = el("docDetails").value.trim();
+      var type = el("docType").value;
+      var details = el("docDetails").value.trim();
       el("docTypeGroup").classList.toggle("invalid", !type);
       el("docDetailsGroup").classList.toggle("invalid", !details);
       if (!type || !details) return;
 
-      var all = load("tandemPatientRequests", []);
-      var now = new Date().toISOString();
-      all.push({
-        id: "REQ_" + Date.now().toString(36),
-        reference: "REQ-" + String(all.length + 1).padStart(4, "0"),
+      TD.savePatientRequest({
+        reference: "REQ-" + String(TD.getPatientRequests().length + 1).padStart(4, "0"),
         patientId: record.id || "",
         patientName: account.name,
         email: record.email || account.email,
@@ -78,58 +159,50 @@
         type: type,
         details: details,
         status: "pending",
-        date: now,
-        createdAt: now,
-        updatedAt: now,
+        date: new Date().toISOString(),
       });
-      localStorage.setItem("tandemPatientRequests", JSON.stringify(all));
+
       el("docRequestForm").reset();
       list();
-      var toast = el("toast");
-      if (toast) {
-        toast.textContent = "Request sent. The clinic will review it.";
-        toast.classList.add("show");
-        setTimeout(function () { toast.classList.remove("show"); }, 2600);
-      }
+      toast("Request sent. The clinic will review it.");
     });
 
     list();
   }
 
+  /* ---------- init ---------- */
+
   document.addEventListener("DOMContentLoaded", function () {
-    var account = load("tandemPatient", { name: "Patricia Reyes", email: "patricia.reyes@email.com", phone: "0917 123 4567" });
-    var record = load("tandemPatients", []).filter(function (p) { return p.name === account.name; })[0] || {};
-    var health = load("tandemMedicalHistory", []).filter(function (h) { return h.patientId === record.id; }).pop() || {};
-    var name = record.name || account.name, email = record.email || account.email, phone = record.phone || account.phone;
-    var initials = name.split(" ").slice(0, 2).map(function (w) { return w.charAt(0); }).join("");
+    var account = TD.load(TD.KEYS.patient, null) || { name: "Patient" };
 
-    el("headerName").textContent = el("profileName").textContent = name;
-    el("headerAvatar").textContent = el("profileAvatar").textContent = initials;
-    el("profileEmail").textContent = el("email").value = email;
-    el("profilePhone").textContent = el("phone").value = phone;
-    el("fullName").value = name;
-    el("editBtn").classList.add("hidden");
-    el("profileForm").addEventListener("submit", function (e) { e.preventDefault(); });
+    /* the clinic's record for this patient, matched by name like the owner pages */
+    var record = TD.getPatients().filter(function (p) {
+      return String(p.name || "").toLowerCase() === String(account.name || "").toLowerCase();
+    })[0] || {};
+    var health = record.id ? TD.getMedicalHistory(record.id).slice(-1)[0] || {} : {};
 
-    var card = document.createElement("section");
-    card.className = "card";
-    card.innerHTML = '<div class="card-header"><div><h2 class="section-title">Health Information</h2>' +
-      '<p class="section-description">Updated by the clinic. Tell Dr. Tan if anything has changed.</p></div></div><div class="card-body"></div>';
-    [["Birthdate", record.birthdate], ["Address", record.address], ["Conditions", health.medicalConditions],
-      ["Allergies", health.allergies], ["Medications", health.medications]].forEach(function (item) {
-      var row = document.createElement("div");
-      row.className = "info-row";
-      row.innerHTML = '<span class="label">' + item[0] + '</span><span class="value"></span>';
-      row.lastChild.textContent = item[1] || "—";
-      card.lastChild.appendChild(row);
+    var info = Object.assign({}, record, {
+      name: record.name || account.name,
+      email: record.email || account.email,
+      phone: record.phone || account.phone,
     });
-    document.querySelector(".profile-layout > .stack:last-child").appendChild(card);
 
+    el("headerName").textContent = el("profileName").textContent = info.name;
+    el("headerAvatar").textContent = el("profileAvatar").textContent = TD.initials(info.name);
+    el("profileEmail").textContent = info.email || "";
+    el("profilePhone").textContent = info.phone || "";
+
+    renderDetails(info, health);
     renderRequests(account, record);
 
-    var mine = load("tandemAppointments", []).filter(function (a) { return !a.patientName || a.patientName === account.name; });
-    var now = new Date(), today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
-    el("statUpcoming").textContent = mine.filter(function (a) { return a.date >= today && a.status !== "completed" && a.status !== "cancelled"; }).length;
+    /* appointment counts */
+    var today = TD.todayIso();
+    var mine = TD.getAppointments().filter(function (a) {
+      return !a.patientName || a.patientName === account.name;
+    });
+    el("statUpcoming").textContent = mine.filter(function (a) {
+      return a.date >= today && (a.status === "pending" || a.status === "confirmed");
+    }).length;
     el("statCompleted").textContent = mine.filter(function (a) { return a.status === "completed"; }).length;
     el("statTotal").textContent = mine.length;
   });

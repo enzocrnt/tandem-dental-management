@@ -1228,3 +1228,136 @@ textarea.form-control {
     bottom: 16px;
   }
 }
+/* =====================================
+   SIDEBAR DROPDOWN (Profile sections, like Patients on the owner side)
+===================================== */
+
+.sidebar-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidebar-toggle > span:first-of-type {
+  flex: 1;
+}
+
+.sidebar-chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.sidebar-group.open .sidebar-chevron {
+  transform: rotate(90deg);
+}
+
+.sidebar-group.current > .sidebar-toggle {
+  color: white;
+}
+
+.sidebar-sub {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 6px 23px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.sidebar-group.open .sidebar-sub {
+  display: flex;
+}
+
+.sidebar-sublink {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-sublink:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.sidebar-sublink.active {
+  background: var(--primary);
+  color: white;
+}
+
+.sidebar-sublink:focus-visible,
+.sidebar-toggle:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+/* =====================================
+   PROFILE TABS (same look as the owner patient profile)
+===================================== */
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 14px 10px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab:hover,
+.tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.profile-header .profile-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.entry-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-secondary);
+}
+
+/* =====================================
+   CLINIC INFO + TERMS
+===================================== */
+
+.terms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}

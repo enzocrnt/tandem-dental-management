@@ -15,7 +15,6 @@
   var selectedId = null;
 
   var TYPES = {
-    record: "Copy of dental records",
     certificate: "Dental certificate",
     prescription: "Prescription",
     other: "Other document"

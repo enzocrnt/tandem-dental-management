@@ -29,7 +29,7 @@
       TD.savePatient(Object.assign({}, p, { seeded: true, birthdate: p.birthdate || s[0], phone: p.phone || s[1], address: p.address || s[2],
         email: p.email || p.name.toLowerCase().replace(/ /g, ".") + "@email.com" }));
       if (!TD.getMedicalHistory(p.id).length) TD.saveMedicalHistory({ patientId: p.id, medicalConditions: s[3], allergies: s[4], medications: s[5] });
-      if (!TD.getDentalNotes(p.id).length) TD.saveDentalNote({ patientId: p.id, date: TD.todayIso(), type: "other", note: s[6] });
+      if (!TD.getDentalNotes(p.id).length) TD.saveDentalNote({ patientId: p.id, date: TD.todayIso(), subject: "Patient background", note: s[6] });
     });
   }
 

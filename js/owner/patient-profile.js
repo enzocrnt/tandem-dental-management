@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var TD = window.TD, esc = TD.escapeHtml, p, tab = "Overview";
-  var TABS = ["Overview", "Tooth Chart", "Notes", "Treatment Plans", "Files", "Documents"];
+  var TABS = ["Overview", "Tooth Chart", "Notes", "Files", "Documents"];
   var STATUS = ["healthy", "watch", "caries", "restored", "missing", "extracted", "other"];
   var HISTORY = [["medicalConditions", "Medical conditions", "area"], ["allergies", "Allergies", "area"],
     ["medications", "Current medications", "area"], ["surgeries", "Surgeries / hospitalizations", "area"]];
@@ -20,10 +20,6 @@
   function procedures(c) { return [c.procedure1, c.procedure2, c.procedure3].filter(Boolean); }
   var NOTE = [["date", "Date", "date", 1], ["type", "Type", ["consultation", "examination", "procedure", "follow-up", "other"]],
     ["note", "Note", "area", 1], ["recordedBy", "Recorded by"]];
-  var PLAN = [["title", "Plan title", "", 1], ["date", "Date", "date", 1],
-    ["status", "Status", ["proposed", "approved", "in-progress", "completed", "declined"]],
-    ["cost", "Estimated cost (₱)", "number"], ["reviewDate", "Review date", "date"],
-    ["procedures", "Procedures", "area"], ["notes", "Notes", "area"]];
   var FILE = [["title", "Title", "", 1], ["date", "Date", "date", 1],
     ["type", "Type", ["document", "imaging", "laboratory", "referral", "other"]],
     ["attachment", "Attachment", "file"], ["description", "Description", "area"]];
@@ -86,14 +82,6 @@
         return '<div class="entry-line"><strong>' + esc(n.date + " · " + n.type) + '</strong><span class="entry-actions">' +
           button("Edit", "note", n.id, "btn-primary") + button("Delete", "noteDelete", n.id, "btn-danger") + "</span></div>" + esc(n.note) +
           (n.recordedBy ? '<br><span class="text-muted">Recorded by ' + esc(n.recordedBy) + "</span>" : "");
-      });
-    },
-    "Treatment Plans": function () {
-      return head("Treatment plans", add("New plan", "plan")) + entries(TD.getTreatmentPlans(p.id).reverse(), function (x) {
-        return "<strong>" + esc(x.title) + "</strong> · " + esc(x.status || "proposed") +
-          (x.cost ? " · " + esc(TD.formatPeso(x.cost)) : "") + button("Edit", "plan", x.id) + button("Delete", "planDelete", x.id) +
-          "<br>" + esc((x.date || "") + (x.reviewDate ? " · review " + x.reviewDate : "")) +
-          (x.procedures ? "<br>" + esc(x.procedures) : "") + (x.notes ? '<br><span class="text-muted">' + esc(x.notes) + "</span>" : "");
       });
     },
     "Files": function () {
@@ -207,20 +195,6 @@
         d.toothNumber = n;
         TD.saveDentalCharting(d); /* new entry each time keeps the history */
       }, entries(list.slice().reverse(), function (t) { return esc(t.createdAt.slice(0, 10) + " · " + t.condition + " · " + t.notes); }));
-    },
-    plan: function (id) {
-      var old = TD.getTreatmentPlans(p.id).filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso(), status: "proposed" };
-      form(old.id ? "Edit treatment plan" : "New treatment plan", PLAN, old, function (d) {
-        d.patientId = p.id;
-        d.cost = Number(d.cost || 0);
-        if (old.id) d.id = old.id;
-        TD.saveTreatmentPlan(d);
-      });
-    },
-    planDelete: function (id) {
-      TD.dialog({ title: "Delete this treatment plan?", confirmLabel: "Delete", danger: true }, function () {
-        TD.deleteTreatmentPlan(id); render(); TD.toast("Deleted.");
-      });
     },
     file: function (id) {
       var old = TD.getDentalRecords(p.id).filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso(), type: "document" };

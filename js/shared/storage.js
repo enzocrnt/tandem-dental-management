@@ -56,7 +56,6 @@
   dentalCharting: "tandemDentalCharting",
   dentalNotes: "tandemDentalNotes",
   dentalRecords: "tandemDentalRecords",
-  treatmentPlans: "tandemTreatmentPlans",
   documents: "tandemDocuments",
   prescriptions: "tandemPrescriptions",
   certificates: "tandemCertificates",
@@ -794,32 +793,6 @@
     return deleteRecord(KEYS.dentalRecords, id);
   }
 
-  /* ---------- TREATMENT PLANS ---------- */
-
-  function getTreatmentPlans(patientId) {
-    return getCollection(KEYS.treatmentPlans).filter(function (item) {
-      return !patientId || item.patientId === patientId;
-    });
-  }
-
-  function saveTreatmentPlan(data) {
-    if (!data || !data.patientId) {
-      throw new Error("A patient must be selected.");
-    }
-
-    if (!String(data.title || "").trim()) {
-      throw new Error("Treatment plan title is required.");
-    }
-
-    return data.id
-      ? updateRecord(KEYS.treatmentPlans, data.id, data)
-      : createRecord(KEYS.treatmentPlans, "PLAN", data);
-  }
-
-  function deleteTreatmentPlan(id) {
-    return deleteRecord(KEYS.treatmentPlans, id);
-  }
-
   /* ---------- DOCUMENTS ---------- */
 
   function getDocuments(patientId) {
@@ -993,10 +966,6 @@
     getDentalRecords: getDentalRecords,
     saveDentalRecord: saveDentalRecord,
     deleteDentalRecord: deleteDentalRecord,
-
-    getTreatmentPlans: getTreatmentPlans,
-    saveTreatmentPlan: saveTreatmentPlan,
-    deleteTreatmentPlan: deleteTreatmentPlan,
 
     getDocuments: getDocuments,
     saveDocument: saveDocument,

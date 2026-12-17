@@ -1,423 +1,157 @@
-/* =====================================
-   TanDEM - PATIENT DASHBOARD (P5)
-   Front-end mockup only: data lives in localStorage.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard | TanDEM</title>
 
-   Storage keys shared across patient pages:
-   - tandemPatient              -> { name, email, phone }
-   - tandemAppointments         -> [ { id, procedure, date, time, status, paymentStatus, fee } ]
-   - tandemSelectedAppointment  -> appointment id
-===================================== */
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/owner.css">
+    <link rel="stylesheet" href="../../css/owner-operations.css">
+</head>
 
-(function () {
-  "use strict";
+<body data-nav="dashboard" data-owner-base="">
 
-  var KEYS = {
-    patient: "tandemPatient",
-    appointments: "tandemAppointments",
-    selected: "tandemSelectedAppointment",
-  };
+<div class="page-container">
 
-  var DEFAULT_PATIENT = {
-    name: "Patricia Reyes",
-    email: "patricia.reyes@email.com",
-    phone: "0917 123 4567",
-  };
+    <div id="ownerHeader"></div>
 
-  var SEED_APPOINTMENTS = [
-    {
-      id: "TD-2026-101",
-      procedure: "Dental Cleaning",
-      date: "2026-12-18",
-      time: "09:00 AM",
-      status: "confirmed",
-      paymentStatus: "paid",
-      fee: 800,
-    },
-    {
-      id: "TD-2026-102",
-      procedure: "Dental Consultation",
-      date: "2026-12-22",
-      time: "02:00 PM",
-      status: "pending",
-      paymentStatus: "unpaid",
-      fee: 800,
-    },
-    {
-      id: "TD-2026-088",
-      procedure: "Dental Filling",
-      date: "2026-11-20",
-      time: "10:30 AM",
-      status: "completed",
-      paymentStatus: "paid",
-      fee: 800,
-    },
-  ];
+    <main class="content-container">
 
-  var STATUS_BADGES = {
-    pending: { cls: "badge-warning", label: "Pending Approval" },
-    confirmed: { cls: "badge-success", label: "Confirmed" },
-    completed: { cls: "badge-info", label: "Completed" },
-    cancelled: { cls: "badge-danger", label: "Cancelled" },
-  };
+        <section class="dashboard-heading">
+            <div>
+                <h1>Owner Dashboard</h1>
+                <p>Welcome back, Dr. Tan. Here's what's happening at your clinic.</p>
+            </div>
 
-  var PAYMENT_BADGES = {
-    unpaid: { cls: "badge-warning", label: "Payment Due" },
-    "for-verification": { cls: "badge-info", label: "Verifying Payment" },
-    paid: { cls: "badge-success", label: "Paid" },
-  };
+            <a href="appointments/appointments.html#new" class="btn btn-primary">+ New Appointment</a>
+        </section>
 
-  var MONTHS = [
-    "JAN",
-    "FEB",
-    "MAR",
-    "APR",
-    "MAY",
-    "JUN",
-    "JUL",
-    "AUG",
-    "SEP",
-    "OCT",
-    "NOV",
-    "DEC",
-  ];
+        <section class="stats-grid">
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Pending Bookings</div>
+                    <div class="stat-value" id="statBookings">0</div>
+                    <div class="stat-caption">Awaiting review</div>
+                </div>
+                <div class="icon-box icon-green">▣</div>
+            </div>
 
-  /* ---------- storage helpers ---------- */
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Pending Requests</div>
+                    <div class="stat-value" id="statRequests">0</div>
+                    <div class="stat-caption">Rescheduling</div>
+                </div>
+                <div class="icon-box icon-orange">↻</div>
+            </div>
 
-  function load(key, fallback) {
-    try {
-      var raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (e) {
-      return fallback;
-    }
-  }
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Today's Appointments</div>
+                    <div class="stat-value" id="statToday">0</div>
+                    <div class="stat-caption">Scheduled for today</div>
+                </div>
+                <div class="icon-box icon-blue">▦</div>
+            </div>
 
-  function save(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch (e) {
-      /* storage unavailable: mockup keeps working */
-    }
-  }
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Payments to Verify</div>
+                    <div class="stat-value" id="statPayments">0</div>
+                    <div class="stat-caption">Proof submitted</div>
+                </div>
+                <div class="icon-box icon-red">₱</div>
+            </div>
+        </section>
 
-  /* ---------- formatting helpers ---------- */
+        <section class="dashboard-grid">
 
-  function escapeHtml(text) {
-    return String(text).replace(/[&<>"']/g, function (c) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      }[c];
-    });
-  }
+            <div class="dashboard-main">
 
-  function parseDate(isoDate) {
-    var parts = isoDate.split("-");
-    return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  }
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title">Today's Appointments</h2>
+                            <p class="section-description">Overview of your scheduled patients.</p>
+                        </div>
+                        <a href="appointments/appointments.html" class="text-link">View All →</a>
+                    </div>
 
-  function formatLongDate(isoDate) {
-    return parseDate(isoDate).toLocaleDateString("en-US", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  }
+                    <div class="appointment-toolbar">
+                        <div class="appointment-filters">
+                            <button class="filter-button active" data-filter="all">All</button>
+                            <button class="filter-button" data-filter="confirmed">Confirmed</button>
+                            <button class="filter-button" data-filter="completed">Completed</button>
+                            <button class="filter-button" data-filter="missed">Missed</button>
+                        </div>
+                    </div>
 
-  function initials(name) {
-    return name
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map(function (part) {
-        return part.charAt(0).toUpperCase();
-      })
-      .join("");
-  }
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>TIME</th>
+                                    <th>PATIENT</th>
+                                    <th>PROCEDURE</th>
+                                    <th>STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointmentsTable"></tbody>
+                        </table>
+                    </div>
+                </section>
 
-  /* ---------- rendering ---------- */
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title">Upcoming Appointments</h2>
+                            <p class="section-description">Your next scheduled appointments.</p>
+                        </div>
+                        <a href="schedule/schedule.html" class="text-link">View Schedule →</a>
+                    </div>
 
-  function appointmentRow(appt) {
-    var date = parseDate(appt.date);
-    var status = STATUS_BADGES[appt.status] || STATUS_BADGES.pending;
-    var payment = PAYMENT_BADGES[appt.paymentStatus] || PAYMENT_BADGES.unpaid;
-    var needsPayment =
-      appt.paymentStatus === "unpaid" && appt.status !== "cancelled";
+                    <div id="upcomingList"></div>
+                </section>
 
-    return (
-      '<div class="appt-item">' +
-      '<div class="appt-date">' +
-      '<span class="month">' +
-      MONTHS[date.getMonth()] +
-      "</span>" +
-      '<span class="day">' +
-      date.getDate() +
-      "</span>" +
-      "</div>" +
-      '<div class="appt-info">' +
-      '<div class="appt-title">' +
-      escapeHtml(appt.procedure) +
-      "</div>" +
-      '<div class="appt-meta">' +
-      escapeHtml(formatLongDate(appt.date)) +
-      " · " +
-      escapeHtml(appt.time) +
-      " · " +
-      escapeHtml(appt.id) +
-      "</div>" +
-      "</div>" +
-      '<div class="appt-actions">' +
-      '<span class="badge ' +
-      status.cls +
-      '">' +
-      status.label +
-      "</span>" +
-      '<span class="badge ' +
-      payment.cls +
-      '">' +
-      payment.label +
-      "</span>" +
-      (needsPayment
-        ? '<button class="btn btn-primary btn-sm" data-action="pay" data-id="' +
-          escapeHtml(appt.id) +
-          '">Pay Now</button>'
-        : "") +
-      '<button class="btn btn-outline btn-sm" data-action="view" data-id="' +
-      escapeHtml(appt.id) +
-      '">View</button>' +
-      "</div>" +
-      "</div>"
-    );
-  }
+            </div>
 
-  function renderList(containerId, appointments, emptyMessage) {
-    var container = document.getElementById(containerId);
-    if (!container) return;
+            <div class="dashboard-side">
 
-    if (!appointments.length) {
-      container.innerHTML =
-        '<div class="empty-state"><p>' + emptyMessage + "</p></div>";
-      return;
-    }
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="section-title">Action Required</h2>
+                            <p class="section-description">Items that need your attention.</p>
+                        </div>
+                        <span class="badge badge-warning" id="pendingBadge">0 Pending</span>
+                    </div>
 
-    container.innerHTML = appointments.map(appointmentRow).join("");
-  }
+                    <div id="actionList"></div>
+                </section>
 
-  function renderNotifications(appointments, patientName) {
-    var container = document.getElementById("notificationList");
-    if (!container) return;
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="section-title">Notifications</h2>
+                        <a href="appointments/appointments.html" class="text-link">View All</a>
+                    </div>
 
-    var notifications = [];
+                    <div id="notificationList"></div>
+                </section>
 
-    appointments.forEach(function (appt) {
-      // Only show notifications for the current patient.
-      if (appt.patientName && appt.patientName !== patientName) return;
+            </div>
 
-      if (appt.status === "pending") {
-        notifications.push({
-          title: "Booking Pending",
-          message:
-            "Your appointment request for " +
-            appt.procedure +
-            " is waiting for clinic approval.",
-          date: appt.date,
-        });
-      }
+        </section>
 
-      if (appt.paymentStatus === "for-verification") {
-        notifications.push({
-          title: "Payment Under Verification",
-          message:
-            "Your payment proof for " + appt.procedure + " is being reviewed.",
-          date: appt.date,
-        });
-      }
+    </main>
 
-      if (appt.payment && appt.payment.rejectedReason) {
-        notifications.push({
-          title: "Payment Proof Rejected",
-          message:
-            "Your payment proof was rejected. Reason: " +
-            appt.payment.rejectedReason,
-          date: appt.payment.rejectedAt || appt.date,
-        });
-      }
+</div>
 
-      if (appt.lastRequestDecision) {
-        var decision = appt.lastRequestDecision;
-        var requestName =
-          decision.type === "reschedule" ? "Reschedule" : "Cancellation";
+<script src="../../js/shared/storage.js"></script>
+<script src="../../js/shared/owner-layout.js"></script>
+<script src="../../js/owner/dashboard.js"></script>
 
-        notifications.push({
-          title:
-            requestName +
-            " Request " +
-            (decision.decision === "approved" ? "Approved" : "Declined"),
-          message:
-            decision.decision === "approved"
-              ? "Your " +
-                requestName.toLowerCase() +
-                " request has been approved."
-              : "Your " +
-                requestName.toLowerCase() +
-                " request was declined." +
-                (decision.reason ? " Reason: " + decision.reason : ""),
-          date: decision.at || appt.date,
-        });
-      }
-    });
-
-    if (!notifications.length) {
-      container.innerHTML =
-        '<div class="empty-state"><p>No new notifications.</p></div>';
-      return;
-    }
-
-    notifications.sort(function (a, b) {
-      return new Date(b.date) - new Date(a.date);
-    });
-
-    container.innerHTML = notifications
-      .map(function (item) {
-        return (
-          '<div class="notification-item">' +
-          "<strong>" +
-          escapeHtml(item.title) +
-          "</strong>" +
-          "<p>" +
-          escapeHtml(item.message) +
-          "</p>" +
-          '<span class="notification-date">' +
-          escapeHtml(
-            new Date(item.date).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            }),
-          ) +
-          "</span>" +
-          "</div>"
-        );
-      })
-      .join("");
-  }
-
-  /* ---------- navigation actions ---------- */
-
-  function goToDetails(id) {
-    save(KEYS.selected, id);
-    window.location.href = "appointment-details.html";
-  }
-
-  function goToPayment(id) {
-    save(KEYS.selected, id);
-    window.location.href = "payment.html";
-  }
-
-  /* ---------- init ---------- */
-
-  document.addEventListener("DOMContentLoaded", function () {
-    var patient = load(KEYS.patient, null);
-    if (!patient) {
-      patient = DEFAULT_PATIENT;
-      save(KEYS.patient, patient);
-    }
-
-    var appointments = load(KEYS.appointments, null);
-    if (!appointments) {
-      appointments = SEED_APPOINTMENTS;
-      save(KEYS.appointments, appointments);
-    }
-
-    /* greeting + header */
-    var firstName = patient.name.split(" ")[0];
-    var welcome = document.getElementById("welcomeName");
-    var headerName = document.getElementById("headerName");
-    var headerAvatar = document.getElementById("headerAvatar");
-    if (welcome) welcome.textContent = firstName;
-    if (headerName) headerName.textContent = patient.name;
-    if (headerAvatar) headerAvatar.textContent = initials(patient.name);
-
-    /* split into upcoming and past */
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    var upcoming = appointments
-      .filter(function (a) {
-        return (
-          parseDate(a.date) >= today &&
-          a.status !== "completed" &&
-          a.status !== "cancelled"
-        );
-      })
-      .sort(function (a, b) {
-        return parseDate(a.date) - parseDate(b.date);
-      });
-
-    var past = appointments
-      .filter(function (a) {
-        return upcoming.indexOf(a) === -1;
-      })
-      .sort(function (a, b) {
-        return parseDate(b.date) - parseDate(a.date);
-      });
-
-    renderList("upcomingList", upcoming, "No upcoming appointments yet.");
-    renderList("pastList", past.slice(0, 3), "No past appointments.");
-
-    renderNotifications(appointments, patient.name);
-
-    var showMorePast = document.getElementById("showMorePast");
-
-    if (past.length > 3 && showMorePast) {
-      showMorePast.classList.remove("hidden");
-
-      showMorePast.addEventListener("click", function () {
-        renderList("pastList", past, "No past appointments.");
-        showMorePast.classList.add("hidden");
-      });
-    }
-
-    /* payment due alert + quick action */
-    var unpaid = upcoming.filter(function (a) {
-      return a.paymentStatus === "unpaid";
-    })[0];
-
-    var alertBox = document.getElementById("paymentAlert");
-    var alertLink = document.getElementById("paymentAlertLink");
-    var quickPay = document.getElementById("quickPay");
-
-    if (unpaid && alertBox) {
-      alertBox.classList.remove("hidden");
-    }
-
-    function payHandler(event) {
-      event.preventDefault();
-      var target = unpaid || upcoming[0];
-      if (target) {
-        goToPayment(target.id);
-      } else {
-        window.location.href = "book-appointment.html";
-      }
-    }
-
-    if (alertLink) alertLink.addEventListener("click", payHandler);
-    if (quickPay) quickPay.addEventListener("click", payHandler);
-
-    /* view / pay buttons inside the lists */
-    document.querySelectorAll("[data-action]").forEach(function (button) {
-      button.addEventListener("click", function () {
-        var id = button.getAttribute("data-id");
-        if (button.getAttribute("data-action") === "pay") {
-          goToPayment(id);
-        } else {
-          goToDetails(id);
-        }
-      });
-    });
-  });
-})();
+</body>
+</html>

@@ -1,6 +1,7 @@
 /* =====================================
    TanDEM - OWNER APPOINTMENT DETAILS
-   Confirm / decline bookings, mark visits, cancel.
+   Confirm / decline bookings, mark visits, cancel,
+   record walk-in payments.
    Reads the appointment id from tandemSelectedAppointment.
 ===================================== */
 
@@ -91,6 +92,10 @@
         '<a href="payment-verification.html" class="btn btn-primary btn-block mt-12" data-verify="1">Verify Payment</a>';
     }
 
+    if (appt.source === "walk-in" && appt.paymentStatus === "unpaid" && appt.status !== "cancelled") {
+      html += '<button type="button" class="btn btn-primary btn-block mt-12" data-action="pay">Record Payment</button>';
+    }
+
     el("paymentInfo").innerHTML = html;
   }
 
@@ -128,8 +133,6 @@
 
     box.innerHTML = html;
   }
-
-  text: "Reschedule requested by patient",
 
   function renderRequestNotice() {
     var notice = el("requestNotice");
@@ -177,7 +180,38 @@
 
   /* ---------- action handlers ---------- */
 
+  function recordPayment() {
+    TD.dialog(
+      {
+        title: "Record payment",
+        confirmLabel: "Save",
+        field: { label: "Amount paid (₱)", placeholder: "e.g. 1500", required: true },
+      },
+      function (value) {
+        var amount = Number(value);
+
+        if (!(amount > 0)) {
+          TD.toast("Enter a valid amount, numbers only.");
+          return;
+        }
+
+        appt.fee = amount;
+        appt.paymentStatus = "paid";
+        appt.payment = {
+          method: "Cash (at clinic)",
+          reference: "—",
+          verifiedAt: new Date().toISOString(),
+        };
+        commit("Payment recorded.", "Cash payment recorded");
+      }
+    );
+  }
+
   function handleAction(action) {
+    if (action === "pay") {
+      recordPayment();
+    }
+
     if (action === "confirm") {
       appt.status = "confirmed";
       commit("Appointment confirmed.", "Appointment confirmed");
@@ -218,6 +252,24 @@
     }
   }
 
+  /* ---------- open the patient's profile ---------- */
+
+  function openPatient() {
+    var name = TD.patientName(appt);
+    var match = TD.getPatients().filter(function (p) {
+      return String(p.name || "").toLowerCase() === name.toLowerCase();
+    })[0];
+
+    if (match) {
+      TD.setSelectedPatient(match.id);
+    } else {
+      /* clear the last selection so another patient's file doesn't open */
+      TD.setSelectedPatient(null);
+    }
+
+    window.location.href = TD.url("patients/patient-profile.html");
+  }
+
   /* ---------- init ---------- */
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -243,8 +295,7 @@
 
       if (event.target.closest("#patientLink")) {
         event.preventDefault();
-        TD.save(TD.KEYS.selectedPatient, TD.patientName(appt));
-        window.location.href = TD.url("patients/patient-profile.html");
+        openPatient();
       }
     });
   });

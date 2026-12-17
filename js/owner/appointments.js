@@ -139,6 +139,15 @@
     }
   }
 
+  /* adds a walk-in to the Patient Directory if the name isn't there yet */
+  function addToDirectory(name) {
+    var exists = TD.getPatients().some(function (p) {
+      return String(p.name || "").toLowerCase() === name.toLowerCase();
+    });
+
+    if (!exists) TD.savePatient({ name: name, source: "walk-in" });
+  }
+
   function handleSubmit(event) {
     event.preventDefault();
 
@@ -158,6 +167,8 @@
     if (!nameOk || !procedure || dateProblem || !time) return;
 
     var now = new Date().toISOString();
+    var amount = Number(el("gAmount").value);
+    var paid = amount > 0;
 
     var appointment = {
       id: TD.nextId(list),
@@ -167,16 +178,19 @@
       time: time,
       notes: el("gNotes").value.trim(),
       status: "confirmed",
-      paymentStatus: "paid",
-      fee: TD.CONSULTATION_FEE,
+      paymentStatus: paid ? "paid" : "unpaid",
+      fee: paid ? amount : TD.CONSULTATION_FEE,
       source: "walk-in",
       createdAt: now,
-      payment: { method: "Cash (at clinic)", reference: "—", proofName: "", verifiedAt: now },
-      history: [{ text: "Booked by the clinic and marked paid at the front desk", at: now }],
+      payment: paid
+        ? { method: "Cash (at clinic)", reference: "—", proofName: "", verifiedAt: now }
+        : null,
+      history: [{ text: "Booked by the clinic", at: now }],
     };
 
     list.push(appointment);
     TD.saveAppointments(list);
+    addToDirectory(name);
 
     closeModal();
     render();

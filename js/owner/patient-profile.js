@@ -130,7 +130,7 @@
       });
     },
     "Documents": function () {
-      return '<div class="overview-grid">' + [["rx", "Prescriptions", TD.getPrescriptions(p.id)], ["cert", "Certificates", TD.getCertificates(p.id)]].map(function (d) {
+      return pendingBanner() + '<div class="overview-grid">' + [["rx", "Prescriptions", TD.getPrescriptions(p.id)], ["cert", "Certificates", TD.getCertificates(p.id)]].map(function (d) {
         return '<div class="overview-box">' + head(d[1], add("New", d[0])) + entries(d[2].reverse(), function (x) {
           var title = d[0] === "cert" ? procedures(x).join(", ") : [x.medication, x.strength].filter(Boolean).join(" ");
           return line("<strong>" + esc(title) + '</strong> <span class="text-muted">· ' + esc(TD.formatDate(x.date)) + "</span>",
@@ -139,27 +139,22 @@
             (d[0] === "rx" && x.directions ? '<span class="text-muted">' + esc(x.directions) + "</span>" : "") +
             (d[0] === "cert" && x.remarks ? '<span class="text-muted">' + esc(x.remarks) + "</span>" : "");
         }) + "</div>";
-      }).join("") + "</div>" + requestsBox();
+      }).join("") + "</div>";
     }
   };
 
-  /* the patient's document requests, each linking to its spot on the Document Requests page */
-  var REQUEST_TYPES = { record: "Dental record", certificate: "Certificate", prescription: "Prescription", other: "Other" };
-  function requestsBox() {
-    var mine = (TD.getPatientRequests() || []).filter(function (r) {
-      return r.patientId === p.id || (!r.patientId && r.patientName === p.name);
-    }).reverse();
-    return '<div class="overview-box mt-20">' +
-      head("Document requests", button("Document Requests →", "requests", "", "btn-soft")) +
-      entries(mine, function (r) {
-        var status = r.status || "pending";
-        var cls = status === "approved" ? "badge-success" : status === "declined" ? "badge-danger" : "badge-warning";
-        return line("<strong>" + esc(REQUEST_TYPES[r.type] || "Other") + '</strong> <span class="text-muted">· ' +
-          esc(TD.formatDate(String(r.date || r.createdAt).slice(0, 10))) + '</span> <span class="badge ' + cls + '">' +
-          esc(status.charAt(0).toUpperCase() + status.slice(1)) + "</span>",
-          button("Review", "requests", r.id, "btn-soft")) +
-          (r.details ? '<span class="text-muted">' + esc(r.details) + "</span>" : "");
-      }) + "</div>";
+  /* shown only while this patient has a document request waiting on the clinic */
+  var REQUEST_TYPES = { record: "dental record", certificate: "certificate", prescription: "prescription", other: "document" };
+  function pendingBanner() {
+    var pending = (TD.getPatientRequests() || []).filter(function (r) {
+      return (r.patientId === p.id || (!r.patientId && r.patientName === p.name)) && (r.status || "pending") === "pending";
+    });
+    if (!pending.length) return "";
+    var what = pending.length === 1
+      ? "a pending " + (REQUEST_TYPES[pending[0].type] || "document") + " request"
+      : pending.length + " pending document requests";
+    return '<div class="alert alert-warning request-banner"><span>' + esc(p.name) + " has " + what + ".</span>" +
+      button("Review", "requests", pending.length === 1 ? pending[0].id : "", "btn-soft") + "</div>";
   }
 
   function slug(t) { return t.toLowerCase().replace(/ /g, "-"); }

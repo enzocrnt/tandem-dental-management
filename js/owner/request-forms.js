@@ -61,8 +61,8 @@
     }
 
     /* open the patient's profile; kind "rx" or "cert" also opens that form there,
-       and saving it marks this request approved. section picks a profile tab. */
-    function openPatient(request, kind, section) {
+       and saving it marks this request approved */
+    function openPatient(request, kind) {
         const patient = findPatient(request);
         if (!patient) {
             TD.toast("No patient record found for " + getPatientName(request) + ".");
@@ -72,8 +72,7 @@
         if (kind) {
             sessionStorage.setItem("tandemFulfilRequest", JSON.stringify({ id: request.id, kind }));
         }
-        const hash = kind ? "documents" : section;
-        window.location.href = TD.url("patients/patient-profile.html" + (hash ? "#" + hash : ""));
+        window.location.href = TD.url("patients/patient-profile.html" + (kind ? "#documents" : ""));
     }
 
     /* status as a colored badge, like on the patient side */
@@ -121,27 +120,17 @@
 
                 return `
                     <tr>
-                        <td>
-                            <button type="button" class="text-link link-button" data-patient="${escapeHTML(id)}">
-                                ${escapeHTML(getPatientName(request))}
-                            </button>
-                        </td>
+                        <td>${escapeHTML(getPatientName(request))}</td>
                         <td>${escapeHTML(getTypeLabel(getRequestType(request)))}</td>
                         <td>${formatDate(request.date || request.createdAt)}</td>
                         <td>${statusBadge(status)}</td>
                         <td>
-                            <div class="row-actions">
+                            <div class="row-actions" style="justify-content:center">
                                 <button
                                     type="button"
                                     class="btn btn-outline btn-sm"
                                     data-view="${escapeHTML(id)}">
                                     View
-                                </button>
-                                <button
-                                    type="button"
-                                    class="btn btn-outline btn-sm"
-                                    data-docs="${escapeHTML(id)}">
-                                    Patient Documents
                                 </button>
                             </div>
                         </td>
@@ -177,13 +166,15 @@
         const status = request.status || "pending";
         const type = getRequestType(request);
 
-        /* the button that does what the patient asked for */
-        const fulfil = ({
+        /* one main action per request type:
+           certificates and prescriptions are approved by creating them,
+           record and other requests are approved by hand */
+        const creates = ({
             certificate: ["cert", "Create Certificate"],
-            prescription: ["rx", "Create Prescription"],
-            record: ["", "Open Patient Record"]
+            prescription: ["rx", "Create Prescription"]
         })[type];
-        const showFulfil = fulfil && (type === "record" || status === "pending");
+        const showCreate = creates && status === "pending";
+        const showApprove = !creates && status !== "approved";
 
         $("requestDetails").innerHTML = `
             <div class="request-detail-content">
@@ -197,11 +188,7 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label class="form-label">Patient</label>
-                        <p>
-                            <button type="button" class="text-link link-button" id="openPatient">
-                                ${escapeHTML(getPatientName(request))}
-                            </button>
-                        </p>
+                        <p>${escapeHTML(getPatientName(request))}</p>
                     </div>
 
                     <div class="form-group">
@@ -238,12 +225,12 @@
                 </div>
 
                 <div class="form-actions">
-                    ${showFulfil ? `
+                    ${type === "record" ? `
                         <button
                             type="button"
-                            class="btn btn-primary"
-                            id="fulfilRequest">
-                            ${fulfil[1]}
+                            class="btn btn-outline"
+                            id="openRecord">
+                            Open Patient Record
                         </button>
                     ` : ""}
 
@@ -257,43 +244,49 @@
 
                     <button
                         type="button"
-                        class="btn ${showFulfil ? "btn-outline" : "btn-primary"}"
-                        id="approveRequest"
-                        ${status === "approved" ? "disabled" : ""}>
-                        Approve
-                    </button>
-
-                    <button
-                        type="button"
                         class="btn btn-outline"
                         id="saveRequestNotes">
                         Save Notes
                     </button>
 
-                    <button
-                        type="button"
-                        class="btn btn-outline"
-                        id="openDocuments">
-                        Patient Documents
-                    </button>
+                    ${showCreate ? `
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            id="createDocument">
+                            ${creates[1]}
+                        </button>
+                    ` : ""}
+
+                    ${showApprove ? `
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            id="approveRequest">
+                            Approve
+                        </button>
+                    ` : ""}
                 </div>
             </div>
         `;
 
-        $("openPatient").addEventListener("click", () => openPatient(request));
-        $("openDocuments").addEventListener("click", () => openPatient(request, "", "documents"));
+        if (type === "record") {
+            $("openRecord").addEventListener("click", () => openPatient(request));
+        }
 
-        if (showFulfil) {
-            $("fulfilRequest").addEventListener("click", () => {
+        if (showCreate) {
+            $("createDocument").addEventListener("click", () => {
                 /* keep any review notes typed before leaving the page */
                 TD.savePatientRequest({ ...request, adminNotes: $("requestAdminNotes").value.trim() });
-                openPatient(request, fulfil[0]);
+                openPatient(request, creates[0]);
             });
         }
 
-        $("approveRequest").addEventListener("click", () => {
-            updateRequest(request, "approved");
-        });
+        if (showApprove) {
+            $("approveRequest").addEventListener("click", () => {
+                updateRequest(request, "approved");
+            });
+        }
 
         $("declineRequest").addEventListener("click", () => {
             updateRequest(request, "declined");
@@ -325,20 +318,6 @@
     }
 
     $("requestsTable").addEventListener("click", (event) => {
-        const patientButton = event.target.closest("[data-patient]");
-        if (patientButton) {
-            const request = requests.find(r => String(r.id) === String(patientButton.dataset.patient));
-            if (request) openPatient(request);
-            return;
-        }
-
-        const docsButton = event.target.closest("[data-docs]");
-        if (docsButton) {
-            const request = requests.find(r => String(r.id) === String(docsButton.dataset.docs));
-            if (request) openPatient(request, "", "documents");
-            return;
-        }
-
         const button = event.target.closest("[data-view]");
         if (!button) return;
 

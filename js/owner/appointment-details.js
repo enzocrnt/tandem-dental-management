@@ -158,12 +158,13 @@
        Paid cash on hand  ₱1,700
        Total              ₱2,500 */
 
-  function services() {
-    return TD.getProcedures().filter(function (p) { return p.active !== false; });
-  }
-
   function isConsultation(name) {
     return String(name || "").toLowerCase().indexOf("consultation") !== -1;
+  }
+
+  /* billable services: the consultation is already the consultation fee, so it isn't listed */
+  function services() {
+    return TD.getProcedures().filter(function (p) { return p.active !== false && !isConsultation(p.name); });
   }
 
   function sumItems(items) {
@@ -201,15 +202,12 @@
         .map(function (i) { return { label: i.label, amount: Number(i.amount) }; });
     }
 
+    /* a consultation-only visit starts empty: the consultation fee covers it */
     var booked = (appt.procedures && appt.procedures.length ? appt.procedures : String(appt.procedure || "").split(","))
       .map(function (name) { return name.trim(); })
-      .filter(Boolean);
-    /* the consultation is covered by the fee once another procedure is done */
-    var done = booked.some(function (n) { return !isConsultation(n); })
-      ? booked.filter(function (n) { return !isConsultation(n); })
-      : booked;
+      .filter(function (name) { return name && !isConsultation(name); });
 
-    return done.map(function (name) {
+    return booked.map(function (name) {
       var service = services().filter(function (p) { return p.name.toLowerCase() === name.toLowerCase(); })[0];
       return { label: name, amount: service ? Number(service.price || 0) : 0 };
     });
@@ -229,7 +227,7 @@
     overlay.innerHTML =
       '<div class="modal wide">' +
       "<h3>" + (appt.bill ? "Edit bill" : "Bill this visit") + "</h3>" +
-      "<p>Add the procedures done. Prices come from Services and can be changed. Saving logs the bill as paid.</p>" +
+      "<p>Add the procedures done. Prices come from Services and can be changed. Leave it empty for a consultation-only visit. Saving logs the bill as paid.</p>" +
       '<div class="bill-rows" id="billRows"></div>' +
       '<div class="bill-add">' +
       '<select class="form-control" id="billAdd">' +
@@ -276,10 +274,8 @@
         return !String(r.label).trim() || r.amount === "" || !(Number(r.amount) >= 0);
       });
 
-      if (!rows.length || bad) {
-        errorBox.textContent = rows.length
-          ? "Every item needs a name and an amount of 0 or more."
-          : "Add at least one procedure.";
+      if (bad) {
+        errorBox.textContent = "Every item needs a name and an amount of 0 or more.";
         errorBox.classList.remove("hidden");
         return;
       }
@@ -296,7 +292,7 @@
 
       var breakdown = items.map(function (i) {
         return i.label + " " + TD.formatPeso(i.amount);
-      }).join(", ");
+      }).join(", ") || "Consultation only";
 
       close();
       commit(

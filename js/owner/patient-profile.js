@@ -90,9 +90,10 @@
             ? '<div class="info-row allergy-row"><span class="label">' + f[1] + '</span><span class="value">⚠ ' + esc(h.allergies) + "</span></div>"
             : row(f[1], h[f[0]]);
         }).join("")) +
-        box(head("Recent appointments") + entries(appts, function (a) {
+        box(head("Recent appointments", '<a class="btn btn-soft btn-sm" href="' +
+          TD.url("appointments/appointments.html?q=" + encodeURIComponent(p.name)) + '">View all</a>') + entries(appts, function (a) {
           return '<div class="appt-line"><span>' + esc(TD.formatDate(a.date) + " · " + a.time) + "<br><strong>" + esc(a.procedure) + "</strong></span>" +
-            '<span class="appt-actions">' + TD.statusBadge(a) + button("View", "appt", a.id) + "</span></div>";
+            '<span class="appt-actions">' + TD.statusBadge(a) + button("View", "appt", a.id, "btn-soft") + "</span></div>";
         })) +
         box(head("Latest notes", button("View all", "tab", "Notes", "btn-soft")) + entries(TD.getDentalNotes(p.id).slice(-3).reverse(), noteHtml)) +
         "</div>";
@@ -142,9 +143,11 @@
 
   function render() {
     document.getElementById("profile").innerHTML =
-      '<section class="details-header profile-header"><h1>' + esc(p.name) + '</h1><div class="btn-row">' +
+      '<section class="details-header profile-header"><div><h1>' + esc(p.name) + "</h1>" +
+      (p.createdAt ? '<span class="patient-since">Patient since ' + esc(new Date(p.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })) + "</span>" : "") +
+      '</div><div class="btn-row">' +
       button("+ Note", "quick", "note") + button("+ Prescription", "quick", "rx") + button("+ Certificate", "quick", "cert") +
-      button("Remove patient", "remove", "", "btn-danger") + "</div></section>" +
+      button("Remove patient", "remove", "", "btn-outline btn-remove") + "</div></section>" +
       '<section class="card"><div class="tabs">' + TABS.map(function (t) {
         return '<button type="button" class="tab' + (t === tab ? " active" : "") + '" data-act="tab" data-id="' + t + '">' + t + "</button>";
       }).join("") + '</div><div class="panel">' + views[tab]() + "</div></section>";

@@ -213,6 +213,10 @@
     var hashTab = window.location.hash.slice(1);
     if (TABS.some(function (t) { return t.key === hashTab; })) activeTab = hashTab;
 
+    /* a patient profile links here with ?q=<patient name> to show only their appointments */
+    var q = new URLSearchParams(window.location.search).get("q");
+    if (q) el("searchInput").value = q;
+
     render();
 
     el("tabs").addEventListener("click", function (event) {

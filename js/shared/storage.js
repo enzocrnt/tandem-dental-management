@@ -28,7 +28,8 @@
      paymentStatus: unpaid | for-verification | paid,
      fee, notes, createdAt, source,
      payment: { method, reference, proofName, submittedAt, verifiedAt, rejectedReason, rejectedAt },
-     request: { type: "reschedule" | "cancel", requestedAt, reason } | null,
+     request: { type: "reschedule", date, time, requestedAt } | null,
+     (patients cancel instantly, so there is no "cancel" request)
      history: [ { text, at } ] }
 ===================================== */
 

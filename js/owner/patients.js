@@ -54,6 +54,24 @@
     patients = TD.getPatients().filter(function (p) { return !p.archived; });
   }
 
+  function age(iso) {
+    if (!iso) return "";
+    var b = new Date(iso + "T00:00:00"), now = new Date(), y = now.getFullYear() - b.getFullYear();
+    if (now.getMonth() < b.getMonth() || (now.getMonth() === b.getMonth() && now.getDate() < b.getDate())) y--;
+    return y;
+  }
+  /* last completed visit and the next pending or confirmed booking */
+  function lastVisit(p) {
+    return TD.sortByDateTime(mine(p).filter(function (a) { return a.status === "completed"; }), true)[0];
+  }
+  function nextVisit(p) {
+    var today = TD.todayIso();
+    return TD.sortByDateTime(mine(p).filter(function (a) {
+      return (a.status === "pending" || a.status === "confirmed") && a.date >= today;
+    }))[0];
+  }
+  function when(a) { return a ? TD.formatDate(a.date) : '<span class="text-muted">—</span>'; }
+
   function render() {
     var q = key(el("patientSearch").value), sort = el("patientSort").value;
     var rows = patients.filter(function (p) {
@@ -64,11 +82,16 @@
       return sort === "newest" ? -d : d;
     });
     el("patientsTable").innerHTML = rows.map(function (p) {
-      return '<tr data-id="' + esc(p.id) + '" style="cursor:pointer"><td class="table-patient">' + esc(p.name) +
-        "</td><td>" + esc(p.id) + "</td><td>" + esc(p.email || "—") + "</td><td>" + esc(p.phone || "—") +
-        "</td><td>" + mine(p).length + "</td><td>" + new Date(p.createdAt).toLocaleDateString("en-US") +
-        '</td><td><button type="button" class="btn btn-outline btn-sm">Open</button></td></tr>';
-    }).join("") || '<tr><td colspan="7"><div class="empty-state">No patients found.</div></td></tr>';
+      var allergy = (TD.getMedicalHistory(p.id).slice(-1)[0] || {}).allergies, years = age(p.birthdate);
+      if (/^(none|n\/a|no)\b/i.test(String(allergy || "").trim())) allergy = ""; /* "None" means no allergy */
+      var next = nextVisit(p);
+      return '<tr class="patient-row" data-id="' + esc(p.id) + '"><td class="table-patient">' + esc(p.name) +
+        (years !== "" ? ' <span class="patient-age">· ' + years + "</span>" : "") +
+        (allergy ? ' <span class="allergy-flag" title="Allergies: ' + esc(allergy) + '">⚠</span>' : "") +
+        "</td><td>" + esc(p.email || "—") + "</td><td>" + esc(p.phone || "—") +
+        "</td><td>" + mine(p).length + "</td><td>" + when(lastVisit(p)) + "</td><td>" + when(next) +
+        (next ? " " + TD.statusBadge(next) : "") + "</td></tr>";
+    }).join("") || '<tr><td colspan="6"><div class="empty-state">No patients found.</div></td></tr>';
   }
 
   document.addEventListener("DOMContentLoaded", function () {

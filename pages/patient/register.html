@@ -58,7 +58,7 @@
 
           <form id="registerForm" class="auth-form" novalidate>
 
-            <div class="alert hidden" id="formAlert" role="alert"></div>
+            <div class="alert alert-danger hidden" id="formAlert" role="alert"></div>
 
             <!-- FIRST NAME -->
             <div class="form-group" id="firstNameGroup">
@@ -219,8 +219,10 @@
                 />
 
                 <span>
-                  I agree to the Terms and Conditions and acknowledge
-                  the Privacy Policy.
+                  I agree to the
+                  <a href="terms-privacy.html" target="_blank" class="link-inline">Terms and Conditions</a>
+                  and acknowledge the
+                  <a href="terms-privacy.html#privacy" target="_blank" class="link-inline">Privacy Policy</a>.
                 </span>
               </label>
 
@@ -252,8 +254,9 @@
 
     <!-- SCRIPTS -->
     <script src="../../js/shared/clinic-settings.js"></script>
+    <script src="../../js/shared/storage.js"></script>
     <script src="../../js/shared/validation.js"></script>
-    <script src="../../js/patient/register.js"></script>
+    <script src="../../js/patient/registration.js"></script>
 
   </body>
 </html>

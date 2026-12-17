@@ -613,3 +613,20 @@
 .demo-hint {
     margin: -4px 0 14px;
 }
+
+/* terms and privacy page */
+.terms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.terms-heading {
+  margin-top: 32px;
+}

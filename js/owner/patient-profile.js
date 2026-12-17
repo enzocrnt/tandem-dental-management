@@ -83,8 +83,8 @@
       });
     },
     "Documents": function () {
-      return [["rx", "Prescriptions", TD.getPrescriptions(p.id)], ["cert", "Certificates", TD.getCertificates(p.id)]].map(function (d) {
-        return head(d[1], add("New", d[0])) + entries(d[2].reverse(), function (x) {
+      return '<div class="overview-grid">' + [["rx", "Prescriptions", TD.getPrescriptions(p.id)], ["cert", "Certificates", TD.getCertificates(p.id)]].map(function (d) {
+        return '<div class="overview-box">' + head(d[1], add("New", d[0])) + entries(d[2].reverse(), function (x) {
           var title = d[0] === "cert" ? procedures(x).join(", ") : [x.medication, x.strength].filter(Boolean).join(" ");
           var issued = x.status === "issued";
           return line("<strong>" + esc(title) + '</strong> <span class="text-muted">· ' + esc(TD.formatDate(x.date)) + "</span> " +
@@ -93,8 +93,8 @@
             button("Edit", d[0], x.id, "btn-soft") + button("Delete", d[0] + "Delete", x.id, "btn-soft-danger")) +
             (d[0] === "rx" && x.directions ? '<span class="text-muted">' + esc(x.directions) + "</span>" : "") +
             (d[0] === "cert" && x.remarks ? '<span class="text-muted">' + esc(x.remarks) + "</span>" : "");
-        });
-      }).join("");
+        }) + "</div>";
+      }).join("") + "</div>";
     }
   };
 

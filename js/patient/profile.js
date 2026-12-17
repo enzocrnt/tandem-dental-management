@@ -1,6 +1,6 @@
 /* TanDEM - PATIENT PROFILE (view only, the clinic maintains these details)
    Also lets the patient request documents (tandemPatientRequests),
-   which the clinic reviews on the owner Patient Requests page. */
+   which the clinic reviews on the owner Document Requests page. */
 (function () {
   "use strict";
   function load(key, fallback) {

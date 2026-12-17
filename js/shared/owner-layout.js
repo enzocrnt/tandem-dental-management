@@ -119,15 +119,7 @@
         { label: "Verify Payments", href: "appointments/payment-verification.html", count: "verify" }
       ]
     },
-    {
-      key: "documents", label: "Documents",
-      children: [
-        { label: "Overview", href: "documents/documents.html" },
-        { label: "Prescriptions", href: "documents/prescriptions.html" },
-        { label: "Certificates", href: "documents/certificates.html" },
-        { label: "Patient Requests", href: "request-forms/request-forms.html", count: "docRequests" }
-      ]
-    },
+    { key: "documents", label: "Document Requests", href: "request-forms/request-forms.html", count: "docRequests" },
     {
       key: "services", label: "Clinic",
       children: [

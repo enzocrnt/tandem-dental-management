@@ -2,6 +2,10 @@
 .panel { padding: 20px; }
 .panel h3 { font-size: 14px; margin: 18px 0 8px; }
 .panel h3:first-child { margin-top: 0; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 6px; }
+.section-head:first-child { margin-top: 0; }
+.section-head h3 { margin: 0; }
+.profile-header { align-items: center; }
 .entry { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px; white-space: pre-wrap; }
 .arch { display: grid; grid-template-columns: repeat(16, minmax(30px, 1fr)); gap: 4px; margin-bottom: 16px; overflow-x: auto; }
 .tooth { height: 48px; border: 1.5px solid var(--border); border-radius: 8px 8px 14px 14px; background: white; font-weight: 700; font-size: 11px; }

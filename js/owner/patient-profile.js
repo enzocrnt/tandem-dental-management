@@ -28,12 +28,22 @@
   var FILE = [["title", "Title", "", 1], ["date", "Date", "date", 1],
     ["type", "Type", ["document", "imaging", "laboratory", "referral", "other"]],
     ["attachment", "Attachment", "file"], ["description", "Description", "area"]];
-  var INFO = [["name", "Full name", "", 1], ["phone", "Phone"], ["email", "Email"], ["birthdate", "Birthdate", "date"], ["address", "Address"]];
+  var INFO = [["name", "Full name", "", 1], ["phone", "Phone"], ["email", "Email"], ["birthdate", "Date of Birth", "date"], ["address", "Address"]];
 
   function history() { return TD.getMedicalHistory(p.id).slice(-1)[0] || {}; }
-  function button(label, action, id) {
-    return ' <button type="button" class="btn btn-outline btn-sm" data-act="' + action + '" data-id="' + esc(id || "") + '">' + label + "</button>";
+  function button(label, action, id, style) {
+    return ' <button type="button" class="btn ' + (style || "btn-outline") + ' btn-sm" data-act="' + action + '" data-id="' + esc(id || "") + '">' + label + "</button>";
   }
+  /* section title with its action button on the right, same spot on every tab */
+  function head(title, action) { return '<div class="section-head"><h3>' + title + "</h3>" + (action || "") + "</div>"; }
+  function edit(action) { return button("Edit", action, "", "btn-secondary"); }
+  function add(label, action) { return button("+ " + label, action, "", "btn-primary"); }
+  function age(iso) {
+    var b = new Date(iso + "T00:00:00"), now = new Date(), y = now.getFullYear() - b.getFullYear();
+    if (now.getMonth() < b.getMonth() || (now.getMonth() === b.getMonth() && now.getDate() < b.getDate())) y--;
+    return y;
+  }
+  function birth(iso) { return iso ? TD.formatDate(iso) + " (" + age(iso) + " years old)" : ""; }
   function entries(list, html) { return list.map(function (x) { return '<div class="entry">' + html(x) + "</div>"; }).join("") || '<p class="text-muted">Nothing recorded yet.</p>'; }
   function row(label, value) { return '<div class="info-row"><span class="label">' + label + '</span><span class="value">' + esc(value || "—") + "</span></div>"; }
   function noteHtml(n) { return "<strong>" + esc(n.date + " · " + n.type) + "</strong><br>" + esc(n.note); }
@@ -45,9 +55,9 @@
       var appts = TD.sortByDateTime(TD.getAppointments().filter(function (a) {
         return a.patientId ? a.patientId === p.id : TD.patientName(a) === p.name;
       }), true).slice(0, 5);
-      return "<h3>Contact information" + button("Edit", "info") + "</h3>" +
-        INFO.slice(1).map(function (f) { return row(f[1], p[f[0]]); }).join("") +
-        "<h3>Health summary</h3>" + row("Conditions", h.medicalConditions) + row("Medications", h.medications) +
+      return head("Contact information", edit("info")) +
+        INFO.slice(1).map(function (f) { return row(f[1], f[0] === "birthdate" ? birth(p.birthdate) : p[f[0]]); }).join("") +
+        head("Health summary", edit("history")) + row("Conditions", h.medicalConditions) + row("Medications", h.medications) +
         "<h3>Recent appointments</h3>" + entries(appts, function (a) {
           return esc(TD.formatDate(a.date) + " · " + a.time + " · " + a.procedure) + " " + TD.statusBadge(a) + button("View", "appt", a.id);
         }) +
@@ -55,7 +65,7 @@
     },
     "Medical History": function () {
       var h = history();
-      return HISTORY.map(function (f) { return row(f[1], h[f[0]]); }).join("") + "<p>" + button("Edit history", "history") + "</p>";
+      return head("Medical history", edit("history")) + HISTORY.map(function (f) { return row(f[1], h[f[0]]); }).join("");
     },
     "Tooth Chart": function () {
       return '<p class="text-muted">Click a tooth to add a note. Colors show its latest status.</p>' +
@@ -67,10 +77,10 @@
         }).join("") + '<p class="text-muted">Green healthy · orange observe/other · red caries · blue restored · gray missing/extracted</p>';
     },
     "Notes": function () {
-      return button("+ Add note", "note") + entries(TD.getDentalNotes(p.id).reverse(), noteHtml);
+      return head("Dental notes", add("Add note", "note")) + entries(TD.getDentalNotes(p.id).reverse(), noteHtml);
     },
     "Treatment Plans": function () {
-      return button("+ New plan", "plan") + entries(TD.getTreatmentPlans(p.id).reverse(), function (x) {
+      return head("Treatment plans", add("New plan", "plan")) + entries(TD.getTreatmentPlans(p.id).reverse(), function (x) {
         return "<strong>" + esc(x.title) + "</strong> · " + esc(x.status || "proposed") +
           (x.cost ? " · " + esc(TD.formatPeso(x.cost)) : "") + button("Edit", "plan", x.id) + button("Delete", "planDelete", x.id) +
           "<br>" + esc((x.date || "") + (x.reviewDate ? " · review " + x.reviewDate : "")) +
@@ -78,7 +88,7 @@
       });
     },
     "Files": function () {
-      return button("+ Add file", "file") + entries(TD.getDentalRecords(p.id).reverse(), function (x) {
+      return head("Files", add("Add file", "file")) + entries(TD.getDentalRecords(p.id).reverse(), function (x) {
         return "<strong>" + esc(x.title) + "</strong> · " + esc(x.type || "other") + " · " + esc(x.date || "") +
           button("Edit", "file", x.id) + button("Delete", "fileDelete", x.id) +
           (x.attachmentName ? "<br>📎 " + esc(x.attachmentName) : "") +
@@ -87,7 +97,7 @@
     },
     "Documents": function () {
       return [["rx", "Prescriptions", TD.getPrescriptions(p.id), "medication"], ["cert", "Certificates", TD.getCertificates(p.id), "procedure1"]].map(function (d) {
-        return "<h3>" + d[1] + button("+ New", d[0]) + "</h3>" + entries(d[2].reverse(), function (x) {
+        return head(d[1], add("New", d[0])) + entries(d[2].reverse(), function (x) {
           return esc(x.date + " · " + (d[0] === "cert" ? procedures(x).join(", ") : x[d[3]]) + " · " + x.status) +
             (x.status === "issued" ? button("Print", d[0] + "Print", x.id) : button("Edit draft", d[0], x.id));
         });
@@ -97,11 +107,10 @@
 
   function render() {
     var allergy = history().allergies;
-    var age = p.birthdate ? Math.floor((Date.now() - new Date(p.birthdate)) / 31557600000) + " years old · " : "";
     document.getElementById("profile").innerHTML =
-      '<section class="details-header"><div><h1>' + esc(p.name) + '</h1><p class="section-description">' +
-      esc(age + (p.phone || "No phone") + " · " + (p.email || "No email")) + '</p></div><div class="btn-row">' +
-      button("+ Note", "note") + button("Prescription", "rx") + button("Certificate", "cert") + button("Remove patient", "remove") + "</div></section>" +
+      '<section class="details-header profile-header"><h1>' + esc(p.name) + '</h1><div class="btn-row">' +
+      button("+ Note", "note") + button("+ Prescription", "rx") + button("+ Certificate", "cert") +
+      button("Remove patient", "remove", "", "btn-danger") + "</div></section>" +
       (allergy ? '<div class="alert alert-danger allergy">⚠ Allergies: ' + esc(allergy) + "</div>" : "") +
       '<section class="card"><div class="tabs">' + TABS.map(function (t) {
         return '<button type="button" class="tab' + (t === tab ? " active" : "") + '" data-act="tab" data-id="' + t + '">' + t + "</button>";

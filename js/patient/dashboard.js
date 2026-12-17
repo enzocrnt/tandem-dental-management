@@ -124,6 +124,10 @@
     var needsPayment =
       appt.paymentStatus === "unpaid" && appt.status !== "cancelled";
 
+    /* a cancelled booking that was never paid has no payment to show */
+    var hidePaymentBadge =
+      appt.status === "cancelled" && appt.paymentStatus === "unpaid";
+
     return (
       '<div class="appt-item">' +
       '<div class="appt-date">' +
@@ -152,11 +156,13 @@
       '">' +
       status.label +
       "</span>" +
-      '<span class="badge ' +
-      payment.cls +
-      '">' +
-      payment.label +
-      "</span>" +
+      (hidePaymentBadge
+        ? ""
+        : '<span class="badge ' +
+          payment.cls +
+          '">' +
+          payment.label +
+          "</span>") +
       (needsPayment
         ? '<button class="btn btn-primary btn-sm" data-action="pay" data-id="' +
           escapeHtml(appt.id) +

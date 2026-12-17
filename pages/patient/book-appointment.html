@@ -48,8 +48,8 @@
         <section class="page-heading">
           <h1>Book an Appointment</h1>
           <p>
-            Choose a procedure, pick a date and time, and we'll reserve your
-            slot.
+            Choose a procedure, pick a date and time, then pay the consultation
+            fee to reserve your slot.
           </p>
         </section>
 
@@ -84,11 +84,6 @@
           <div class="step-line"></div>
           <div class="step">
             <span class="step-number">2</span>
-            <span class="step-text">Confirmation</span>
-          </div>
-          <div class="step-line"></div>
-          <div class="step">
-            <span class="step-number">3</span>
             <span class="step-text">Payment</span>
           </div>
         </div>
@@ -116,7 +111,6 @@
                           type="checkbox"
                           name="procedure"
                           value="Dental Consultation"
-                          data-duration="30"
                         />
                         <div class="option-card-body">
                           <div class="icon-box icon-blue">☺</div>
@@ -134,7 +128,6 @@
                           type="checkbox"
                           name="procedure"
                           value="Dental Cleaning"
-                          data-duration="45"
                         />
                         <div class="option-card-body">
                           <div class="icon-box icon-green">✦</div>
@@ -152,7 +145,6 @@
                           type="checkbox"
                           name="procedure"
                           value="Dental Filling"
-                          data-duration="60"
                         />
                         <div class="option-card-body">
                           <div class="icon-box icon-orange">◆</div>
@@ -170,7 +162,6 @@
                           type="checkbox"
                           name="procedure"
                           value="Tooth Extraction"
-                          data-duration="60"
                         />
                         <div class="option-card-body">
                           <div class="icon-box icon-red">✚</div>
@@ -268,11 +259,6 @@
                   </div>
 
                   <div class="info-row">
-                    <span class="label">Est. Duration</span>
-                    <span class="value" id="sumDuration">—</span>
-                  </div>
-
-                  <div class="info-row">
                     <span class="label">Date</span>
                     <span class="value" id="sumDate">—</span>
                   </div>
@@ -290,8 +276,8 @@
                   <div class="alert alert-info mt-20">
                     <span>ⓘ</span>
                     <span>
-                      Your booking will be reviewed by the clinic. Pay the
-                      consultation fee after booking to confirm your slot.
+                      You'll go straight to payment after booking. Your slot is
+                      secured once the clinic verifies your payment.
                     </span>
                   </div>
 
@@ -300,7 +286,7 @@
                     id="submitBtn"
                     class="btn btn-primary btn-lg btn-block mt-20"
                   >
-                    Submit Booking
+                    Continue to Payment
                   </button>
                 </div>
               </section>
@@ -319,8 +305,8 @@
       aria-labelledby="confirmTitle"
     >
       <div class="modal confirm-modal">
-        <h3 id="confirmTitle">Confirm Booking Request</h3>
-        <p>Please review your booking before continuing.</p>
+        <h3 id="confirmTitle">Confirm Booking</h3>
+        <p>Please review your booking before continuing to payment.</p>
 
         <div class="confirm-details">
           <div class="info-row">
@@ -341,11 +327,14 @@
 
         <ul class="confirm-notes">
           <li>
-            Reschedule requests need clinic approval and must be sent at least 24 hours before the appointment.
+            Next, you'll pay the consultation fee. Your slot is only secured
+            once the clinic verifies your payment.
           </li>
           <li>
-            Submitting creates a Pending request. Payment proof and appointment
-            approval are separate reviews.
+            You can cancel your appointment anytime from its details page.
+          </li>
+          <li>
+            Reschedule requests need clinic approval and must be sent at least 24 hours before the appointment.
           </li>
         </ul>
 
@@ -354,7 +343,7 @@
             Back
           </button>
           <button type="button" class="btn btn-primary" id="confirmSubmit">
-            Submit Booking Request
+            Continue to Payment
           </button>
         </div>
       </div>

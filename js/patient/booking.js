@@ -1,7 +1,7 @@
 /* =====================================
    TanDEM - BOOK APPOINTMENT (P6)
-   Saves the new booking to localStorage and
-   redirects to the confirmation page.
+   Saves the new booking to localStorage and sends the patient
+   straight to the payment page (payment is required right away).
 
    Rules:
    - Only one active appointment at a time. An appointment is
@@ -122,7 +122,7 @@
   /* ---------- DOM refs ---------- */
 
   var form, dateInput, slotsBox, timeHint;
-  var sumProcedure, sumDuration, sumDate, sumTime;
+  var sumProcedure, sumDate, sumTime;
 
   function getProcedureList() {
     return Array.prototype.map.call(
@@ -138,30 +138,10 @@
     return getProcedureList().join(", ");
   }
 
-  function getTotalDuration() {
-    return Array.prototype.reduce.call(
-      document.querySelectorAll('input[name="procedure"]:checked'),
-      function (total, input) {
-        return total + Number(input.getAttribute("data-duration") || 0);
-      },
-      0,
-    );
-  }
-
-  function formatDuration(minutes) {
-    if (!minutes) return "—";
-
-    var hours = Math.floor(minutes / 60);
-    var mins = minutes % 60;
-
-    return (hours ? hours + " hr " : "") + (mins ? mins + " min" : "").trim();
-  }
-
   /* ---------- summary ---------- */
 
   function updateSummary() {
     sumProcedure.textContent = getProcedure() || "—";
-    sumDuration.textContent = formatDuration(getTotalDuration());
     sumDate.textContent = dateInput.value
       ? formatLongDate(dateInput.value)
       : "—";
@@ -367,7 +347,7 @@
 
     var button = document.getElementById("confirmSubmit");
     button.disabled = true;
-    button.textContent = "Submitting…";
+    button.textContent = "Taking you to payment…";
 
     var appointments = load(KEYS.appointments, []);
     var notes = document.getElementById("notes").value.trim();
@@ -376,7 +356,6 @@
       id: nextAppointmentId(appointments),
       procedure: getProcedure(),
       procedures: getProcedureList(),
-      duration: getTotalDuration(),
       date: dateInput.value,
       time: selectedTime,
       notes: notes,
@@ -390,7 +369,8 @@
     save(KEYS.appointments, appointments);
     save(KEYS.selected, appointment.id);
 
-    window.location.href = "booking-confirmation.html";
+    /* payment is required right away: skip the dashboard entirely */
+    window.location.href = "payment.html";
   }
 
   /* ---------- init ---------- */
@@ -401,7 +381,6 @@
     slotsBox = document.getElementById("timeSlots");
     timeHint = document.getElementById("timeHint");
     sumProcedure = document.getElementById("sumProcedure");
-    sumDuration = document.getElementById("sumDuration");
     sumDate = document.getElementById("sumDate");
     sumTime = document.getElementById("sumTime");
 

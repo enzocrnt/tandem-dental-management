@@ -157,6 +157,14 @@
                     >
                       Request Reschedule
                     </button>
+
+                    <button
+                      type="button"
+                      class="btn btn-danger"
+                      id="cancelBtn"
+                    >
+                      Cancel Appointment
+                    </button>
                   </div>
                 </div>
               </section>
@@ -186,6 +194,7 @@
                     <li>
                       Reschedule requests must be sent at least 24 hours ahead.
                     </li>
+                    <li>You can cancel anytime. No clinic approval needed.</li>
                   </ul>
                 </div>
               </section>
@@ -234,6 +243,7 @@
           confirmed: { cls: "badge-success", label: "Confirmed" },
           completed: { cls: "badge-info", label: "Completed" },
           cancelled: { cls: "badge-danger", label: "Cancelled" },
+          missed: { cls: "badge-danger", label: "Missed" },
         };
 
         var PAYMENT_BADGES = {
@@ -463,12 +473,13 @@
           }
 
           el("actionsCard").classList.remove("hidden");
+          el("cancelBtn").classList.remove("hidden");
 
           rescheduleBtn.classList.toggle("hidden", hasRequest);
 
           if (hasRequest) {
             hint.textContent =
-              "Your request is waiting for the clinic's decision.";
+              "Your reschedule request is waiting for the clinic's decision. You can still cancel the appointment.";
             return;
           }
 
@@ -481,26 +492,26 @@
 
           if (withinNoticePeriod) {
             hint.textContent =
-              "Reschedule requests must be sent at least 24 hours before your appointment.";
+              "Reschedule requests must be sent at least 24 hours before your appointment. You can still cancel anytime.";
           } else {
             hint.textContent =
-              "Need to make changes? Send a request to the clinic.";
+              "Request a new time from the clinic, or cancel anytime. Cancelling doesn't need approval.";
           }
         }
 
         function renderRequestNotice(appt) {
           var notice = el("requestNotice");
           var message = el("requestNoticeText");
-          var requestName;
+
+          if (appt.status === "cancelled") {
+            message.textContent = "This appointment has been cancelled.";
+            notice.classList.remove("hidden");
+            return;
+          }
 
           if (appt.request) {
-            requestName =
-              appt.request.type === "cancel" ? "cancellation" : "reschedule";
-
             message.textContent =
-              "Your " +
-              requestName +
-              " request has been sent. The clinic will review it shortly.";
+              "Your reschedule request has been sent. The clinic will review it shortly.";
 
             notice.classList.remove("hidden");
             return;
@@ -508,7 +519,7 @@
 
           if (appt.lastRequestDecision) {
             var decision = appt.lastRequestDecision;
-            requestName =
+            var requestName =
               decision.type === "cancel" ? "cancellation" : "reschedule";
 
             if (decision.decision === "approved") {
@@ -529,17 +540,82 @@
           notice.classList.add("hidden");
         }
 
+        /* ---------- full render ---------- */
+
+        function renderAll() {
+          var status =
+            STATUS_BADGES[appointment.status] || STATUS_BADGES.pending;
+          var payment =
+            PAYMENT_BADGES[appointment.paymentStatus] || PAYMENT_BADGES.unpaid;
+
+          /* a cancelled booking that was never paid needs no payment label */
+          var noPaymentNeeded =
+            appointment.status === "cancelled" &&
+            appointment.paymentStatus === "unpaid";
+
+          el("dtProcedureTitle").textContent = appointment.procedure;
+          el("dtIdLine").textContent = "Appointment ID: " + appointment.id;
+          setBadge("dtStatusBadge", status);
+          setBadge("dtPaymentBadge", payment);
+          el("dtPaymentBadge").classList.toggle("hidden", noPaymentNeeded);
+
+          el("dtProcedure").textContent = appointment.procedure;
+          el("dtDate").textContent = formatLongDate(appointment.date);
+          el("dtTime").textContent = appointment.time;
+          el("dtFee").textContent = formatPeso(appointment.fee);
+          el("dtPaymentText").textContent = noPaymentNeeded
+            ? "Not required"
+            : payment.label;
+          el("dtNotes").textContent = appointment.notes
+            ? appointment.notes
+            : "No notes added.";
+
+          renderTimeline(appointment);
+          renderActions(appointment);
+          renderRequestNotice(appointment);
+        }
+
+        /* ---------- modal ---------- */
+
+        function cancelText(appt) {
+          var base =
+            "Your appointment will be cancelled right away and the time slot will open up again.";
+
+          if (appt.paymentStatus === "paid") {
+            return (
+              base +
+              " Your consultation fee has already been paid, so please contact the clinic about it."
+            );
+          }
+
+          if (appt.paymentStatus === "for-verification") {
+            return (
+              base +
+              " Your payment proof is still under review, so please contact the clinic about it."
+            );
+          }
+
+          return base;
+        }
+
         function openModal(type) {
           pendingRequestType = type;
 
+          var confirmBtn = el("modalConfirm");
+
           if (type === "cancel") {
-            el("modalTitle").textContent = "Request cancellation?";
-            el("modalText").textContent =
-              "The clinic will review your request before the appointment is cancelled.";
+            el("modalTitle").textContent = "Cancel this appointment?";
+            el("modalText").textContent = cancelText(appointment);
+            el("modalCancel").textContent = "Keep Appointment";
+            confirmBtn.textContent = "Cancel Appointment";
+            confirmBtn.className = "btn btn-danger";
           } else {
             el("modalTitle").textContent = "Request a reschedule?";
             el("modalText").textContent =
               "The clinic will review your request and get back to you with a new schedule.";
+            el("modalCancel").textContent = "Go Back";
+            confirmBtn.textContent = "Send Request";
+            confirmBtn.className = "btn btn-primary";
           }
 
           el("requestModal").classList.add("show");
@@ -551,20 +627,34 @@
 
         function sendRequest() {
           appointment.request = {
-            type: pendingRequestType,
+            type: "reschedule",
             requestedAt: new Date().toISOString(),
           };
 
           save("tandemAppointments", appointments);
           closeModal();
 
-          renderActions(appointment);
-          renderRequestNotice(appointment);
-          showToast(
-            pendingRequestType === "cancel"
-              ? "Cancellation request sent."
-              : "Reschedule request sent.",
-          );
+          renderAll();
+          showToast("Reschedule request sent.");
+        }
+
+        /* cancelling needs no clinic approval: it takes effect immediately */
+        function cancelAppointment() {
+          appointment.status = "cancelled";
+          appointment.request = null;
+          appointment.lastRequestDecision = null;
+
+          appointment.history = appointment.history || [];
+          appointment.history.push({
+            text: "Appointment cancelled by the patient",
+            at: new Date().toISOString(),
+          });
+
+          save("tandemAppointments", appointments);
+          closeModal();
+
+          renderAll();
+          showToast("Appointment cancelled.");
         }
 
         /* ---------- init ---------- */
@@ -591,37 +681,26 @@
             return;
           }
 
-          /* fill details */
-          var status =
-            STATUS_BADGES[appointment.status] || STATUS_BADGES.pending;
-          var payment =
-            PAYMENT_BADGES[appointment.paymentStatus] || PAYMENT_BADGES.unpaid;
-
-          el("dtProcedureTitle").textContent = appointment.procedure;
-          el("dtIdLine").textContent = "Appointment ID: " + appointment.id;
-          setBadge("dtStatusBadge", status);
-          setBadge("dtPaymentBadge", payment);
-
-          el("dtProcedure").textContent = appointment.procedure;
-          el("dtDate").textContent = formatLongDate(appointment.date);
-          el("dtTime").textContent = appointment.time;
-          el("dtFee").textContent = formatPeso(appointment.fee);
-          el("dtPaymentText").textContent = payment.label;
-          el("dtNotes").textContent = appointment.notes
-            ? appointment.notes
-            : "No notes added.";
-
-          renderTimeline(appointment);
-          renderActions(appointment);
-          renderRequestNotice(appointment);
+          renderAll();
 
           /* events */
           el("rescheduleBtn").addEventListener("click", function () {
             openModal("reschedule");
           });
 
+          el("cancelBtn").addEventListener("click", function () {
+            openModal("cancel");
+          });
+
           el("modalCancel").addEventListener("click", closeModal);
-          el("modalConfirm").addEventListener("click", sendRequest);
+
+          el("modalConfirm").addEventListener("click", function () {
+            if (pendingRequestType === "cancel") {
+              cancelAppointment();
+            } else {
+              sendRequest();
+            }
+          });
 
           el("requestModal").addEventListener("click", function (event) {
             if (event.target === el("requestModal")) closeModal();

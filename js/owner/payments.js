@@ -1,7 +1,7 @@
 /* =====================================
    TanDEM - OWNER PAYMENTS
-   Overview of every consultation fee. Cancelled, unpaid
-   appointments are left out.
+   Overview of every consultation fee. Cancelled appointments
+   are left out unless their payment was already verified.
 ===================================== */
 
 (function () {
@@ -95,8 +95,9 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    /* a cancelled appointment only stays here if its payment was verified */
     rows = TD.getAppointments().filter(function (a) {
-      return !(a.status === "cancelled" && a.paymentStatus === "unpaid");
+      return !(a.status === "cancelled" && a.paymentStatus !== "paid");
     });
 
     renderStats();

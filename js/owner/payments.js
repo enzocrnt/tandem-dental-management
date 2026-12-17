@@ -95,8 +95,12 @@
         "<td>" + esc(TD.formatPeso(TD.billTotal(a))) +
         '<span class="table-subtext">' + (a.bill ? "Visit bill" : "Consultation fee") + "</span></td>" +
         "<td>" + TD.paymentBadge(a) + "</td>" +
-        '<td><a href="#" class="text-link" data-go="' + (verify ? "appointments/payment-verification.html" : "appointments/appointment-details.html") +
-        '" data-id="' + esc(a.id) + '">' + (verify ? "Verify" : "View") + "</a></td>" +
+        '<td><div class="row-actions">' +
+        '<a href="#" class="text-link" data-go="appointments/appointment-details.html" data-id="' + esc(a.id) + '">View Appointment</a>' +
+        (verify
+          ? '<a href="#" class="text-link" data-go="appointments/payment-verification.html" data-id="' + esc(a.id) + '">Verify</a>'
+          : "") +
+        "</div></td>" +
         "</tr>"
       );
     }).join("");
@@ -104,9 +108,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     /* a cancelled appointment only stays here if its payment was verified */
-    rows = TD.getAppointments().filter(function (a) {
-      return !(a.status === "cancelled" && a.paymentStatus !== "paid");
-    });
+    rows = TD.getAppointments().filter(TD.inPayments);
 
     if (focusId) el("searchInput").value = focusId;
 

@@ -432,6 +432,16 @@
     return a.paymentStatus === "paid" ? Number(a.fee || 0) : 0;
   }
 
+  /* Payments lists every appointment except cancelled ones that were never paid */
+  function inPayments(a) {
+    return !(a.status === "cancelled" && a.paymentStatus !== "paid");
+  }
+
+  /* Payments page opened on one appointment (search filled, row highlighted) */
+  function paymentsUrl(id) {
+    return url("payments/payments.html?appt=" + encodeURIComponent(id));
+  }
+
   /* -₱800.00 shows as −₱800.00 */
   function formatSignedPeso(amount) {
     var n = Number(amount || 0);
@@ -936,6 +946,7 @@
     formatPeso: formatPeso, timeAgo: timeAgo, timeToMinutes: timeToMinutes,
     formatSignedPeso: formatSignedPeso,
     billTotal: billTotal, amountPaid: amountPaid,
+    inPayments: inPayments, paymentsUrl: paymentsUrl,
     escapeHtml: escapeHtml, initials: initials,
     url: url, getSelectedId: getSelectedId, open: open,
     getAppointments: getAppointments, saveAppointments: saveAppointments,

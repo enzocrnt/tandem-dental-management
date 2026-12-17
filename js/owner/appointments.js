@@ -83,7 +83,10 @@
         "<td>" + esc(a.procedure) + "</td>" +
         "<td>" + TD.statusBadge(a) + "</td>" +
         "<td>" + TD.paymentBadge(a) + "</td>" +
-        '<td><a href="#" class="text-link" data-view="' + esc(a.id) + '">View</a></td>' +
+        '<td><div class="row-actions">' +
+        '<a href="#" class="text-link" data-view="' + esc(a.id) + '">View</a>' +
+        (TD.inPayments(a) ? '<a href="' + esc(TD.paymentsUrl(a.id)) + '" class="text-link">Payment</a>' : "") +
+        "</div></td>" +
         "</tr>"
       );
     }).join("");

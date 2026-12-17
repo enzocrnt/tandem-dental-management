@@ -432,6 +432,8 @@
     flex-wrap: wrap;
 }
 
+.row-actions .text-link + .text-link { margin-left: 8px; }
+
 .show-all,
 .link-button {
     border: 0;

@@ -314,6 +314,7 @@
   function resetDemo() {
     save(KEYS.appointments, seedAppointments());
     save(KEYS.blocked, []);
+    save(KEYS.patientRequests, []);
     save(KEYS.patient, DEFAULT_PATIENT);
 
     try {
@@ -870,7 +871,8 @@
   }
 
   function savePatientRequest(data) {
-    if (!data || !data.patientId) {
+    /* portal requests may come from a patient not yet in the directory */
+    if (!data || (!data.patientId && !data.patientName)) {
       throw new Error("A patient must be selected.");
     }
 

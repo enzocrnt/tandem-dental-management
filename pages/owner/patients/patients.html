@@ -78,15 +78,15 @@
                     type="search"
                     id="patientSearch"
                     class="form-control"
-                    placeholder="Search name, patient ID or email"
+                    placeholder="Search name, phone or email"
                     autocomplete="off"
                 >
 
                 <div class="toolbar-group">
                     <select id="patientSort" class="form-control">
-                        <option value="name">Sort: Name</option>
-                        <option value="newest">Newest First</option>
-                        <option value="oldest">Oldest First</option>
+                        <option value="name">Sort: Name (A to Z)</option>
+                        <option value="visit">Sort: Last visit</option>
+                        <option value="count">Sort: Most appointments</option>
                     </select>
 
                     <button type="button" class="btn btn-outline btn-sm" id="clearPatientFilters">

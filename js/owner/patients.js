@@ -62,12 +62,20 @@
 
   function render() {
     var q = key(el("patientSearch").value), sort = el("patientSort").value;
+    var digits = q.replace(/\D/g, "");
     var rows = patients.filter(function (p) {
-      return key([p.name, p.id, p.email, p.phone].join(" ")).indexOf(q) !== -1;
+      /* phone matches with or without spaces, e.g. 0919468 finds 0919 468 1023 */
+      return key([p.name, p.email, p.phone].join(" ")).indexOf(q) !== -1 ||
+        (digits.length > 2 && String(p.phone || "").replace(/\D/g, "").indexOf(digits) !== -1);
     }).sort(function (a, b) {
-      if (sort === "name") return String(a.name).localeCompare(String(b.name));
-      var d = new Date(a.createdAt) - new Date(b.createdAt);
-      return sort === "newest" ? -d : d;
+      var byName = String(a.name).localeCompare(String(b.name));
+      if (sort === "count") return mine(b).length - mine(a).length || byName;
+      if (sort === "visit") {
+        var la = lastVisit(a), lb = lastVisit(b);
+        if (!la || !lb) return (la ? -1 : 0) + (lb ? 1 : 0) || byName; /* never visited goes last */
+        return (lb.date > la.date ? 1 : lb.date < la.date ? -1 : 0) || byName;
+      }
+      return byName;
     });
     el("patientsTable").innerHTML = rows.map(function (p) {
       return '<tr class="patient-row" data-id="' + esc(p.id) + '"><td class="table-patient">' + esc(p.name) + "</td><td>" + esc(p.email || "—") + "</td><td>" + esc(p.phone || "—") +

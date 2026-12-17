@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | TanDEM</title>
+
+    <link rel="stylesheet" href="../../../css/style.css">
+    <link rel="stylesheet" href="../../../css/components.css">
+    <link rel="stylesheet" href="../../../css/owner.css">
+    <link rel="stylesheet" href="../../../css/owner-operations.css">
+</head>
+
+<body data-nav="reports" data-owner-base="../">
+
+<div class="page-container">
+
+    <div id="ownerHeader"></div>
+
+    <main class="content-container">
+
+        <section class="dashboard-heading">
+            <div>
+                <h1>Reports</h1>
+                <p>How the clinic is doing: income, visits and no-shows.</p>
+            </div>
+
+            <div class="form-group report-range">
+                <label class="form-label" for="rangeSelect">Period</label>
+                <select id="rangeSelect" class="form-control">
+                    <option value="month">This month</option>
+                    <option value="last-month">Last month</option>
+                    <option value="3m">Last 3 months</option>
+                    <option value="year">This year</option>
+                    <option value="all">All time</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Fees Collected</div>
+                    <div class="stat-value" id="kRevenue">₱0.00</div>
+                    <div class="stat-caption" id="kRevenueCaption">0 payments verified</div>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Completed Visits</div>
+                    <div class="stat-value" id="kCompleted">0</div>
+                    <div class="stat-caption" id="kCompletedCaption">0 patients</div>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">No-Show Rate</div>
+                    <div class="stat-value" id="kNoShow">0%</div>
+                    <div class="stat-caption" id="kNoShowCaption">0 missed</div>
+                </div>
+            </div>
+            <div class="card stat-card">
+                <div>
+                    <div class="stat-label">Cancelled</div>
+                    <div class="stat-value" id="kCancelled">0</div>
+                    <div class="stat-caption">By patient or clinic</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-grid">
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="section-title">Fees Collected by Month</h2>
+                        <p class="section-description">Verified payments over the last 6 months.</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="bar-list" id="monthBars"></div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="section-title">Procedures Done</h2>
+                        <p class="section-description" id="procCaption">Completed visits in this period.</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="bar-list" id="procBars"></div>
+                </div>
+            </section>
+        </section>
+
+    </main>
+
+</div>
+
+<script src="../../../js/shared/clinic-settings.js"></script>
+<script src="../../../js/shared/storage.js"></script>
+<script src="../../../js/shared/owner-layout.js"></script>
+<script src="../../../js/owner/reports.js"></script>
+
+</body>
+</html>

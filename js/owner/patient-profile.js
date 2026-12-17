@@ -139,9 +139,28 @@
             (d[0] === "rx" && x.directions ? '<span class="text-muted">' + esc(x.directions) + "</span>" : "") +
             (d[0] === "cert" && x.remarks ? '<span class="text-muted">' + esc(x.remarks) + "</span>" : "");
         }) + "</div>";
-      }).join("") + "</div>";
+      }).join("") + "</div>" + requestsBox();
     }
   };
+
+  /* the patient's document requests, each linking to its spot on the Document Requests page */
+  var REQUEST_TYPES = { record: "Dental record", certificate: "Certificate", prescription: "Prescription", other: "Other" };
+  function requestsBox() {
+    var mine = (TD.getPatientRequests() || []).filter(function (r) {
+      return r.patientId === p.id || (!r.patientId && r.patientName === p.name);
+    }).reverse();
+    return '<div class="overview-box mt-20">' +
+      head("Document requests", button("Document Requests →", "requests", "", "btn-soft")) +
+      entries(mine, function (r) {
+        var status = r.status || "pending";
+        var cls = status === "approved" ? "badge-success" : status === "declined" ? "badge-danger" : "badge-warning";
+        return line("<strong>" + esc(REQUEST_TYPES[r.type] || "Other") + '</strong> <span class="text-muted">· ' +
+          esc(TD.formatDate(String(r.date || r.createdAt).slice(0, 10))) + '</span> <span class="badge ' + cls + '">' +
+          esc(status.charAt(0).toUpperCase() + status.slice(1)) + "</span>",
+          button("Review", "requests", r.id, "btn-soft")) +
+          (r.details ? '<span class="text-muted">' + esc(r.details) + "</span>" : "");
+      }) + "</div>";
+  }
 
   function slug(t) { return t.toLowerCase().replace(/ /g, "-"); }
   function tabFromHash() {
@@ -277,6 +296,9 @@
     quick: function (kind) {
       showTab(kind === "note" ? "Notes" : "Documents");
       actions[kind]();
+    },
+    requests: function (id) {
+      window.location.href = TD.url("request-forms/request-forms.html" + (id ? "?request=" + encodeURIComponent(id) : ""));
     },
     appt: function (id) { TD.open("appointments/appointment-details.html", id); },
     info: function () { form("Edit patient", INFO, p, function (d) { p = TD.savePatient(Object.assign({}, p, d)); }); },

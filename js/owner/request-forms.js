@@ -61,8 +61,8 @@
     }
 
     /* open the patient's profile; kind "rx" or "cert" also opens that form there,
-       and saving it marks this request approved */
-    function openPatient(request, kind) {
+       and saving it marks this request approved. section picks a profile tab. */
+    function openPatient(request, kind, section) {
         const patient = findPatient(request);
         if (!patient) {
             TD.toast("No patient record found for " + getPatientName(request) + ".");
@@ -72,7 +72,8 @@
         if (kind) {
             sessionStorage.setItem("tandemFulfilRequest", JSON.stringify({ id: request.id, kind }));
         }
-        window.location.href = TD.url("patients/patient-profile.html" + (kind ? "#documents" : ""));
+        const hash = kind ? "documents" : section;
+        window.location.href = TD.url("patients/patient-profile.html" + (hash ? "#" + hash : ""));
     }
 
     /* status as a colored badge, like on the patient side */
@@ -129,12 +130,20 @@
                         <td>${formatDate(request.date || request.createdAt)}</td>
                         <td>${statusBadge(status)}</td>
                         <td>
-                            <button
-                                type="button"
-                                class="btn btn-outline btn-sm"
-                                data-view="${escapeHTML(id)}">
-                                View
-                            </button>
+                            <div class="row-actions">
+                                <button
+                                    type="button"
+                                    class="btn btn-outline btn-sm"
+                                    data-view="${escapeHTML(id)}">
+                                    View
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-outline btn-sm"
+                                    data-docs="${escapeHTML(id)}">
+                                    Patient Documents
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -260,11 +269,19 @@
                         id="saveRequestNotes">
                         Save Notes
                     </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-outline"
+                        id="openDocuments">
+                        Patient Documents
+                    </button>
                 </div>
             </div>
         `;
 
         $("openPatient").addEventListener("click", () => openPatient(request));
+        $("openDocuments").addEventListener("click", () => openPatient(request, "", "documents"));
 
         if (showFulfil) {
             $("fulfilRequest").addEventListener("click", () => {
@@ -315,6 +332,13 @@
             return;
         }
 
+        const docsButton = event.target.closest("[data-docs]");
+        if (docsButton) {
+            const request = requests.find(r => String(r.id) === String(docsButton.dataset.docs));
+            if (request) openPatient(request, "", "documents");
+            return;
+        }
+
         const button = event.target.closest("[data-view]");
         if (!button) return;
 
@@ -331,4 +355,13 @@
     $("requestStatusFilter").addEventListener("change", render);
 
     loadRequests();
+
+    /* the patient profile links here with ?request=<id> to open that request */
+    const linked = new URLSearchParams(window.location.search).get("request");
+    const linkedRequest = linked && requests.find(r => String(r.id) === linked);
+    if (linkedRequest) {
+        selectedRequestId = linkedRequest.id;
+        renderDetails(linkedRequest);
+        $("requestDetails").scrollIntoView({ block: "start" });
+    }
 })();

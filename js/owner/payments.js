@@ -1,7 +1,9 @@
 /* =====================================
    TanDEM - OWNER PAYMENTS
-   Overview of every consultation fee. Cancelled appointments
-   are left out unless their payment was already verified.
+   Overview of every consultation fee and visit bill. Once a visit
+   is billed, its amount is the bill total (paid in full at the clinic).
+   Cancelled appointments are left out unless their payment was
+   already verified.
 ===================================== */
 
 (function () {
@@ -28,12 +30,16 @@
     return items.reduce(function (total, a) { return total + Number(a.fee || 0); }, 0);
   }
 
+  function sumPaid(items) {
+    return items.reduce(function (total, a) { return total + TD.amountPaid(a); }, 0);
+  }
+
   function renderStats() {
     var paid = rows.filter(function (a) { return a.paymentStatus === "paid"; });
     var waiting = rows.filter(function (a) { return a.paymentStatus === "for-verification"; });
     var unpaid = rows.filter(function (a) { return a.paymentStatus === "unpaid"; });
 
-    el("statCollected").textContent = TD.formatPeso(sum(paid));
+    el("statCollected").textContent = TD.formatPeso(sumPaid(paid));
     el("statCollectedCaption").textContent = paid.length + (paid.length === 1 ? " payment" : " payments") + " verified";
     el("statWaiting").textContent = TD.formatPeso(sum(waiting));
     el("statWaitingCaption").textContent = waiting.length + (waiting.length === 1 ? " proof" : " proofs") + " submitted";
@@ -83,7 +89,8 @@
         '<span class="table-subtext">' + esc(TD.formatDate(a.date)) + " · " + esc(a.procedure) + "</span></td>" +
         "<td>" + esc(TD.patientName(a)) + "</td>" +
         "<td>" + esc(p.method || "—") + "</td>" +
-        "<td>" + esc(TD.formatPeso(a.fee)) + "</td>" +
+        "<td>" + esc(TD.formatPeso(TD.billTotal(a))) +
+        '<span class="table-subtext">' + (a.bill ? "Visit bill" : "Consultation fee") + "</span></td>" +
         "<td>" + TD.paymentBadge(a) + "</td>" +
         '<td><a href="#" class="text-link" data-go="' + (verify ? "appointments/payment-verification.html" : "appointments/appointment-details.html") +
         '" data-id="' + esc(a.id) + '">' + (verify ? "Verify" : "View") + "</a></td>" +

@@ -70,7 +70,8 @@
     var missed = visits.filter(function (a) { return a.status === "missed"; });
     var cancelled = all.filter(function (a) { return a.status === "cancelled" && inRange(a.date, r); });
 
-    var revenue = paid.reduce(function (t, a) { return t + Number(a.fee || 0); }, 0);
+    /* counts the whole visit bill once billed, otherwise the consultation fee */
+    var revenue = paid.reduce(function (t, a) { return t + TD.amountPaid(a); }, 0);
     el("kRevenue").textContent = TD.formatPeso(revenue);
     el("kRevenueCaption").textContent = plural(paid.length, "payment") + " verified";
 
@@ -94,7 +95,7 @@
       months.push({
         label: MONTH_NAMES[d.getMonth()] + " " + d.getFullYear(),
         value: all.filter(function (a) { return paidDate(a).slice(0, 7) === key; })
-          .reduce(function (t, a) { return t + Number(a.fee || 0); }, 0)
+          .reduce(function (t, a) { return t + TD.amountPaid(a); }, 0)
       });
     }
     el("monthBars").innerHTML = bars(months, TD.formatPeso);

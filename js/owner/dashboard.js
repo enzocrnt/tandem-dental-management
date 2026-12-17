@@ -22,8 +22,9 @@
     return n + " " + word + (n === 1 ? "" : "s");
   }
 
+  /* the bill total once a visit is billed, otherwise the consultation fee */
   function sumFees(items) {
-    return items.reduce(function (total, a) { return total + Number(a.fee || 0); }, 0);
+    return items.reduce(function (total, a) { return total + TD.amountPaid(a); }, 0);
   }
 
   /* ---------- stats ---------- */

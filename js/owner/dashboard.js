@@ -1,8 +1,8 @@
 /* =====================================
    TanDEM - OWNER DASHBOARD
    Reads tandemAppointments, tandemPatients and
-   tandemPatientRequests. Notifications come from the
-   shared owner layout (TD.ownerNotifications).
+   tandemPatientRequests. Notifications live in the
+   header bell (shared owner layout).
 ===================================== */
 
 (function () {
@@ -31,17 +31,12 @@
 
   function renderStats() {
     var c = TD.counts(list);
-    var docs = TD.pendingDocRequests().length;
 
+    /* every card is a queue waiting on the owner and opens that queue */
     el("statBookings").textContent = c.pendingBookings;
-    el("statRequests").textContent = c.pendingRequests + docs;
-    el("statRequestsCaption").textContent =
-      plural(c.pendingRequests, "reschedule") + " · " + plural(docs, "document");
-    el("statToday").textContent = c.today;
+    el("statReschedules").textContent = c.pendingRequests;
+    el("statDocRequests").textContent = TD.pendingDocRequests().length;
     el("statPayments").textContent = c.toVerify;
-
-    /* send the card to whichever queue has something waiting */
-    if (!c.pendingRequests && docs) el("statRequestsLink").href = "request-forms/request-forms.html";
 
     document.querySelectorAll("[data-icon]").forEach(function (box) {
       box.innerHTML = TD.icon(box.getAttribute("data-icon"));
@@ -107,6 +102,10 @@
     var rows = list
       .filter(function (a) { return a.date === today && a.status !== "cancelled"; })
       .sort(function (a, b) { return TD.timeToMinutes(a.time) - TD.timeToMinutes(b.time); });
+
+    el("todayCaption").textContent = rows.length
+      ? plural(rows.length, "patient") + " scheduled today."
+      : "No patients scheduled today.";
 
     if (currentFilter !== "all") {
       rows = rows.filter(function (a) { return a.status === currentFilter; });
@@ -177,9 +176,10 @@
         '<div class="mini-item">' +
         '<div class="date-chip"><span class="month">' + TD.MONTHS[d.getMonth()] + "</span>" +
         '<span class="day">' + d.getDate() + "</span></div>" +
-        '<div class="mini-info"><div class="mini-title">' + esc(TD.patientName(a)) + " · " + esc(a.procedure) + "</div>" +
-        '<div class="mini-meta">' + esc(TD.formatLongDate(a.date)) + " · " + esc(a.time) + "</div></div>" +
-        TD.statusBadge(a) +
+        /* the date is on the chip, so the narrow side card only adds the time (and flags pending bookings) */
+        '<div class="mini-info"><div class="mini-title">' + esc(TD.patientName(a)) + "</div>" +
+        '<div class="mini-meta">' + esc(a.procedure) + " · " + esc(a.time) +
+        (a.status === "pending" ? " · Pending" : "") + "</div></div>" +
         '<a href="#" class="text-link" data-view="' + esc(a.id) + '">View</a>' +
         "</div>"
       );
@@ -268,17 +268,6 @@
     more.setAttribute("aria-expanded", showAllActions ? "true" : "false");
   }
 
-  /* ---------- notifications ---------- */
-
-  function renderNotifications() {
-    var events = TD.ownerNotifications().slice(0, 4);
-    var box = el("notificationList");
-
-    box.innerHTML = events.length
-      ? events.map(TD.notificationHtml).join("")
-      : '<div class="empty-state"><p>No new notifications.</p></div>';
-  }
-
   /* ---------- init ---------- */
 
   function renderAll() {
@@ -287,7 +276,6 @@
     renderToday();
     renderUpcoming();
     renderActions();
-    renderNotifications();
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -314,12 +302,6 @@
       var quick = event.target.closest("[data-quick]");
       if (quick) {
         runQuick(quick.getAttribute("data-quick"), quick.getAttribute("data-id"));
-        return;
-      }
-
-      if (event.target.closest("[data-open-notifications]")) {
-        event.stopPropagation();
-        TD.toggleNotifications(true);
         return;
       }
 

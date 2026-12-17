@@ -38,22 +38,22 @@
                 <div class="icon-box icon-green" data-icon="appointments"></div>
             </a>
 
-            <a href="requests/rescheduling-requests.html" class="card stat-card stat-link" id="statRequestsLink">
+            <a href="requests/rescheduling-requests.html" class="card stat-card stat-link">
                 <div>
-                    <div class="stat-label">Pending Requests</div>
-                    <div class="stat-value" id="statRequests">0</div>
-                    <div class="stat-caption" id="statRequestsCaption">Reschedule and documents</div>
+                    <div class="stat-label">Reschedule Requests</div>
+                    <div class="stat-value" id="statReschedules">0</div>
+                    <div class="stat-caption">Asking for a new schedule</div>
                 </div>
-                <div class="icon-box icon-orange" data-icon="documents"></div>
+                <div class="icon-box icon-orange" data-icon="clock"></div>
             </a>
 
-            <a href="schedule/schedule.html" class="card stat-card stat-link">
+            <a href="request-forms/request-forms.html" class="card stat-card stat-link">
                 <div>
-                    <div class="stat-label">Today's Appointments</div>
-                    <div class="stat-value" id="statToday">0</div>
-                    <div class="stat-caption" id="statTodayCaption">Scheduled for today</div>
+                    <div class="stat-label">Document Requests</div>
+                    <div class="stat-value" id="statDocRequests">0</div>
+                    <div class="stat-caption">Asked for by patients</div>
                 </div>
-                <div class="icon-box icon-blue" data-icon="clock"></div>
+                <div class="icon-box icon-blue" data-icon="documents"></div>
             </a>
 
             <a href="appointments/payment-verification.html" class="card stat-card stat-link">
@@ -97,7 +97,7 @@
                     <div class="card-header">
                         <div>
                             <h2 class="section-title">Today's Appointments</h2>
-                            <p class="section-description">Overview of your scheduled patients.</p>
+                            <p class="section-description" id="todayCaption">No patients scheduled today.</p>
                         </div>
                         <a href="appointments/appointments.html" class="text-link">View All →</a>
                     </div>
@@ -128,18 +128,6 @@
                     </div>
                 </section>
 
-                <section class="card">
-                    <div class="card-header">
-                        <div>
-                            <h2 class="section-title">Upcoming Appointments</h2>
-                            <p class="section-description">Your next scheduled appointments.</p>
-                        </div>
-                        <a href="schedule/schedule.html" class="text-link">View Schedule →</a>
-                    </div>
-
-                    <div id="upcomingList"></div>
-                </section>
-
             </div>
 
             <div class="dashboard-side">
@@ -159,11 +147,14 @@
 
                 <section class="card">
                     <div class="card-header">
-                        <h2 class="section-title">Notifications</h2>
-                        <button type="button" class="text-link link-button" data-open-notifications>View All</button>
+                        <div>
+                            <h2 class="section-title">Upcoming Appointments</h2>
+                            <p class="section-description">Your next scheduled appointments.</p>
+                        </div>
+                        <a href="schedule/schedule.html" class="text-link">View Schedule →</a>
                     </div>
 
-                    <div id="notificationList"></div>
+                    <div id="upcomingList"></div>
                 </section>
 
             </div>

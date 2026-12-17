@@ -10,6 +10,23 @@
 
   var TD = window.TD;
 
+  /* ---------- owner session ----------
+     No session -> owner login, then back to this page. */
+  if (!TD.load(TD.KEYS.ownerSession, null)) {
+    var here = window.location.pathname.split("/pages/owner/")[1] || "dashboard.html";
+    window.location.replace(TD.url("login.html") + "?next=" + encodeURIComponent(here));
+    return;
+  }
+
+  function logout() {
+    try {
+      localStorage.removeItem(TD.KEYS.ownerSession);
+    } catch (e) {
+      /* storage unavailable: mockup keeps working */
+    }
+    window.location.href = TD.url("login.html");
+  }
+
   /* ---------- paid bookings only ----------
      Owner pages see walk-ins (booked by the clinic) and portal
      bookings once proof of payment has been sent. Unpaid ones stay
@@ -343,7 +360,7 @@
         "<span>TanDEM</span>" +
       "</a>" +
       '<nav class="sidebar-nav" aria-label="Owner navigation">' + links + "</nav>" +
-      '<a href="' + TD.url("../patient/login.html") + '" class="sidebar-link sidebar-logout">' +
+      '<a href="' + TD.url("login.html") + '" class="sidebar-link sidebar-logout" id="logoutLink">' +
         icon("logout") + "<span>Log Out</span></a>";
 
     var topbar = document.createElement("header");
@@ -394,6 +411,11 @@
 
     backdrop.addEventListener("click", function () {
       document.body.classList.remove("sidebar-open");
+    });
+
+    document.getElementById("logoutLink").addEventListener("click", function (event) {
+      event.preventDefault();
+      logout();
     });
 
     var panel = document.getElementById("notifyPanel");

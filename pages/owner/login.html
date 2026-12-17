@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clinic Log In | TanDEM</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/components.css" />
+    <link rel="stylesheet" href="../../css/auth.css" />
+  </head>
+
+  <body data-owner-base="">
+    <div class="auth-shell">
+      <!-- BRAND PANEL -->
+      <aside class="auth-aside">
+        <a href="login.html" class="auth-brand">
+          <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+          <span>TanDEM</span>
+        </a>
+
+        <div>
+          <h2>Run the clinic from one dashboard.</h2>
+
+          <p>
+            Review bookings, verify payments and keep patient records in one
+            place.
+          </p>
+
+          <ul class="auth-points">
+            <li>Approve bookings and reschedule requests</li>
+            <li>Verify payments and track fees collected</li>
+            <li>Keep charts, notes and documents per patient</li>
+          </ul>
+        </div>
+
+        <small data-clinic="clinicName">M.B. Tan Dental Clinic</small>
+      </aside>
+
+      <!-- LOGIN FORM -->
+      <main class="auth-main">
+        <div class="auth-card">
+
+          <a href="login.html" class="auth-mobile-brand">
+            <img src="../../assets/images/logo.png" alt="TanDEM Logo" />
+            <span>TanDEM</span>
+          </a>
+
+          <h1>Clinic log in</h1>
+          <p class="auth-sub">For the clinic owner and staff.</p>
+
+          <form id="ownerLoginForm" class="auth-form" novalidate>
+
+            <div class="alert alert-danger hidden" id="formAlert" role="alert"></div>
+
+            <div class="form-group" id="emailGroup">
+              <label class="form-label required" for="email">Email Address</label>
+              <input type="email" id="email" class="form-control" placeholder="owner@email.com" autocomplete="username" />
+              <span class="form-error">Please enter your email address.</span>
+            </div>
+
+            <div class="form-group" id="passwordGroup">
+              <label class="form-label required" for="password">Password</label>
+              <div class="input-wrap">
+                <input type="password" id="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" />
+                <button type="button" class="input-toggle" id="togglePassword" aria-pressed="false">Show</button>
+              </div>
+              <span class="form-error">Please enter your password.</span>
+            </div>
+
+            <p class="form-hint demo-hint">
+              Demo account: <strong>owner@tandem.test</strong> · <strong>tandem123</strong>
+            </p>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Log In</button>
+          </form>
+
+          <p class="auth-links">
+            Not clinic staff?
+            <a href="../patient/login.html">Patient log in</a>
+          </p>
+
+        </div>
+      </main>
+    </div>
+
+    <script src="../../js/shared/clinic-settings.js"></script>
+    <script src="../../js/shared/storage.js"></script>
+    <script src="../../js/owner/login.js"></script>
+  </body>
+</html>

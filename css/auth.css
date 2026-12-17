@@ -609,3 +609,7 @@
     transition: none !important;
   }
 }
+
+.demo-hint {
+    margin: -4px 0 14px;
+}

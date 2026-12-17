@@ -45,6 +45,7 @@
   procedures: "tandemProcedures",
   blocked: "tandemBlockedDates",
   version: "tandemBaselineVersion",
+  ownerSession: "tandemOwnerSession",
 
   patients: "tandemPatients",
   medicalHistory: "tandemMedicalHistory",

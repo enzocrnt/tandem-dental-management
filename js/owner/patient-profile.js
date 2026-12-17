@@ -8,17 +8,19 @@
     ["medications", "Current medications", "area"], ["surgeries", "Surgeries / hospitalizations", "area"]];
   var CLINIC = window.TDClinic.get();
   var DOCTOR = CLINIC.doctorFullName, LICENSE = CLINIC.license;
-  var RX = [["date", "Date", "date", 1], ["medication", "Medication", "", 1], ["strength", "Strength"],
-    ["quantity", "Quantity"], ["directions", "Directions", "area", 1], ["status", "Status", ["draft", "issued"]]];
+  /* fields: [name, label, type, required, placeholder] */
+  var RX = [["date", "Date", "date", 1], ["medication", "Medication", "", 1, "e.g. Amoxicillin"], ["strength", "Strength", "", 0, "e.g. 500 mg"],
+    ["quantity", "Quantity", "", 0, "e.g. 21 capsules"], ["directions", "Directions", "area", 1, "e.g. Take 1 capsule every 8 hours for 7 days, after meals."]];
 
   function certFields() {
     var names = TD.getProcedures().filter(function (x) { return x.active; }).map(function (x) { return x.name; });
-    var optional = [""].concat(names);
-    return [["date", "Date", "date", 1], ["procedure1", "Procedure", optional, 1], ["procedure2", "2nd procedure (optional)", optional],
-      ["procedure3", "3rd procedure (optional)", optional], ["remarks", "Remarks", "area"], ["status", "Status", ["draft", "issued"]]];
+    return [["date", "Date", "date", 1], ["procedures", "Procedures done", { checks: names }, 1],
+      ["remarks", "Remarks", "area", 0, "e.g. Patient is advised to rest for one day and may return to school or work the next day."]];
   }
-  function procedures(c) { return [c.procedure1, c.procedure2, c.procedure3].filter(Boolean); }
-  var NOTE = [["subject", "Subject", "", 1], ["date", "Date", "date", 1], ["note", "Description", "area"], ["attachment", "Attachment", "file"]];
+  /* older certificates kept up to three procedure fields */
+  function procedures(c) { return c.procedures || [c.procedure1, c.procedure2, c.procedure3].filter(Boolean); }
+  var NOTE = [["subject", "Subject", "", 1, "e.g. Tooth sensitivity"], ["date", "Date", "date", 1],
+    ["note", "Description", "area", 0, "e.g. Sensitive to cold on the lower left molars. Recommended desensitizing toothpaste."], ["attachment", "Attachment", "file"]];
   var INFO = [["name", "Full name", "", 1], ["phone", "Phone"], ["email", "Email"], ["birthdate", "Date of Birth", "date"], ["address", "Address"],
     ["emergencyContact", "Emergency contact"], ["emergencyPhone", "Emergency phone"]];
 
@@ -86,10 +88,8 @@
       return '<div class="overview-grid">' + [["rx", "Prescriptions", TD.getPrescriptions(p.id)], ["cert", "Certificates", TD.getCertificates(p.id)]].map(function (d) {
         return '<div class="overview-box">' + head(d[1], add("New", d[0])) + entries(d[2].reverse(), function (x) {
           var title = d[0] === "cert" ? procedures(x).join(", ") : [x.medication, x.strength].filter(Boolean).join(" ");
-          var issued = x.status === "issued";
-          return line("<strong>" + esc(title) + '</strong> <span class="text-muted">· ' + esc(TD.formatDate(x.date)) + "</span> " +
-              '<span class="badge ' + (issued ? "badge-success" : "badge-neutral") + '">' + (issued ? "Issued" : "Draft") + "</span>",
-            (issued ? button("Print", d[0] + "Print", x.id, "btn-soft") : "") +
+          return line("<strong>" + esc(title) + '</strong> <span class="text-muted">· ' + esc(TD.formatDate(x.date)) + "</span>",
+            button("Print", d[0] + "Print", x.id, "btn-soft") +
             button("Edit", d[0], x.id, "btn-soft") + button("Delete", d[0] + "Delete", x.id, "btn-soft-danger")) +
             (d[0] === "rx" && x.directions ? '<span class="text-muted">' + esc(x.directions) + "</span>" : "") +
             (d[0] === "cert" && x.remarks ? '<span class="text-muted">' + esc(x.remarks) + "</span>" : "");
@@ -115,7 +115,14 @@
     box.innerHTML = '<div class="modal wide"><h3>' + esc(title) + "</h3>" + (extra || "") + '<form class="form-grid mt-20">' +
       fields.map(function (f) {
         var name = f[0], type = f[2], value = esc(values[name] || ""), req = f[3] ? " required" : "";
-        var attrs = ' class="form-control" name="' + name + '"' + req;
+        var attrs = ' class="form-control" name="' + name + '"' + req + (f[4] ? ' placeholder="' + esc(f[4]) + '"' : "");
+        if (type && type.checks) {
+          var picked = values[name] || [];
+          return '<div class="form-group full"><span class="form-label' + (f[3] ? " required" : "") + '">' + f[1] + '</span><div class="check-grid">' +
+            (type.checks.map(function (o) {
+              return '<label class="check-option"><input type="checkbox" name="' + name + '" value="' + esc(o) + '"' + (picked.indexOf(o) !== -1 ? " checked" : "") + "><span>" + esc(o) + "</span></label>";
+            }).join("") || '<span class="text-muted">No services set up yet.</span>') + "</div></div>";
+        }
         var input = Array.isArray(type)
           ? "<select" + attrs + ">" + type.map(function (o) { return "<option" + (o === values[name] ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select>"
           : type === "area" ? "<textarea" + attrs + ">" + value + "</textarea>"
@@ -151,9 +158,13 @@
       fields.forEach(function (f) {
         var input = e.target.elements[f[0]];
         if (f[2] === "file") { data[f[0]] = input.closest(".file-pick").dataset.value; return; }
+        if (f[2] && f[2].checks) {
+          data[f[0]] = Array.prototype.map.call(box.querySelectorAll('input[name="' + f[0] + '"]:checked'), function (c) { return c.value; });
+          return;
+        }
         data[f[0]] = input.value.trim();
       });
-      if (fields.some(function (f) { return f[3] && !data[f[0]]; })) return TD.toast("Please fill in the required fields.");
+      if (fields.some(function (f) { return f[3] && (!data[f[0]] || !data[f[0]].length); })) return TD.toast("Please fill in the required fields.");
       onSave(data);
       box.remove();
       render();
@@ -162,9 +173,10 @@
   }
 
   function documentForm(title, fields, list, id, save) {
-    var old = list.filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso(), status: "draft" };
-    form(title, fields, old, function (data) {
+    var old = list.filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso() };
+    form(title, fields, Object.assign({}, old, { procedures: procedures(old) }), function (data) {
       data.patientId = p.id;
+      data.status = "issued"; /* no drafts: every saved document can be printed */
       if (old.id) data.id = old.id;
       save(data);
       tab = "Documents";

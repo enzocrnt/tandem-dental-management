@@ -22,6 +22,9 @@
   var rows = [];
   var activeTab = "all";
 
+  /* opened from an appointment's "View in Payments" button */
+  var focusId = new URLSearchParams(window.location.search).get("appt") || "";
+
   function el(id) {
     return document.getElementById(id);
   }
@@ -84,7 +87,7 @@
       var verify = a.paymentStatus === "for-verification";
 
       return (
-        "<tr>" +
+        "<tr" + (a.id === focusId ? ' class="row-focus" id="focusRow"' : "") + ">" +
         '<td><span class="table-patient">' + esc(a.id) + "</span>" +
         '<span class="table-subtext">' + esc(TD.formatDate(a.date)) + " · " + esc(a.procedure) + "</span></td>" +
         "<td>" + esc(TD.patientName(a)) + "</td>" +
@@ -105,9 +108,14 @@
       return !(a.status === "cancelled" && a.paymentStatus !== "paid");
     });
 
+    if (focusId) el("searchInput").value = focusId;
+
     renderStats();
     renderTabs();
     renderTable();
+
+    var focusRow = el("focusRow");
+    if (focusRow) focusRow.scrollIntoView({ behavior: "smooth", block: "center" });
 
     el("tabs").addEventListener("click", function (event) {
       var tab = event.target.closest("[data-tab]");

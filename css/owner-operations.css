@@ -689,3 +689,7 @@ textarea.form-control {
     font-size: 11px;
     color: var(--danger);
 }
+
+/* PAYMENTS: row opened from an appointment */
+
+tbody tr.row-focus td { background: var(--primary-light); }

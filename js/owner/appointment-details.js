@@ -100,6 +100,13 @@
       html += '<button type="button" class="btn btn-primary btn-block mt-12" data-action="pay">Record Payment</button>';
     }
 
+    /* Payments lists everything except cancelled bookings that were never paid */
+    if (!(appt.status === "cancelled" && appt.paymentStatus !== "paid")) {
+      html +=
+        '<a class="btn btn-outline btn-block mt-12" href="' +
+        esc(TD.url("payments/payments.html?appt=" + encodeURIComponent(appt.id))) + '">View in Payments</a>';
+    }
+
     el("paymentInfo").innerHTML = html;
   }
 

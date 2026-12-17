@@ -31,7 +31,7 @@
   }
   /* section title with its action button on the right, same spot on every tab */
   function head(title, action) { return '<div class="section-head"><h3>' + title + "</h3>" + (action || "") + "</div>"; }
-  function edit(action) { return button("Edit", action, "", "btn-primary"); }
+  function edit(action) { return button("Edit", action, "", "btn-soft"); }
   function add(label, action) { return button("+ " + label, action, "", "btn-primary"); }
   function age(iso) {
     var b = new Date(iso + "T00:00:00"), now = new Date(), y = now.getFullYear() - b.getFullYear();
@@ -65,7 +65,7 @@
           return '<div class="appt-line"><span>' + esc(TD.formatDate(a.date) + " · " + a.time) + "<br><strong>" + esc(a.procedure) + "</strong></span>" +
             '<span class="appt-actions">' + TD.statusBadge(a) + button("View", "appt", a.id) + "</span></div>";
         })) +
-        box(head("Latest notes", button("View all", "tab", "Notes")) + entries(TD.getDentalNotes(p.id).slice(-3).reverse(), noteHtml)) +
+        box(head("Latest notes", button("View all", "tab", "Notes", "btn-soft")) + entries(TD.getDentalNotes(p.id).slice(-3).reverse(), noteHtml)) +
         "</div>";
     },
     "Tooth Chart": function () {
@@ -80,7 +80,7 @@
     "Notes": function () {
       return head("Dental notes", add("Add note", "note")) + entries(TD.getDentalNotes(p.id).reverse(), function (n) {
         return '<div class="entry-line"><span>' + noteTitle(n) + '</span><span class="entry-actions">' +
-          button("Edit", "note", n.id, "btn-primary") + button("Delete", "noteDelete", n.id, "btn-danger") + "</span></div>" + esc(n.note || "");
+          button("Edit", "note", n.id, "btn-soft") + button("Delete", "noteDelete", n.id, "btn-soft-danger") + "</span></div>" + esc(n.note || "");
       });
     },
     "Files": function () {

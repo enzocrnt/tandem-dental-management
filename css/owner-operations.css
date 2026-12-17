@@ -684,8 +684,6 @@ textarea.form-control {
     font-weight: 700;
 }
 
-.info-row.bill-balance .value { color: var(--warning); }
-
 .bill-error {
     margin-top: 10px;
     font-size: 11px;

@@ -30,7 +30,8 @@
      payment: { method, proofName, submittedAt, verifiedAt, rejectedReason, rejectedAt },
      bill: { items: [ { kind, label, amount } ], total, savedAt } | missing
         kind: consultation | procedure | credit (credit amounts are negative)
-        filled in by the clinic after the visit, with the quoted prices
+        filled in by the clinic after the visit, with the quoted prices.
+        The patient pays at the visit, so a saved bill counts as paid in full.
      request: { type: "reschedule", date, time, requestedAt } | null,
      (patients cancel instantly, so there is no "cancel" request)
      history: [ { text, at } ] }
@@ -424,13 +425,11 @@
     return a.bill ? Number(a.bill.total || 0) : Number(a.fee || 0);
   }
 
-  /* money actually received for this appointment */
+  /* money actually received for this appointment: the whole bill once
+     it is saved, otherwise the consultation fee if it was verified */
   function amountPaid(a) {
+    if (a.bill) return Number(a.bill.total || 0);
     return a.paymentStatus === "paid" ? Number(a.fee || 0) : 0;
-  }
-
-  function balanceDue(a) {
-    return billTotal(a) - amountPaid(a);
   }
 
   /* -₱800.00 shows as −₱800.00 */
@@ -936,7 +935,7 @@
     formatDate: formatDate, formatLongDate: formatLongDate, formatDateTime: formatDateTime,
     formatPeso: formatPeso, timeAgo: timeAgo, timeToMinutes: timeToMinutes,
     formatSignedPeso: formatSignedPeso,
-    billTotal: billTotal, amountPaid: amountPaid, balanceDue: balanceDue,
+    billTotal: billTotal, amountPaid: amountPaid,
     escapeHtml: escapeHtml, initials: initials,
     url: url, getSelectedId: getSelectedId, open: open,
     getAppointments: getAppointments, saveAppointments: saveAppointments,

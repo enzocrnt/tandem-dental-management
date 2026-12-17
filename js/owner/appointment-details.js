@@ -71,6 +71,11 @@
       '<div class="info-row"><span class="label">Status</span><span class="value">' + TD.paymentBadge(appt) + "</span></div>" +
       '<div class="info-row"><span class="label">Consultation Fee</span><span class="value">' + esc(TD.formatPeso(appt.fee)) + "</span></div>";
 
+    if (appt.bill) {
+      html += '<div class="info-row"><span class="label">Visit Total (paid at clinic)</span><span class="value">' +
+        esc(TD.formatPeso(appt.bill.total)) + "</span></div>";
+    }
+
     if (p.method) {
       html +=
         '<div class="info-row"><span class="label">Method</span><span class="value">' + esc(p.method) + "</span></div>";
@@ -120,15 +125,12 @@
       return;
     }
 
-    var balance = TD.balanceDue(appt);
     var html = appt.bill.items.map(function (item) {
       return billRow(item.label, TD.formatSignedPeso(item.amount), item.kind === "credit" ? "bill-credit" : "");
     }).join("");
 
     html +=
       billRow("Total", TD.formatPeso(appt.bill.total), "bill-total") +
-      billRow("Already paid", TD.formatPeso(TD.amountPaid(appt))) +
-      billRow(balance < 0 ? "Overpaid" : "Balance", TD.formatPeso(Math.abs(balance)), balance > 0 ? "bill-balance" : "") +
       '<button type="button" class="btn btn-outline btn-block mt-12" data-action="bill">Edit Bill</button>';
 
     box.innerHTML = html;
@@ -179,7 +181,7 @@
     overlay.innerHTML =
       '<div class="modal wide">' +
       "<h3>" + (appt.bill ? "Edit bill" : "Bill this visit") + "</h3>" +
-      "<p>Prices come from Services. Change any amount to match what was quoted at the visit.</p>" +
+      "<p>Prices come from Services. Change any amount to match what the patient paid at the visit. Saving logs the bill as paid.</p>" +
       '<div class="bill-rows" id="billRows"></div>' +
       '<div class="bill-add">' +
       '<select class="form-control" id="billAdd">' +
@@ -216,18 +218,13 @@
     }
 
     function renderSummary() {
-      var t = total();
-      var balance = t - TD.amountPaid(appt);
       var html = "";
 
       if (creditBox.checked) {
         html += billRow(CREDIT_LABEL, TD.formatSignedPeso(creditAmount()), "bill-credit");
       }
 
-      html +=
-        billRow("Total", TD.formatPeso(t), "bill-total") +
-        billRow("Already paid", TD.formatPeso(TD.amountPaid(appt))) +
-        billRow(balance < 0 ? "Overpaid" : "Balance", TD.formatPeso(Math.abs(balance)), balance > 0 ? "bill-balance" : "");
+      html += billRow("Total", TD.formatPeso(total()), "bill-total");
 
       summary.innerHTML = html;
     }
@@ -272,6 +269,7 @@
       }
 
       var editing = Boolean(appt.bill);
+      /* the patient pays at the visit, so the bill is saved as paid */
       appt.bill = { items: items, total: total(), savedAt: new Date().toISOString() };
 
       var breakdown = items.map(function (i) {
@@ -281,7 +279,7 @@
       close();
       commit(
         editing ? "Bill updated." : "Bill saved.",
-        (editing ? "Bill updated: " : "Bill saved: ") + breakdown + ". Total " + TD.formatPeso(appt.bill.total)
+        (editing ? "Bill updated: " : "Bill paid at clinic: ") + breakdown + ". Total " + TD.formatPeso(appt.bill.total)
       );
     }
 

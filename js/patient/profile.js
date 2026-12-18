@@ -3,7 +3,8 @@
    Same layout as the owner patient profile: a header, tabs
    above one card, and the Overview as a two column grid.
    Tabs (also in the sidebar under Profile, through the hash):
-   Overview, Appointments, Payments, Document Requests.
+   Overview, Appointments, Payments, Dental History, Documents,
+   Document Requests.
 
    View only: the clinic keeps the contact details and medical
    history. Document requests go to tandemPatientRequests and
@@ -11,6 +12,9 @@
    Once approved, the patient can print it with the clinic's
    letterhead (print-document.js): a certificate or prescription
    prints the latest one the clinic issued on the owner profile.
+
+   Dental History and Documents are read only: the treatments the
+   clinic recorded, and the documents it issued to this account.
 ===================================== */
 
 (function () {
@@ -19,7 +23,7 @@
   var TD = window.TD;
   var esc = TD.escapeHtml;
 
-  var TABS = ["Overview", "Appointments", "Payments", "Document Requests"];
+  var TABS = ["Overview", "Appointments", "Payments", "Dental History", "Documents", "Document Requests"];
 
   /* same document types as the owner Document Requests page */
   var TYPES = [
@@ -139,6 +143,35 @@
     }).reverse();
   }
 
+  /* treatments the clinic recorded, newest visit first */
+  function myTreatments() {
+    if (!record.id) return [];
+    var all = TD.getAppointments();
+    return TD.getTreatmentRecords(record.id).map(function (r) {
+      return Object.assign({}, r, { visit: all.filter(function (a) { return a.id === r.appointmentId; })[0] });
+    }).sort(function (a, b) {
+      return String(b.visit ? b.visit.date : "").localeCompare(String(a.visit ? a.visit.date : ""));
+    });
+  }
+
+  /* only documents the clinic issued to this patient */
+  function myDocuments() {
+    if (!record.id) return [];
+    function issued(kind, label, list) {
+      return list.filter(TD.isIssued).map(function (d) { return Object.assign({ kind: kind, label: label }, d); });
+    }
+    return issued("rx", "Prescription", TD.getPrescriptions(record.id))
+      .concat(issued("cert", "Dental certificate", TD.getCertificates(record.id)))
+      .concat(issued("file", "File", TD.getPatientFiles(record.id)))
+      .sort(function (a, b) { return String(b.issuedAt || "").localeCompare(String(a.issuedAt || "")); });
+  }
+
+  function documentTitle(d) {
+    if (d.kind === "rx") return [d.medication, d.strength].filter(Boolean).join(" ");
+    if (d.kind === "cert") return TDPrint.certificateProcedures(d).join(", ") || "Dental certificate";
+    return d.title;
+  }
+
   function isActive(a) {
     return a.status === "pending" || a.status === "confirmed";
   }
@@ -241,6 +274,28 @@
         }, "No payments yet.");
     },
 
+    "Dental History": function () {
+      return head("Dental history") +
+        '<p class="text-muted chart-hint">Treatments the clinic recorded after your visits. View only.</p>' +
+        entries(myTreatments(), function (r) {
+          return '<div class="appt-line"><span><strong>' + esc(r.procedure) + "</strong>" + (r.tooth ? " · Tooth " + esc(r.tooth) : "") +
+            '<small class="entry-sub">' + esc(r.visit ? TD.formatDate(r.visit.date) + " · " + r.visit.time : "Visit") + "</small>" +
+            (r.notes ? '<small class="entry-sub">' + esc(r.notes) + "</small>" : "") + "</span></div>";
+        }, "No treatments recorded yet.");
+    },
+
+    "Documents": function () {
+      return head("Documents", button("Request a document", "tab", "Document Requests")) +
+        '<p class="text-muted chart-hint">Documents the clinic issued to your account. View only.</p>' +
+        entries(myDocuments(), function (d) {
+          return '<div class="appt-line"><span><strong>' + esc(documentTitle(d)) + "</strong>" +
+            '<small class="entry-sub">' + esc(d.label + " · " + TD.formatDate(d.date)) +
+            (d.issuedAt ? " · Issued " + esc(TD.formatDate(d.issuedAt.slice(0, 10))) : "") + "</small>" +
+            (d.kind === "file" && d.attachmentName ? '<small class="entry-sub">📎 ' + esc(d.attachmentName) + "</small>" : "") + "</span>" +
+            '<span class="appt-actions">' + (d.kind === "file" ? "" : button("Print", "printDoc", d.kind + ":" + d.id)) + "</span></div>";
+        }, "No documents issued yet.");
+    },
+
     "Document Requests": function () {
       return '<div class="overview-grid">' +
         box(head("New request") +
@@ -334,6 +389,13 @@
       if (act === "tab") showTab(id);
       if (act === "appt") open("appointment-details.html", id);
       if (act === "pay") open("payment.html", id);
+      if (act === "printDoc") {
+        /* looked up among this patient's own issued documents only */
+        var doc = myDocuments().filter(function (d) { return d.kind + ":" + d.id === id; })[0];
+        if (!doc) return toast("You can only view documents issued to your account.");
+        if (doc.kind === "rx") TDPrint.prescription(info.name, doc);
+        if (doc.kind === "cert") TDPrint.certificate(info.name, doc);
+      }
       if (act === "print") {
         var request = TD.getPatientRequest(id);
         var run = request && printable(request);

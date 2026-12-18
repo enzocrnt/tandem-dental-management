@@ -68,7 +68,7 @@
 };
 
   /* bump this number to force one more automatic reset */
-  var BASELINE_VERSION = "1";
+  var BASELINE_VERSION = "2";
 
   /* fee and time slots come from Clinic > Settings (clinic-settings.js) */
   var CLINIC = window.TDClinic ? window.TDClinic.get() : null;
@@ -294,7 +294,7 @@
       pastAppt({ id: "TD-2026-075", ago: 75, time: "09:00 AM", procedure: "Dental Cleaning",
         status: "completed", method: "GCash", file: "receipt-075.png" }),
       pastAppt({ id: "TD-2026-088", ago: 27, time: "10:00 AM", procedure: "Dental Filling",
-        status: "completed", method: "Maya", file: "receipt-088.png" }),
+        status: "completed", method: "GCash", file: "receipt-088.png" }),
 
       /* other patients (owner reference logs) */
       pastAppt({ id: "TD-2026-090", ago: 3, time: "03:00 PM", name: "Liza Mercado", procedure: "Dental Filling",
@@ -304,11 +304,11 @@
       pastAppt({ id: "TD-2026-092", ago: 5, time: "09:00 AM", name: "Sarah Jennings", procedure: "Dental Cleaning",
         status: "completed", method: "GCash", file: "receipt-092.png" }),
       pastAppt({ id: "TD-2026-093", ago: 6, time: "10:00 AM", name: "Maya Lim", procedure: "Dental Consultation",
-        status: "completed", method: "Maya", file: "receipt-093.png" }),
+        status: "completed", method: "GCash", file: "receipt-093.png" }),
       pastAppt({ id: "TD-2026-094", ago: 8, time: "11:00 AM", name: "Elena Rodriguez", procedure: "Dental Cleaning",
         status: "missed", method: "GCash", file: "receipt-094.png" }),
       pastAppt({ id: "TD-2026-095", ago: 10, time: "01:00 PM", name: "Marcus Brown", procedure: "Dental Filling",
-        status: "completed", method: "Bank Transfer", file: "receipt-095.pdf" }),
+        status: "completed", method: "GCash", file: "receipt-095.png" }),
       pastAppt({ id: "TD-2026-096", ago: 12, time: "02:00 PM", name: "Daniel Cruz", procedure: "Tooth Extraction",
         status: "completed", method: "GCash", file: "receipt-096.png" }),
     ];

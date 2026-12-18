@@ -33,6 +33,32 @@
     });
   }
 
+  /* sample treatment history for the demo patients' completed visits: [tooth, status after, note] */
+  var TREATED = {
+    "Dental Cleaning": ["", "", "Scaling and polishing. Mild plaque on the lower front teeth."],
+    "Dental Filling": ["36", "restored", "Composite filling on the chewing surface. No pain reported."],
+    "Tooth Extraction": ["48", "extracted", "Removed a partially erupted wisdom tooth. Gauze and aftercare given."],
+    "Dental Consultation": ["", "", "Check-up and cleaning advice. No treatment needed yet."]
+  };
+
+  function seedTreatments() {
+    TD.getPatients().forEach(function (p) {
+      if (!SAMPLES[p.name] || p.seededTreatments) return;
+      if (!TD.getTreatmentRecords(p.id).length) {
+        mine(p).filter(function (a) { return a.status === "completed" && TREATED[a.procedure]; }).forEach(function (a) {
+          var t = TREATED[a.procedure];
+          TD.saveTreatmentRecord({ patientId: p.id, appointmentId: a.id, procedure: a.procedure, tooth: t[0], condition: t[1], notes: t[2] });
+          if (t[0]) TD.saveDentalCharting({ patientId: p.id, toothNumber: t[0], condition: t[1], notes: a.procedure + ": " + t[2] });
+        });
+      }
+      if (p.name === "Patricia Reyes" && !TD.getTreatmentPlans(p.id).length) {
+        TD.saveTreatmentPlan({ patientId: p.id, title: "Teeth whitening", date: TD.todayIso(), status: "planned",
+          procedures: [], details: "Patient asked about whitening. Plan it after the next cleaning." });
+      }
+      TD.savePatient(Object.assign({}, TD.getPatient(p.id), { seededTreatments: true }));
+    });
+  }
+
   /* adds appointment patients to the directory and links them by patientId */
   function sync() {
     var all = TD.getPatients(), account = TD.load(TD.KEYS.patient, {}) || {};
@@ -51,6 +77,7 @@
     });
     TD.saveAppointments(appts);
     seed();
+    seedTreatments();
     patients = TD.getPatients().filter(function (p) { return !p.archived; });
   }
 

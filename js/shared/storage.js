@@ -862,7 +862,10 @@
 
     /* the visit must be a completed appointment of this patient */
     var visit = getAppointments().filter(function (a) { return a.id === data.appointmentId; })[0];
-    if (!visit || visit.patientId !== data.patientId) {
+    var owner = visit && (visit.patientId
+      ? visit.patientId === data.patientId
+      : (getPatient(data.patientId) || {}).name === patientName(visit));
+    if (!owner) {
       throw new Error("Pick one of this patient's visits.");
     }
     if (visit.status !== "completed") {

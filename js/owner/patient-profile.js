@@ -1,8 +1,8 @@
-/* TanDEM - OWNER PATIENT PAGE (tabs, tooth chart, treatment plans, prescriptions, certificates) */
+/* TanDEM - OWNER PATIENT PAGE (tabs, tooth chart, treatment history and plans, prescriptions, certificates) */
 (function () {
   "use strict";
   var TD = window.TD, esc = TD.escapeHtml, p, tab = "Overview";
-  var TABS = ["Overview", "Tooth Chart", "Treatment Plans", "Notes", "Documents"];
+  var TABS = ["Overview", "Tooth Chart", "Treatment History", "Treatment Plans", "Notes", "Documents"];
   var STATUS = [["healthy", "Healthy"], ["watch", "Observe"], ["caries", "Caries"], ["restored", "Restored"],
     ["missing", "Missing"], ["extracted", "Extracted"], ["other", "Other"]];
   function statusLabel(v) { return v ? (STATUS.filter(function (x) { return x[0] === v; })[0] || [v, v])[1] : "No status"; }
@@ -46,6 +46,43 @@
   function procedures(c) { return c.procedures || [c.procedure1, c.procedure2, c.procedure3].filter(Boolean); }
   var NOTE = [["subject", "Subject", "", 1, "e.g. Tooth sensitivity"], ["date", "Date", "date", 1],
     ["note", "Description", "area", 0, "e.g. Sensitive to cold on the lower left molars. Recommended desensitizing toothpaste."], ["attachment", "Attachment", "file"]];
+  var ALL_TEETH = "18 17 16 15 14 13 12 11 21 22 23 24 25 26 27 28 48 47 46 45 44 43 42 41 31 32 33 34 35 36 37 38".split(" ");
+  /* this patient's appointments, newest first */
+  function visits(onlyCompleted) {
+    return TD.sortByDateTime(TD.getAppointments().filter(function (a) {
+      return (a.patientId ? a.patientId === p.id : TD.patientName(a) === p.name) && (!onlyCompleted || a.status === "completed");
+    }), true);
+  }
+  function visitLabel(a) { return a ? TD.formatDate(a.date) + " · " + a.time + " · " + a.procedure : "Visit not found"; }
+  function treatmentFields(list, current) {
+    var names = TD.getProcedures().filter(function (x) { return x.active; }).map(function (x) { return x.name; });
+    if (current && names.indexOf(current) === -1) names.unshift(current);
+    return [["appointmentId", "Visit", list.map(function (a) { return [a.id, visitLabel(a)]; }), 1],
+      ["procedure", "Procedure done", names, 1],
+      ["tooth", "Tooth", [["", "None"]].concat(ALL_TEETH), 0],
+      ["condition", "Tooth status after", [["", "No change"]].concat(STATUS), 0],
+      ["notes", "Clinical notes", "area", 0, "e.g. Composite filling on the chewing surface. No pain reported."]];
+  }
+  /* treatment records with their visit, newest visit first */
+  function treatments() {
+    var all = TD.getAppointments();
+    return TD.getTreatmentRecords(p.id).map(function (r) {
+      return Object.assign({}, r, { visit: all.filter(function (a) { return a.id === r.appointmentId; })[0] });
+    }).sort(function (a, b) {
+      return String(b.visit ? b.visit.date : "").localeCompare(String(a.visit ? a.visit.date : "")) || String(b.createdAt).localeCompare(String(a.createdAt));
+    });
+  }
+  function treatmentTitle(r) {
+    return "<strong>" + esc(r.procedure) + "</strong>" + (r.tooth ? " · Tooth " + esc(r.tooth) : "") +
+      ' <span class="text-muted">· ' + esc(r.visit ? TD.formatDate(r.visit.date) + " · " + r.visit.time : "Visit not found") + "</span>";
+  }
+  /* treatments done on one tooth, shown in its tooth chart popup */
+  function toothTreatments(n) {
+    var list = treatments().filter(function (r) { return String(r.tooth) === String(n); });
+    return list.length ? '<div class="tooth-history"><span class="form-label">Treatments</span>' + entries(list, function (r) {
+      return treatmentTitle(r) + (r.notes ? "<br>" + esc(r.notes) : "");
+    }) + "</div>" : "";
+  }
   var PLAN_STATUS = [["planned", "Planned", "badge-info"], ["in-progress", "In progress", "badge-warning"], ["completed", "Completed", "badge-success"]];
   function planFields() {
     var names = TD.getProcedures().filter(function (x) { return x.active; }).map(function (x) { return x.name; });
@@ -131,6 +168,13 @@
         '<div class="chart-legend">' + STATUS.map(function (x) {
           return '<span class="legend-item ' + x[0] + '"><i></i>' + x[1] + (counts[x[0]] ? " <b>" + counts[x[0]] + "</b>" : "") + "</span>";
         }).join("") + '<span class="legend-item"><i></i>No status</span></div>';
+    },
+    "Treatment History": function () {
+      return head("Treatment history", add("Record treatment", "treatment")) +
+        '<p class="text-muted chart-hint">Procedures done at each completed visit. A tooth status saved here also updates the tooth chart.</p>' +
+        entries(treatments(), function (r) {
+          return line(treatmentTitle(r), button("Edit", "treatment", r.id, "btn-soft")) + esc(r.notes || "");
+        });
     },
     "Treatment Plans": function () {
       var plans = TD.getTreatmentPlans(p.id).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
@@ -286,6 +330,20 @@
         TD.saveDentalNote(note);
       });
     },
+    treatment: function (id) {
+      var list = visits(true);
+      if (!list.length) return TD.toast("Treatments are recorded after a completed visit.");
+      var old = TD.getTreatmentRecords(p.id).filter(function (x) { return x.id === id; })[0] ||
+        { appointmentId: list[0].id, procedure: list[0].procedure.split(",")[0].trim() };
+      form(old.id ? "Edit treatment" : "Record treatment", treatmentFields(list, old.procedure), old, function (d) {
+        var saved = TD.saveTreatmentRecord(Object.assign({}, old, d, { patientId: p.id }));
+        /* a new status for the treated tooth goes on the tooth chart too */
+        if (d.tooth && d.condition && (d.condition !== old.condition || d.tooth !== old.tooth)) {
+          TD.saveDentalCharting({ patientId: p.id, toothNumber: d.tooth, condition: d.condition,
+            notes: saved.procedure + (saved.notes ? ": " + saved.notes : "") });
+        }
+      });
+    },
     plan: function (id) {
       var old = TD.getTreatmentPlans(p.id).filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso(), status: "planned" };
       form(old.id ? "Edit treatment plan" : "New treatment plan", planFields(), old, function (d) {
@@ -303,10 +361,10 @@
         d.patientId = p.id;
         d.toothNumber = n;
         TD.saveDentalCharting(d); /* new entry each time keeps the history */
-      }, list.length ? '<div class="tooth-history"><span class="form-label">History</span>' + entries(list.slice().reverse(), function (t) {
+      }, (list.length ? '<div class="tooth-history"><span class="form-label">History</span>' + entries(list.slice().reverse(), function (t) {
         return '<span class="legend-item ' + esc(t.condition) + '"><i></i>' + esc(statusLabel(t.condition)) + '</span> <span class="text-muted">· ' +
           esc(TD.formatDate(t.createdAt.slice(0, 10))) + "</span>" + (t.notes ? "<br>" + esc(t.notes) : "");
-      }) + "</div>" : "");
+      }) + "</div>" : "") + toothTreatments(n));
       /* reset: back to the plain tooth color, saved as a "No status" entry so the history stays */
       if (!last.condition) return;
       var reset = document.createElement("button");

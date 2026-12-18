@@ -207,7 +207,8 @@
                     <li>Arrive 10 minutes before your appointment.</li>
                     <li>Bring a valid ID and any previous dental records.</li>
                     <li>
-                      Reschedule requests must be sent at least 24 hours ahead.
+                      Reschedule requests must be sent at least 2 days before
+                      the appointment.
                     </li>
                     <li>You can cancel anytime. No clinic approval needed.</li>
                   </ul>
@@ -372,22 +373,12 @@
           );
         }
 
-        /* "02:00 PM" + ISO date -> Date */
-        function appointmentDateTime(appt) {
-          var date = parseDate(appt.date);
-          var match = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(appt.time || "");
-
-          if (match) {
-            var hours = Number(match[1]) % 12;
-            if (match[3].toUpperCase() === "PM") hours += 12;
-            date.setHours(hours, Number(match[2]), 0, 0);
-          }
-
-          return date;
-        }
-
-        function hoursUntil(appt) {
-          return (appointmentDateTime(appt) - new Date()) / (1000 * 60 * 60);
+        /* calendar days from today to the appointment (0 = today, 1 = tomorrow) */
+        function daysUntil(appt) {
+          var today = new Date();
+          today.setHours(0, 0, 0, 0);
+          var day = parseDate(appt.date);
+          return Math.round((day - today) / (1000 * 60 * 60 * 24));
         }
 
         function showToast(message) {
@@ -608,16 +599,17 @@
             return;
           }
 
-          var withinNoticePeriod = hoursUntil(appt) < 24;
+          /* no reschedule requests on the day before or on the day itself */
+          var withinNoticePeriod = daysUntil(appt) < 2;
 
           rescheduleBtn.disabled = withinNoticePeriod;
           rescheduleBtn.title = withinNoticePeriod
-            ? "Reschedule requests must be sent at least 24 hours ahead."
+            ? "Reschedule requests must be sent at least 2 days before the appointment."
             : "";
 
           if (withinNoticePeriod) {
             hint.textContent =
-              "Reschedule requests must be sent at least 24 hours before your appointment. You can still cancel anytime.";
+              "Reschedule requests must be sent at least 2 days before your appointment, so not on the day before or the day itself. You can still cancel anytime.";
           } else {
             hint.textContent =
               "Request a new date and time, or cancel anytime. Cancelling doesn't need approval.";

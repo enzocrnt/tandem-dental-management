@@ -34,18 +34,6 @@
       number: "0917 000 1234",
       note: "Scan the QR code or send to this number.",
     },
-    maya: {
-      label: "Maya",
-      name: "Tan Dental Clinic",
-      number: "0918 000 5678",
-      note: "Scan the QR code or send to this number.",
-    },
-    bank: {
-      label: "Bank Transfer",
-      name: "Michelle Tan · Sample Bank",
-      number: "0123 4567 8901",
-      note: "Use your name as the transfer remarks.",
-    },
   };
 
   var appointments = [];

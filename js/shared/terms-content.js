@@ -17,7 +17,7 @@
       "Online bookings are confirmed only after the consultation fee of " + fee + " is paid and verified by the clinic.",
       "The consultation fee is counted toward your bill. Procedures are paid at the clinic after your visit. Prices shown online are starting prices.",
       "You can have one active appointment at a time.",
-      "Bookings must be made at least two days ahead. Reschedule requests must be sent at least 24 hours before your appointment.",
+      "Bookings must be made at least two days ahead. Reschedule requests must be sent at least two days before your appointment, so not on the day before or the day itself.",
       "You can cancel your appointment anytime."
     ],
     privacy: [

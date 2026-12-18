@@ -51,7 +51,7 @@
 
   function certificate(patientName, c) {
     print(
-      "DENTAL CERTIFICATE",
+      "MEDICAL CERTIFICATE",
       "<p>This is to certify that <b><u>" + esc(patientName) + "</u></b> has undergone the following dental procedures:</p><ol>" +
       certificateProcedures(c).map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") +
       "</ol><p><b>Remarks:</b></p><p>" + esc(c.remarks || "") + "</p>",

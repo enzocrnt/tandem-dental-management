@@ -18,6 +18,10 @@
    Patient log in (front-end mockup, swap for real auth with a backend):
    - tandemPatientAccounts      -> [ { name, email, phone, password, verified } ]
    - tandemPatientSession       -> { email, at } while logged in
+   - tandemTreatmentPlans       -> [ { patientId, title, date, procedures, teeth, status, details } ]
+   - tandemTreatmentRecords     -> [ { patientId, appointmentId, procedure, tooth, notes } ]
+   - tandemPatientFiles         -> [ { patientId, title, date, attachmentName, status } ]
+     (prescriptions, certificates and files: status unissued | issued, issuedAt)
 
    BASELINE / RESET
    - TD.resetDemo() puts the app back to its base form: no active
@@ -64,11 +68,14 @@
   dentalNotes: "tandemDentalNotes",
   prescriptions: "tandemPrescriptions",
   certificates: "tandemCertificates",
-  patientRequests: "tandemPatientRequests"
+  patientRequests: "tandemPatientRequests",
+  treatmentPlans: "tandemTreatmentPlans",
+  treatmentRecords: "tandemTreatmentRecords",
+  patientFiles: "tandemPatientFiles"
 };
 
   /* bump this number to force one more automatic reset */
-  var BASELINE_VERSION = "1";
+  var BASELINE_VERSION = "2";
 
   /* fee and time slots come from Clinic > Settings (clinic-settings.js) */
   var CLINIC = window.TDClinic ? window.TDClinic.get() : null;
@@ -294,7 +301,7 @@
       pastAppt({ id: "TD-2026-075", ago: 75, time: "09:00 AM", procedure: "Dental Cleaning",
         status: "completed", method: "GCash", file: "receipt-075.png" }),
       pastAppt({ id: "TD-2026-088", ago: 27, time: "10:00 AM", procedure: "Dental Filling",
-        status: "completed", method: "Maya", file: "receipt-088.png" }),
+        status: "completed", method: "GCash", file: "receipt-088.png" }),
 
       /* other patients (owner reference logs) */
       pastAppt({ id: "TD-2026-090", ago: 3, time: "03:00 PM", name: "Liza Mercado", procedure: "Dental Filling",
@@ -304,11 +311,11 @@
       pastAppt({ id: "TD-2026-092", ago: 5, time: "09:00 AM", name: "Sarah Jennings", procedure: "Dental Cleaning",
         status: "completed", method: "GCash", file: "receipt-092.png" }),
       pastAppt({ id: "TD-2026-093", ago: 6, time: "10:00 AM", name: "Maya Lim", procedure: "Dental Consultation",
-        status: "completed", method: "Maya", file: "receipt-093.png" }),
+        status: "completed", method: "GCash", file: "receipt-093.png" }),
       pastAppt({ id: "TD-2026-094", ago: 8, time: "11:00 AM", name: "Elena Rodriguez", procedure: "Dental Cleaning",
         status: "missed", method: "GCash", file: "receipt-094.png" }),
       pastAppt({ id: "TD-2026-095", ago: 10, time: "01:00 PM", name: "Marcus Brown", procedure: "Dental Filling",
-        status: "completed", method: "Bank Transfer", file: "receipt-095.pdf" }),
+        status: "completed", method: "GCash", file: "receipt-095.png" }),
       pastAppt({ id: "TD-2026-096", ago: 12, time: "02:00 PM", name: "Daniel Cruz", procedure: "Tooth Extraction",
         status: "completed", method: "GCash", file: "receipt-096.png" }),
     ];
@@ -812,6 +819,120 @@
     return deleteRecord(KEYS.dentalNotes, id);
   }
 
+  /* ---------- TREATMENT PLANS ---------- */
+
+  function getTreatmentPlans(patientId) {
+    return getCollection(KEYS.treatmentPlans).filter(function (item) {
+      return !patientId || item.patientId === patientId;
+    });
+  }
+
+  function saveTreatmentPlan(data) {
+    if (!data || !data.patientId) {
+      throw new Error("A patient must be selected.");
+    }
+
+    if (!String(data.title || "").trim()) {
+      throw new Error("Plan title is required.");
+    }
+
+    return data.id
+      ? updateRecord(KEYS.treatmentPlans, data.id, data)
+      : createRecord(KEYS.treatmentPlans, "PLAN", data);
+  }
+
+  /* ---------- TREATMENT HISTORY ---------- */
+  /* one record per procedure done at a completed visit:
+     { patientId, appointmentId, procedure, tooth, notes } */
+
+  function getTreatmentRecords(patientId) {
+    return getCollection(KEYS.treatmentRecords).filter(function (item) {
+      return !patientId || item.patientId === patientId;
+    });
+  }
+
+  function saveTreatmentRecord(data) {
+    if (!data || !data.patientId) {
+      throw new Error("A patient must be selected.");
+    }
+
+    if (!String(data.procedure || "").trim()) {
+      throw new Error("Procedure is required.");
+    }
+
+    /* the visit must be a completed appointment of this patient */
+    var visit = getAppointments().filter(function (a) { return a.id === data.appointmentId; })[0];
+    var owner = visit && (visit.patientId
+      ? visit.patientId === data.patientId
+      : (getPatient(data.patientId) || {}).name === patientName(visit));
+    if (!owner) {
+      throw new Error("Pick one of this patient's visits.");
+    }
+    if (visit.status !== "completed") {
+      throw new Error("Treatments can only be recorded for a completed visit.");
+    }
+
+    return data.id
+      ? updateRecord(KEYS.treatmentRecords, data.id, data)
+      : createRecord(KEYS.treatmentRecords, "TRT", data);
+  }
+
+  /* ---------- PATIENT FILES (attached documents, e.g. X-rays) ---------- */
+
+  function getPatientFiles(patientId) {
+    return getCollection(KEYS.patientFiles).filter(function (item) {
+      return !patientId || item.patientId === patientId;
+    });
+  }
+
+  function savePatientFile(data) {
+    if (!data || !data.patientId) {
+      throw new Error("A patient must be selected.");
+    }
+
+    if (!String(data.title || "").trim()) {
+      throw new Error("Document title is required.");
+    }
+
+    if (!data.attachmentName) {
+      throw new Error("Please attach a file.");
+    }
+
+    return data.id
+      ? updateRecord(KEYS.patientFiles, data.id, data)
+      : createRecord(KEYS.patientFiles, "FILE", data);
+  }
+
+  function deletePatientFile(id) {
+    return deleteRecord(KEYS.patientFiles, id);
+  }
+
+  /* ---------- ISSUING DOCUMENTS ---------- */
+  /* prescriptions, certificates and files are saved as unissued.
+     Issuing makes one visible on the patient's own account, once. */
+
+  function isIssued(doc) {
+    return !!doc && doc.status === "issued";
+  }
+
+  function issueDocument(key, id, patientId) {
+    var doc = getRecord(key, id);
+    if (!doc || doc.patientId !== patientId) {
+      throw new Error("This document does not belong to the selected patient.");
+    }
+
+    if (isIssued(doc)) {
+      throw new Error("This document was already issued.");
+    }
+
+    var patient = getPatient(patientId);
+    if (!patient || !findPatientAccount(patient.email)) {
+      throw new Error("This patient has no registered account to receive documents.");
+    }
+
+    return updateRecord(key, id, { status: "issued", issuedAt: new Date().toISOString() });
+  }
+
   /* ---------- PRESCRIPTIONS ---------- */
 
   function getPrescriptions(patientId) {
@@ -971,6 +1092,19 @@
     getCertificates: getCertificates,
     saveCertificate: saveCertificate,
     deleteCertificate: deleteCertificate,
+
+    getTreatmentPlans: getTreatmentPlans,
+    saveTreatmentPlan: saveTreatmentPlan,
+
+    getTreatmentRecords: getTreatmentRecords,
+    saveTreatmentRecord: saveTreatmentRecord,
+
+    getPatientFiles: getPatientFiles,
+    savePatientFile: savePatientFile,
+    deletePatientFile: deletePatientFile,
+
+    isIssued: isIssued,
+    issueDocument: issueDocument,
 
     getPatientRequests: getPatientRequests,
     getPatientRequest: getPatientRequest,

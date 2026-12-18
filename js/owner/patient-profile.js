@@ -118,6 +118,13 @@
   function noteTitle(n) { return "<strong>" + esc(n.subject || "General note") + '</strong> <span class="text-muted">· ' + esc(TD.formatDate(n.date)) + "</span>"; }
   function noteHtml(n) { return noteTitle(n) + (n.note ? "<br>" + esc(n.note) : "") + clip(n); }
   function clip(n) { return n.attachmentName ? '<div class="attachment">📎 ' + esc(n.attachmentName) + "</div>" : ""; }
+  function issueBadge(x) {
+    return TD.isIssued(x)
+      ? '<span class="badge badge-success" title="' + esc(x.issuedAt ? "Issued " + TD.formatDateTime(x.issuedAt) : "Issued") + '">Issued</span>'
+      : '<span class="badge badge-neutral">Unissued</span>';
+  }
+  var FILE = [["title", "Title", "", 1, "e.g. Panoramic X-ray"], ["date", "Date", "date", 1], ["attachment", "File", "file", 1]];
+  var DOC_KEYS = { rx: TD.KEYS.prescriptions, cert: TD.KEYS.certificates, file: TD.KEYS.patientFiles };
   function teeth(n) { return TD.getDentalCharting(p.id).filter(function (t) { return String(t.toothNumber) === n; }); }
 
   var views = {
@@ -193,14 +200,19 @@
       });
     },
     "Documents": function () {
-      return '<div class="overview-grid">' + [["rx", "Prescriptions", TD.getPrescriptions(p.id)], ["cert", "Certificates", TD.getCertificates(p.id)]].map(function (d) {
-        return '<div class="overview-box">' + head(d[1], add("New", d[0])) + entries(d[2].reverse(), function (x) {
-          var title = d[0] === "cert" ? procedures(x).join(", ") : [x.medication, x.strength].filter(Boolean).join(" ");
-          return line("<strong>" + esc(title) + '</strong> <span class="text-muted">· ' + esc(TD.formatDate(x.date)) + "</span>",
-            button("Print", d[0] + "Print", x.id, "btn-soft") +
+      var boxes = [["rx", "Prescriptions", TD.getPrescriptions(p.id), "New"], ["cert", "Certificates", TD.getCertificates(p.id), "New"],
+        ["file", "Attached files", TD.getPatientFiles(p.id), "Attach file"]];
+      return '<p class="text-muted chart-hint">New documents are saved as unissued. Issue one to make it visible on the patient\'s account.</p>' +
+        '<div class="overview-grid">' + boxes.map(function (d) {
+        return '<div class="overview-box">' + head(d[1], add(d[3], d[0])) + entries(d[2].reverse(), function (x) {
+          var title = d[0] === "cert" ? procedures(x).join(", ") : d[0] === "file" ? x.title : [x.medication, x.strength].filter(Boolean).join(" ");
+          return line("<strong>" + esc(title) + '</strong> <span class="text-muted">· ' + esc(TD.formatDate(x.date)) + "</span> " + issueBadge(x),
+            (TD.isIssued(x) ? "" : button("Issue", "issue", d[0] + ":" + x.id, "btn-primary")) +
+            (d[0] === "file" ? "" : button("Print", d[0] + "Print", x.id, "btn-soft")) +
             button("Edit", d[0], x.id, "btn-soft") + button("Delete", d[0] + "Delete", x.id, "btn-soft-danger")) +
             (d[0] === "rx" && x.directions ? '<span class="text-muted">' + esc(x.directions) + "</span>" : "") +
-            (d[0] === "cert" && x.remarks ? '<span class="text-muted">' + esc(x.remarks) + "</span>" : "");
+            (d[0] === "cert" && x.remarks ? '<span class="text-muted">' + esc(x.remarks) + "</span>" : "") +
+            (d[0] === "file" ? clip(x) : "");
         }) + "</div>";
       }).join("") + "</div>";
     }
@@ -302,7 +314,7 @@
     var old = list.filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso() };
     form(title, fields, Object.assign({}, old, { procedures: procedures(old) }), function (data) {
       data.patientId = p.id;
-      data.status = "issued"; /* no drafts: every saved document can be printed */
+      data.status = old.status || "unissued"; /* the patient sees it only once it is issued */
       if (old.id) data.id = old.id;
       save(data);
     });
@@ -382,6 +394,28 @@
     rx: function (id) { documentForm("Prescription", RX, TD.getPrescriptions(p.id), id, TD.savePrescription); },
     cert: function (id) {
       documentForm("Dental certificate", certFields(), TD.getCertificates(p.id), id, function (d) { d.type = "dental"; TD.saveCertificate(d); });
+    },
+    file: function (id) {
+      var old = TD.getPatientFiles(p.id).filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso() };
+      form(old.id ? "Edit attached file" : "Attach a file", FILE, Object.assign({}, old, { attachment: old.attachmentName }), function (d) {
+        var doc = Object.assign({}, old, d, { patientId: p.id, attachmentName: d.attachment, status: old.status || "unissued" });
+        delete doc.attachment;
+        TD.savePatientFile(doc);
+      });
+    },
+    fileDelete: function (id) {
+      TD.dialog({ title: "Delete this file?", confirmLabel: "Delete", danger: true }, function () {
+        TD.deletePatientFile(id); render(); TD.toast("Deleted.");
+      });
+    },
+    /* id is "rx:<id>", "cert:<id>" or "file:<id>" */
+    issue: function (ref) {
+      var kind = ref.split(":")[0], id = ref.slice(kind.length + 1);
+      TD.dialog({ title: "Issue this document to " + p.name + "?", text: "It will appear on the patient's account under Documents. A document can only be issued once.", confirmLabel: "Issue" }, function () {
+        try { TD.issueDocument(DOC_KEYS[kind], id, p.id); } catch (err) { return TD.toast(err.message); }
+        render();
+        TD.toast("Issued to " + p.name + ".");
+      });
     },
     rxDelete: function (id) {
       TD.dialog({ title: "Delete this prescription?", confirmLabel: "Delete", danger: true }, function () {

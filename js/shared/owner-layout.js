@@ -108,6 +108,7 @@
         /* the open patient's sections, shown only on the patient profile */
         { label: "Overview", href: "patients/patient-profile.html#overview", profile: true },
         { label: "Tooth Chart", href: "patients/patient-profile.html#tooth-chart", profile: true },
+        { label: "Treatment Plans", href: "patients/patient-profile.html#treatment-plans", profile: true },
         { label: "Notes", href: "patients/patient-profile.html#notes", profile: true },
         { label: "Documents", href: "patients/patient-profile.html#documents", profile: true }
       ]

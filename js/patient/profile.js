@@ -3,7 +3,7 @@
    Same layout as the owner patient profile: a header, tabs
    above one card, and the Overview as a two column grid.
    Tabs (also in the sidebar under Profile, through the hash):
-   Overview, Appointments, Payments, Dental History, Documents,
+   Overview, Appointments, Payments, Dental History, Issued Documents,
    Document Requests.
 
    View only: the clinic keeps the contact details and medical
@@ -13,7 +13,7 @@
    letterhead (print-document.js): a certificate or prescription
    prints the latest one the clinic issued on the owner profile.
 
-   Dental History and Documents are read only: the treatments the
+   Dental History and Issued Documents are read only: the treatments the
    clinic recorded, and the documents it issued to this account.
 ===================================== */
 
@@ -23,11 +23,11 @@
   var TD = window.TD;
   var esc = TD.escapeHtml;
 
-  var TABS = ["Overview", "Appointments", "Payments", "Dental History", "Documents", "Document Requests"];
+  var TABS = ["Overview", "Appointments", "Payments", "Dental History", "Issued Documents", "Document Requests"];
 
   /* same document types as the owner Document Requests page */
   var TYPES = [
-    ["certificate", "Dental certificate"],
+    ["certificate", "Medical certificate"],
     ["prescription", "Prescription"],
     ["other", "Other document"],
   ];
@@ -161,14 +161,14 @@
       return list.filter(TD.isIssued).map(function (d) { return Object.assign({ kind: kind, label: label }, d); });
     }
     return issued("rx", "Prescription", TD.getPrescriptions(record.id))
-      .concat(issued("cert", "Dental certificate", TD.getCertificates(record.id)))
+      .concat(issued("cert", "Medical certificate", TD.getCertificates(record.id)))
       .concat(issued("file", "File", TD.getPatientFiles(record.id)))
       .sort(function (a, b) { return String(b.issuedAt || "").localeCompare(String(a.issuedAt || "")); });
   }
 
   function documentTitle(d) {
     if (d.kind === "rx") return [d.medication, d.strength].filter(Boolean).join(" ");
-    if (d.kind === "cert") return TDPrint.certificateProcedures(d).join(", ") || "Dental certificate";
+    if (d.kind === "cert") return TDPrint.certificateProcedures(d).join(", ") || "Medical certificate";
     return d.title;
   }
 
@@ -284,8 +284,8 @@
         }, "No treatments recorded yet.");
     },
 
-    "Documents": function () {
-      return head("Documents", button("Request a document", "tab", "Document Requests")) +
+    "Issued Documents": function () {
+      return head("Issued documents", button("Request a document", "tab", "Document Requests")) +
         '<p class="text-muted chart-hint">Documents the clinic issued to your account. View only.</p>' +
         entries(myDocuments(), function (d) {
           return '<div class="appt-line"><span><strong>' + esc(documentTitle(d)) + "</strong>" +

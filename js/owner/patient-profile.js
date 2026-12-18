@@ -200,7 +200,7 @@
       });
     },
     "Documents": function () {
-      var boxes = [["rx", "Prescriptions", TD.getPrescriptions(p.id), "New"], ["cert", "Certificates", TD.getCertificates(p.id), "New"],
+      var boxes = [["rx", "Prescriptions", TD.getPrescriptions(p.id), "New"], ["cert", "Medical Certificates", TD.getCertificates(p.id), "New"],
         ["file", "Attached files", TD.getPatientFiles(p.id), "Attach file"]];
       return '<p class="text-muted chart-hint">New documents are saved as unissued. Issue one to make it visible on the patient\'s account.</p>' +
         '<div class="overview-grid">' + boxes.map(function (d) {
@@ -393,7 +393,7 @@
     },
     rx: function (id) { documentForm("Prescription", RX, TD.getPrescriptions(p.id), id, TD.savePrescription); },
     cert: function (id) {
-      documentForm("Dental certificate", certFields(), TD.getCertificates(p.id), id, function (d) { d.type = "dental"; TD.saveCertificate(d); });
+      documentForm("Medical certificate", certFields(), TD.getCertificates(p.id), id, function (d) { d.type = "dental"; TD.saveCertificate(d); });
     },
     file: function (id) {
       var old = TD.getPatientFiles(p.id).filter(function (x) { return x.id === id; })[0] || { date: TD.todayIso() };
@@ -411,7 +411,7 @@
     /* id is "rx:<id>", "cert:<id>" or "file:<id>" */
     issue: function (ref) {
       var kind = ref.split(":")[0], id = ref.slice(kind.length + 1);
-      TD.dialog({ title: "Issue this document to " + p.name + "?", text: "It will appear on the patient's account under Documents. A document can only be issued once.", confirmLabel: "Issue" }, function () {
+      TD.dialog({ title: "Issue this document to " + p.name + "?", text: "It will appear on the patient's account under Issued Documents. A document can only be issued once.", confirmLabel: "Issue" }, function () {
         try { TD.issueDocument(DOC_KEYS[kind], id, p.id); } catch (err) { return TD.toast(err.message); }
         render();
         TD.toast("Issued to " + p.name + ".");

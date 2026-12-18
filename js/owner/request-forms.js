@@ -15,7 +15,7 @@
   var selectedId = null;
 
   var TYPES = {
-    certificate: "Dental certificate",
+    certificate: "Medical certificate",
     prescription: "Prescription",
     other: "Other document"
   };

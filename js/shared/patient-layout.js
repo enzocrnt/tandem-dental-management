@@ -54,7 +54,7 @@
     { label: "Appointments", hash: "appointments" },
     { label: "Payments", hash: "payments" },
     { label: "Dental History", hash: "dental-history" },
-    { label: "Documents", hash: "documents" },
+    { label: "Issued Documents", hash: "issued-documents" },
     { label: "Document Requests", hash: "document-requests" }
   ];
 
